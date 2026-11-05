@@ -1,0 +1,148 @@
+"use client";
+
+// Страница отдельного кейса: полноценный лендинг с задачей, решением,
+// метриками, стек технологий и миниатюрой сайта.
+
+import { useParams } from "next/navigation";
+import { gsap } from "@/lib/gsap";
+import { PROJECTS, type Project } from "@/data/projects";
+import { SERVICES } from "@/data/services";
+import { CONTACTS } from "@/config/contacts";
+import ProjectMiniature from "@/components/ProjectMiniature";
+import Magnetic from "@/components/Magnetic";
+
+export default function ProjectPage() {
+  const params = useParams<{ id: string }>();
+  const project = PROJECTS.find((p) => p.id === params.id);
+
+  if (!project) {
+    return (
+      <section className="min-h-screen flex items-center justify-center container-x px-5 sm:px-8">
+        <p className="font-mono text-xl text-white/40">Кейс не найден</p>
+      </section>
+    );
+  }
+
+  const service = SERVICES.find((s) => s.id === project.serviceId);
+
+  return (
+    <section className="scroll-mt-24 py-28 md:py-40 container-x px-5 sm:px-8 lg:px-10">
+      {/* Заголовок кейса */}
+      <div className="mb-16 flex items-end justify-between gap-6 md:flex-row md:items-start">
+        <div className="max-w-2xl">
+          <p className="font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-gold">
+            04 / КЕЙСЫ
+          </p>
+          <h1 className="mt-2 font-display text-[clamp(2.2rem,6vw,4rem)] font-black uppercase leading-[1.05] text-white">
+            {project.title}
+          </h1>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <span className="font-mono text-[10px] tracking-[0.2em] text-white/60">
+              {project.client}
+            </span>
+            <span className="font-mono text-[10px] tracking-[0.2em] text-white/60">
+              {project.year} · {service?.title.toUpperCase()}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          <Magnetic strength={0.25}>
+            <a
+              href={CONTACTS.telegram.url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-gold"
+            >
+              ОБСУДИТЬ ПРОЕКТ <span aria-hidden>→</span>
+            </a>
+          </Magnetic>
+          <Magnetic strength={0.2}>
+            <a href="/#portfolio" className="btn-ghost">
+              ВЕРНУТЬСЯ К КЕЙСАМ
+            </a>
+          </Magnetic>
+        </div>
+      </div>
+
+      {/* Миниатюра сайта — крупная, живая */}
+      <div className="mt-12 relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black/40 shadow-2xl">
+        <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.02]">
+          <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+        <div className="absolute bottom-5 left-5 font-mono text-[9px] tracking-[0.25em] text-gold/80 uppercase">
+          {service?.title.toUpperCase()}
+        </div>
+      </div>
+
+      {/* Метрики */}
+      <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {(project.metrics ?? []).map((m) => (
+          <div
+            key={m.label}
+            className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 shadow-xl"
+          >
+            <p className="font-mono text-[10px] sm:text-xs font-medium tracking-[0.3em] text-gold/80 uppercase">
+              {m.label}
+            </p>
+            <p className="mt-1 font-display text-[clamp(1.8rem,4vw,3rem)] font-black text-white">
+              {m.value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Стек технологий */}
+      <div className="mt-16 border-t border-white/10 pt-10">
+        <p className="font-mono text-[11px] font-medium tracking-[0.35em] text-gold/80">
+          Стек технологий
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(project.stack ?? []).map((t) => (
+            <span
+              key={t}
+              className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-[0.15em] text-white/60 hover:border-gold/40 transition-colors"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Полное описание кейса: задача → решение */}
+      <div className="mt-20 space-y-8 max-w-3xl text-white/60">
+        <h2 className="font-display text-[clamp(1.4rem,3vw,2rem)] font-black uppercase text-white">
+          Задача и решение
+        </h2>
+        {project.fullDescription?.split("\n\n").map((para, i) => (
+          <p key={i} className="mt-2 text-sm sm:text-base leading-relaxed">
+            {para}
+          </p>
+        ))}
+      </div>
+
+      {/* Итог */}
+      <div className="mt-20 rounded-2xl border border-gold/20 bg-[#f7e394]/05 p-10 lg:p-14 shadow-xl">
+        <p className="font-mono text-[11px] font-medium tracking-[0.3em] text-gold/80 uppercase">
+          Итог
+        </p>
+        <h2 className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-black text-white">
+          {project.result}
+        </h2>
+      </div>
+
+      {/* Теги проекта */}
+      <div className="mt-20 flex flex-wrap gap-2">
+        {project.tags.map((t) => (
+          <span
+            key={t}
+            className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-[0.15em] text-white/50"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}

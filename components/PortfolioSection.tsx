@@ -1,18 +1,21 @@
 "use client";
 
-// 04 / КЕЙСЫ — 18 карточек по 5 услугам. Плейсхолдеры — генеративные
+// 04 / КЕЙСЫ — 18 карточек по 5 услугам. «Сайты под ключ» — живые
+// CSS-миниатюры сайтов (ProjectMiniature), остальные — генеративные
 // градиенты (никаких рандомных фото). При наведении курсор превращается
 // в превью-карточку, клик открывает модалку кейса.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
+import { useRouter } from "next/navigation";
 import { usePointerFine } from "@/lib/hooks";
 import { gradientBg } from "@/lib/gradients";
 import { SERVICES } from "@/data/services";
 import { PROJECTS, type Project } from "@/data/projects";
 import ModalShell from "./ModalShell";
 import Magnetic from "./Magnetic";
+import ProjectMiniature, { hasMiniature } from "./ProjectMiniature";
 import { CONTACTS } from "@/config/contacts";
 
 interface PreviewData {
@@ -76,6 +79,21 @@ export default function PortfolioSection() {
       document.documentElement.removeEventListener("mouseleave", onHide);
     };
   }, [fine]);
+
+  // Миниатюры: авто-скролл сцены крутится только когда карточка видима.
+  // Пере-обervation при открытии модалки — её миниатюра тоже подключится.
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-mini-scroll]"));
+    if (els.length === 0) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle("is-visible", e.isIntersecting);
+      },
+      { rootMargin: "60px" }
+    );
+    for (const el of els) io.observe(el);
+    return () => io.disconnect();
+  }, [openProject]);
 
   return (
     <section id="portfolio" className="scroll-mt-24 py-28 md:py-40" onMouseLeave={() => setPreview(null)}>
@@ -173,6 +191,8 @@ function ProjectCard({
   onHover: () => void;
 }) {
   const letter = project.title.charAt(0).toUpperCase();
+  const isMini = hasMiniature(project.id);
+  const router = useRouter();
 
   return (
     <motion.article
@@ -184,34 +204,46 @@ function ProjectCard({
       transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       <button
-        onClick={onOpen}
+        onClick={() => {
+          if (isMini) {
+            router.push(`/projects/${project.id}`);
+            return;
+          }
+          onOpen();
+        }}
         onMouseEnter={onHover}
         data-project-card
         data-project-id={project.id}
         className="group block w-full text-left"
         aria-label={`Открыть кейс ${project.title}`}
       >
-        {/* Генеративный градиент-плейсхолдер */}
+        {/* Миниатюра-сцена (Сайты под ключ) или генеративный градиент */}
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 group-hover:border-gold/50">
           <div className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.07]">
-            {/* Базовый градиент */}
-            <div className="absolute inset-0" style={{ backgroundImage: gradientBg(project.accentIndex) }} />
-            {/* Смена оттенка при наведении */}
+            <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
+          </div>
+          {!isMini && (
             <div
               className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-50"
               style={{ backgroundImage: gradientBg((project.accentIndex + 4) % 8) }}
             />
-            {/* Затемнение для читаемости */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
-          </div>
+          )}
+          {/* Затемнение: у миниатюр — мягче, чтобы мелкий текст сайтов читался */}
+          <div
+            className={`absolute inset-0 bg-gradient-to-t ${
+              isMini ? "from-black/65 via-black/10 to-transparent" : "from-black/50 via-transparent to-black/20"
+            }`}
+          />
 
-          {/* Гигантская буква-водяной знак */}
-          <span
-            aria-hidden
-            className="absolute -right-3 -top-8 select-none font-display text-[6.5rem] font-black leading-none text-white/10 transition-transform duration-500 group-hover:scale-110"
-          >
-            {letter}
-          </span>
+          {/* Гигантская буква-водяной знак — только у карточек без миниатюры */}
+          {!isMini && (
+            <span
+              aria-hidden
+              className="absolute -right-3 -top-8 select-none font-display text-[6.5rem] font-black leading-none text-white/10 transition-transform duration-500 group-hover:scale-110"
+            >
+              {letter}
+            </span>
+          )}
 
           {/* Название */}
           <div className="absolute bottom-4 left-4 right-16">
@@ -254,13 +286,18 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
     <ModalShell open={project !== null} onClose={onClose} label={project ? project.title : "Кейс"}>
       {project && (
         <div>
-          {/* Шапка-плейсхолдер */}
+          {/* Шапка: миниатюра-сцена или прежний градиент */}
           <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-xl border border-white/10">
-            <div className="absolute inset-0" style={{ backgroundImage: gradientBg(project.accentIndex) }} />
+            <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-            <span aria-hidden className="absolute -right-2 -top-6 font-display text-[5rem] font-black leading-none text-white/15">
-              {letter}
-            </span>
+            {!hasMiniature(project.id) && (
+              <span
+                aria-hidden
+                className="absolute -right-2 -top-6 font-display text-[5rem] font-black leading-none text-white/15"
+              >
+                {letter}
+              </span>
+            )}
             <p className="absolute bottom-3 left-4 font-mono text-[9px] tracking-[0.3em] text-gold/80">
               {service ? service.title.toUpperCase() : ""}
             </p>

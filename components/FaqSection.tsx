@@ -14,8 +14,9 @@ export default function FaqSection() {
       <div className="container-x grid gap-12 lg:grid-cols-[380px_1fr]">
         <div>
           <p className="section-label mb-6">08 / ВОПРОСЫ</p>
-          <h2 className="break-words font-display text-[clamp(1.5rem,3vw,2.5rem)] font-black uppercase leading-[1.05] text-white">
-            Спрашивают <span className="text-gradient-gold">чаще всего</span>
+          <h2 className="font-display text-[clamp(1.4rem,2.6vw,2.25rem)] font-black uppercase leading-[1.15] text-white">
+            <span className="block">Спрашивают</span>
+            <span className="block text-gradient-gold">чаще всего</span>
           </h2>
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-white/45">
             Не нашёл свой вопрос — напиши в Telegram, отвечу лично и честно.

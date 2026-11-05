@@ -159,9 +159,46 @@ body {
   .animate-floaty,
   .glitch-a,
   .glitch-b,
-  .type-caret {
+  .type-caret,
+  .mini-scroll,
+  .mini-pulse,
+  .mini-blink {
     animation: none !important;
   }
+}
+
+/* Миниатюры кейсов: авто-скролл сцены + микро-акценты.
+   Крутим только когда карточка видима — класс is-visible вешает
+   IntersectionObserver; вне экрана animation-play-state: paused. */
+@keyframes mini-scroll {
+  from { transform: translateY(0); }
+  to { transform: translateY(-47%); }
+}
+.mini-scroll {
+  will-change: transform;
+  animation: mini-scroll 10s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+@keyframes mini-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+.mini-pulse {
+  animation: mini-pulse 2.8s ease-in-out infinite;
+  animation-play-state: paused;
+}
+@keyframes mini-blink {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+.mini-blink {
+  animation: mini-blink 2.2s ease-in-out infinite;
+  animation-play-state: paused;
+}
+[data-mini-scroll].is-visible .mini-scroll,
+[data-mini-scroll].is-visible .mini-pulse,
+[data-mini-scroll].is-visible .mini-blink {
+  animation-play-state: running;
 }
 
 /* Каретка терминальной строки */
