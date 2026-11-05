@@ -1,0 +1,251 @@
+"use client";
+
+// 04 / КЕЙСЫ — 18 карточек по 5 услугам. Плейсхолдеры — генеративные
+// градиенты (никаких рандомных фото). При наведении курсор превращается
+// в превью-карточку, клик открывает модалку кейса.
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { motion } from "framer-motion";
+import { gsap } from "@/lib/gsap";
+import { usePointerFine } from "@/lib/hooks";
+import { gradientBg } from "@/lib/gradients";
+import { SERVICES } from "@/data/services";
+import { PROJECTS, type Project } from "@/data/projects";
+import ModalShell from "./ModalShell";
+import Magnetic from "./Magnetic";
+import { CONTACTS } from "@/config/contacts";
+
+interface PreviewData {
+  title: string;
+  service: string;
+  accentIndex: number;
+}
+
+export default function PortfolioSection() {
+  const [openProject, setOpenProject] = useState<Project | null>(null);
+  const [preview, setPreview] = useState<PreviewData | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  const fine = usePointerFine();
+
+  // Превью следует за курсором (только десктоп)
+  useEffect(() => {
+    if (!fine) return;
+    const onMove = (e: MouseEvent) => {
+      const el = previewRef.current;
+      if (!el) return;
+      gsap.to(el, { x: e.clientX, y: e.clientY, duration: 0.32, ease: "power3.out", overwrite: "auto" });
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
+  }, [fine]);
+
+  return (
+    <section id="portfolio" className="scroll-mt-24 py-28 md:py-40" onMouseLeave={() => setPreview(null)}>
+      <div className="container-x">
+        <div className="mb-14 flex flex-wrap items-end justify-between gap-6 md:pr-24">
+          <div>
+            <p className="section-label mb-6">04 / КЕЙСЫ</p>
+            <h2 className="font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white">
+              Сделано <span className="text-gradient-gold">руками</span>
+            </h2>
+          </div>
+          <span className="font-mono text-[10px] tracking-[0.25em] text-white/30">
+            {PROJECTS.length} ПРОЕКТА · НАВЕДИ КУРСОР
+          </span>
+        </div>
+
+        {/* Группы по услугам */}
+        {SERVICES.map((s, i) => {
+          const projects = PROJECTS.filter((p) => p.serviceId === s.id);
+          return (
+            <div key={s.id} id={`portfolio-${s.id}`} className="mb-14 scroll-mt-28">
+              <div className="mb-6 flex items-end justify-between gap-4 border-t border-white/10 pt-6">
+                <div>
+                  <p className="font-mono text-[10px] tracking-[0.3em] text-gold/70">
+                    04.{i + 1} / {s.title.toUpperCase()}
+                  </p>
+                  <h3 className="mt-2 font-display text-lg font-extrabold uppercase text-white md:text-2xl">
+                    {s.title}
+                  </h3>
+                </div>
+                <span className="shrink-0 font-mono text-[10px] text-white/30">
+                  {String(projects.length).padStart(2, "0")} ШТ.
+                </span>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                {projects.map((p, j) => (
+                  <ProjectCard
+                    key={p.id}
+                    project={p}
+                    serviceTitle={s.title}
+                    delay={j * 0.06}
+                    onOpen={() => setOpenProject(p)}
+                    onHover={() => fine && setPreview({ title: p.title, service: s.title, accentIndex: p.accentIndex })}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Живое превью под курсором */}
+      <div ref={previewRef} className="pointer-events-none fixed left-0 top-0 z-[75] hidden lg:block">
+        <motion.div
+          animate={{ opacity: preview ? 1 : 0, scale: preview ? 1 : 0.72 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+        >
+          {preview && (
+            <div
+              className="flex aspect-[16/10] w-60 -translate-x-1/2 -translate-y-1/2 rotate-3 flex-col justify-between rounded-xl border border-gold/30 p-4 gold-glow"
+              style={{ backgroundImage: gradientBg(preview.accentIndex) } as CSSProperties}
+            >
+              <p className="font-mono text-[8px] tracking-[0.3em] text-gold/80">{preview.service.toUpperCase()}</p>
+              <p className="font-display text-sm font-extrabold uppercase leading-tight text-white">
+                {preview.title}
+              </p>
+            </div>
+          )}
+        </motion.div>
+      </div>
+
+      {/* Модалка кейса */}
+      <ProjectModal project={openProject} onClose={() => setOpenProject(null)} />
+    </section>
+  );
+}
+
+/* ───────────────────────── Карточка кейса ───────────────────────── */
+
+function ProjectCard({
+  project,
+  serviceTitle,
+  delay,
+  onOpen,
+  onHover,
+}: {
+  project: Project;
+  serviceTitle: string;
+  delay: number;
+  onOpen: () => void;
+  onHover: () => void;
+}) {
+  const letter = project.title.charAt(0).toUpperCase();
+
+  return (
+    <motion.article
+      id={`project-${project.id}`}
+      className="scroll-mt-28"
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <button
+        onClick={onOpen}
+        onMouseEnter={onHover}
+        className="group block w-full text-left"
+        aria-label={`Открыть кейс ${project.title}`}
+      >
+        {/* Генеративный градиент-плейсхолдер */}
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 group-hover:border-gold/50">
+          <div className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.07]">
+            {/* Базовый градиент */}
+            <div className="absolute inset-0" style={{ backgroundImage: gradientBg(project.accentIndex) }} />
+            {/* Смена оттенка при наведении */}
+            <div
+              className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-50"
+              style={{ backgroundImage: gradientBg((project.accentIndex + 4) % 8) }}
+            />
+            {/* Затемнение для читаемости */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
+          </div>
+
+          {/* Гигантская буква-водяной знак */}
+          <span
+            aria-hidden
+            className="absolute -right-3 -top-8 select-none font-display text-[6.5rem] font-black leading-none text-white/10 transition-transform duration-500 group-hover:scale-110"
+          >
+            {letter}
+          </span>
+
+          {/* Название */}
+          <div className="absolute bottom-4 left-4 right-16">
+            <p className="font-mono text-[9px] tracking-[0.25em] text-gold/80">{serviceTitle.toUpperCase()}</p>
+            <h4 className="mt-1 font-display text-base font-extrabold uppercase text-white md:text-lg">
+              {project.title}
+            </h4>
+          </div>
+
+          {/* Появляющаяся кнопка */}
+          <span
+            aria-hidden
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 rounded-full bg-gold px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.15em] text-ink opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100"
+          >
+            СМОТРЕТЬ КЕЙС ↗
+          </span>
+        </div>
+
+        {/* Описание и теги */}
+        <p className="mt-3 line-clamp-2 min-h-[2.6em] text-[13px] leading-relaxed text-white/55">{project.summary}</p>
+        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+          {project.tags.map((t) => (
+            <li key={t} className="tag-chip !px-2.5 !text-[9px]">
+              {t}
+            </li>
+          ))}
+        </ul>
+      </button>
+    </motion.article>
+  );
+}
+
+/* ───────────────────────── Модалка кейса ───────────────────────── */
+
+function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+  const service = project ? SERVICES.find((s) => s.id === project.serviceId) : null;
+  const letter = project ? project.title.charAt(0).toUpperCase() : "?";
+
+  return (
+    <ModalShell open={project !== null} onClose={onClose} label={project ? project.title : "Кейс"}>
+      {project && (
+        <div>
+          {/* Шапка-плейсхолдер */}
+          <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-xl border border-white/10">
+            <div className="absolute inset-0" style={{ backgroundImage: gradientBg(project.accentIndex) }} />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+            <span aria-hidden className="absolute -right-2 -top-6 font-display text-[5rem] font-black leading-none text-white/15">
+              {letter}
+            </span>
+            <p className="absolute bottom-3 left-4 font-mono text-[9px] tracking-[0.3em] text-gold/80">
+              {service ? service.title.toUpperCase() : ""}
+            </p>
+          </div>
+
+          <h3 className="font-display text-2xl font-black uppercase text-white md:text-3xl">{project.title}</h3>
+          <p className="mt-4 text-sm leading-relaxed text-white/65 sm:text-base">{project.summary}</p>
+
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {project.tags.map((t) => (
+              <li key={t} className="tag-chip !border-gold/25 !text-gold/80">
+                {t}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 border-t border-white/10 pt-6">
+            <Magnetic strength={0.25}>
+              <a href={CONTACTS.telegram.url} target="_blank" rel="noreferrer" className="btn-gold">
+                ОБСУДИТЬ ПОХОЖИЙ ПРОЕКТ <span aria-hidden>→</span>
+              </a>
+            </Magnetic>
+            <p className="mt-4 font-mono text-[10px] tracking-[0.2em] text-white/30">
+              КОНКРЕТНЫЙ КЕЙС ТВОЕГО РОДА — ЭТО ЗАДАЧА, КОТОРУЮ МЫ ЕЩЁ НЕ ПОЙМАЛИ
+            </p>
+          </div>
+        </div>
+      )}
+    </ModalShell>
+  );
+}

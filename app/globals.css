@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Токены темы ───────────────────────── */
+@theme {
+  --color-ink: #050505;
+  --color-panel: #0b0b0c;
+  --color-gold: #e8c15a;
+  --color-gold-deep: #b8912f;
+  --color-chrome: #c8ccd4;
+
+  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 46s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes marquee-reverse {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+}
+
+/* ───────────────────────── База ───────────────────────── */
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+  scroll-behavior: auto; /* скроллом управляет Lenis */
+}
+
+body {
+  @apply bg-ink font-body text-[#f4f1ea];
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: #050505;
+}
+
+/* Кастомный скроллбар */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #050505; }
+::-webkit-scrollbar-thumb {
+  background: #26231b;
+  border: 2px solid #050505;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-gold-deep); }
+
+/* На десктопе скрываем нативный курсор (есть кастомный) */
+@media (hover: hover) and (pointer: fine) {
+  body, a, button, [role="button"] {
+    cursor: none !important;
+  }
+}
+
+/* ───────────────────────── Утилиты ───────────────────────── */
+.container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+
+.section-label {
+  @apply font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-gold;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(100deg, #f7e394 0%, #e8c15a 35%, #a8842e 62%, #f2d57d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-stroke {
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.22);
+  color: transparent;
+}
+
+.text-stroke-gold {
+  -webkit-text-stroke: 1px rgba(232, 193, 90, 0.55);
+  color: transparent;
+}
+
+.gold-glow {
+  box-shadow:
+    0 0 0 1px rgba(232, 193, 90, 0.25),
+    0 24px 90px -24px rgba(232, 193, 90, 0.35);
+}
+
+/* Кнопки */
+.btn-gold {
+  @apply inline-flex items-center gap-3 rounded-full bg-gold px-7 py-4 font-mono text-xs sm:text-sm font-bold tracking-[0.18em] text-ink transition-all duration-300;
+}
+.btn-gold:hover {
+  box-shadow: 0 0 50px rgba(232, 193, 90, 0.45);
+  transform: translateY(-2px);
+}
+.btn-gold:active { transform: translateY(0) scale(0.98); }
+
+.btn-ghost {
+  @apply inline-flex items-center gap-3 rounded-full border border-white/15 px-7 py-4 font-mono text-xs sm:text-sm tracking-[0.18em] text-white/80 transition-colors duration-300;
+}
+.btn-ghost:hover { border-color: rgba(232, 193, 90, 0.6); color: var(--color-gold); }
+
+.contact-pill {
+  @apply inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.03] px-6 py-4 font-mono text-xs sm:text-sm text-white/75 transition-colors duration-300;
+}
+.contact-pill:hover { border-color: rgba(232, 193, 90, 0.6); color: var(--color-gold); }
+
+/* Чипы-теги */
+.tag-chip {
+  @apply inline-block rounded-full border border-white/10 px-3 py-1 font-mono text-[10px] tracking-[0.12em] text-white/50;
+}
+
+/* Noise-оверлей (SVG feTurbulence, без ассетов) */
+.noise-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* Глитч для фото-заглушки */
+@keyframes glitch-a {
+  0%, 82%, 96%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  84% { opacity: 0.9; transform: translate(-4px, 2px); clip-path: inset(12% 0 58% 0); }
+  88% { opacity: 0.9; transform: translate(5px, -3px); clip-path: inset(62% 0 6% 0); }
+  92% { opacity: 0.9; transform: translate(-3px, 1px); clip-path: inset(38% 0 40% 0); }
+}
+@keyframes glitch-b {
+  0%, 86%, 98%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  88% { opacity: 0.8; transform: translate(4px, -2px); clip-path: inset(8% 0 72% 0); }
+  92% { opacity: 0.8; transform: translate(-5px, 3px); clip-path: inset(70% 0 10% 0); }
+}
+.glitch-a { animation: glitch-a 3s infinite steps(1); color: var(--color-gold); }
+.glitch-b { animation: glitch-b 3.4s infinite steps(1); color: var(--color-chrome); }
+
+/* Мягкий парящий бейдж */
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-floaty { animation: floaty 6s ease-in-out infinite; }
+
+/* Уважение к reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-floaty,
+  .glitch-a,
+  .glitch-b {
+    animation: none !important;
+  }
+}
