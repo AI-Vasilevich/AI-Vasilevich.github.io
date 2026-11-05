@@ -127,7 +127,7 @@ export default function HeroCanvas() {
     } else {
       raf = requestAnimationFrame(loop);
       window.addEventListener("mousemove", onMouseMove, { passive: true });
-      window.addEventListener("mouseout", onMouseLeave);
+      document.documentElement.addEventListener("mouseleave", onMouseLeave);
     }
 
     const onResize = () => {
@@ -139,7 +139,7 @@ export default function HeroCanvas() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseout", onMouseLeave);
+      document.documentElement.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("resize", onResize);
     };
   }, [reduced]);

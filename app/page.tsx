@@ -6,6 +6,7 @@
 import { SiteProvider } from "@/components/site-context";
 import Preloader from "@/components/Preloader";
 import Cursor from "@/components/Cursor";
+import AmbientGlow from "@/components/AmbientGlow";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import ConsoleEasterEgg from "@/components/ConsoleEasterEgg";
 import Navbar from "@/components/Navbar";
@@ -29,6 +30,7 @@ export default function Home() {
     <SiteProvider>
       <Preloader />
       <Cursor />
+      <AmbientGlow />
       <NoiseOverlay />
       <ConsoleEasterEgg />
       <Navbar />

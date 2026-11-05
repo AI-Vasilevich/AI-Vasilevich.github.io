@@ -123,7 +123,7 @@ function ServiceCard({ service, i, onOpen }: { service: Service; i: number; onOp
         }}
         onMouseMove={onMove}
         onMouseLeave={onLeave}
-        className="group relative flex min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 will-change-transform transition-colors duration-300 hover:border-gold/50"
+        className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 will-change-transform transition-colors duration-300 hover:border-gold/50"
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Свечение при наведении */}
@@ -188,7 +188,7 @@ function ServiceModal({ serviceId, onClose }: { serviceId: ServiceId | null; onC
     <ModalShell open={service !== null} onClose={onClose} label={service ? service.title : "Услуга"}>
       {service && (
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-4 pr-12">
             <span className="font-mono text-xs text-gold/80">{service.index}</span>
             <span aria-hidden className="font-mono text-4xl text-gold">
               {service.glyph}

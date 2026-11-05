@@ -22,7 +22,7 @@ export const COMPARISON: ComparisonSide[] = [
   },
   {
     key: "me",
-    title: "Даниил + нейросеть",
+    title: "Мой подход",
     badge: "БАЗА + ИИ = РЕЗУЛЬТАТ",
     items: [
       "техническая база: СибГУТИ + курсы веб-дизайна",

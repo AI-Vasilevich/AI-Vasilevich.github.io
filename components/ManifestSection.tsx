@@ -51,19 +51,23 @@ export default function ManifestSection() {
             01 / {label}
           </p>
 
-          <p className="space-y-0.5 text-lg font-semibold leading-snug text-white/85 sm:text-2xl md:text-[2rem] md:leading-[1.25]">
-            {MANIFEST.lines.map((line, i) => (
-              <span key={i} className="block overflow-hidden pb-0.5">
-                <span
-                  className={`manifest-line block ${
-                    MANIFEST.highlight.includes(line) ? "text-gradient-gold" : ""
-                  }`}
-                >
-                  {line}
-                </span>
-              </span>
+          <div className="flex flex-col gap-8 text-lg font-semibold leading-snug text-white/85 sm:gap-10 sm:text-2xl md:text-[1.9rem] md:leading-[1.3]">
+            {MANIFEST.paragraphs.map((paragraph, gi) => (
+              <p key={gi} className="space-y-0">
+                {paragraph.map((line, li) => (
+                  <span key={li} className="block overflow-hidden pb-0.5">
+                    <span
+                      className={`manifest-line block ${
+                        MANIFEST.highlight.includes(line) ? "text-gradient-gold" : ""
+                      }`}
+                    >
+                      {line}
+                    </span>
+                  </span>
+                ))}
+              </p>
             ))}
-          </p>
+          </div>
 
           {/* Факты / счётчики */}
           <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 pt-12 md:mt-20 md:grid-cols-4">

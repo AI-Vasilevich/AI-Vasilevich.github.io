@@ -1,6 +1,8 @@
 "use client";
 
 // Универсальная модалка: затемнение + панель, Escape, блок скролла.
+// Кнопка ✕ живёт на обёртке панели (не в скроллящемся контенте) —
+// всегда в углу, плашка с фоном, контент прокручивается под ней.
 
 import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -47,7 +49,7 @@ export default function ModalShell({ open, onClose, children, label }: ModalShel
             aria-hidden
           />
 
-          {/* Панель */}
+          {/* Обёртка панели — крестик привязан к ней, не к скроллу */}
           <motion.div
             role="dialog"
             aria-modal="true"
@@ -56,16 +58,21 @@ export default function ModalShell({ open, onClose, children, label }: ModalShel
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 40, scale: 0.97, opacity: 0 }}
             transition={{ type: "spring", stiffness: 320, damping: 30 }}
-            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/10 bg-panel p-6 shadow-2xl sm:p-10"
+            className="relative w-full max-w-2xl"
           >
+            {/* Кнопка закрытия: плашка поверх всего контента */}
             <button
               onClick={onClose}
               aria-label="Закрыть"
-              className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 font-mono text-sm text-white/60 transition-colors hover:border-gold/60 hover:text-gold"
+              className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-ink/85 font-mono text-sm text-white/70 backdrop-blur transition-colors hover:border-gold/70 hover:text-gold"
             >
               ✕
             </button>
-            {children}
+
+            {/* Скроллящаяся панель */}
+            <div className="max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-panel p-6 shadow-2xl sm:p-10">
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       )}

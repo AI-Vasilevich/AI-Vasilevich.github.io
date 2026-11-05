@@ -25,18 +25,56 @@ export default function PortfolioSection() {
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const lastPos = useRef({ x: 0, y: 0 });
   const fine = usePointerFine();
 
-  // Превью следует за курсором (только десктоп)
+  // Живая позиция превью + пересчёт «что под курсором» при скролле.
+  // Скролл под неподвижной мышью не порождает mouseenter/leave — делаем это вручную.
   useEffect(() => {
     if (!fine) return;
-    const onMove = (e: MouseEvent) => {
-      const el = previewRef.current;
-      if (!el) return;
-      gsap.to(el, { x: e.clientX, y: e.clientY, duration: 0.32, ease: "power3.out", overwrite: "auto" });
+    const el = previewRef.current;
+
+    const show = (project: Project | undefined) => {
+      if (!project) {
+        setPreview((prev) => (prev === null ? prev : null));
+        return;
+      }
+      const serviceTitle = SERVICES.find((s) => s.id === project.serviceId)?.title ?? "";
+      setPreview((prev) =>
+        prev && prev.title === project.title
+          ? prev
+          : { title: project.title, service: serviceTitle, accentIndex: project.accentIndex }
+      );
     };
+
+    const onMove = (e: MouseEvent) => {
+      lastPos.current = { x: e.clientX, y: e.clientY };
+      if (el) {
+        gsap.to(el, { x: e.clientX, y: e.clientY, duration: 0.32, ease: "power3.out", overwrite: "auto" });
+      }
+    };
+
+    const resolveUnderCursor = () => {
+      const { x, y } = lastPos.current;
+      if (x === 0 && y === 0) return;
+      const hit = document.elementFromPoint(x, y);
+      const card = hit?.closest("[data-project-card]") as HTMLElement | null;
+      const id = card?.dataset.projectId;
+      show(id ? PROJECTS.find((p) => p.id === id) : undefined);
+    };
+
+    const onScroll = () => resolveUnderCursor();
+    const onHide = () => setPreview((prev) => (prev === null ? prev : null));
+
     window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onHide);
+
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("scroll", onScroll);
+      document.documentElement.removeEventListener("mouseleave", onHide);
+    };
   }, [fine]);
 
   return (
@@ -80,7 +118,10 @@ export default function PortfolioSection() {
                     project={p}
                     serviceTitle={s.title}
                     delay={j * 0.06}
-                    onOpen={() => setOpenProject(p)}
+                    onOpen={() => {
+                      setOpenProject(p);
+                      setPreview(null);
+                    }}
                     onHover={() => fine && setPreview({ title: p.title, service: s.title, accentIndex: p.accentIndex })}
                   />
                 ))}
@@ -145,6 +186,8 @@ function ProjectCard({
       <button
         onClick={onOpen}
         onMouseEnter={onHover}
+        data-project-card
+        data-project-id={project.id}
         className="group block w-full text-left"
         aria-label={`Открыть кейс ${project.title}`}
       >

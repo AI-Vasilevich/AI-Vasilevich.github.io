@@ -1,19 +1,36 @@
 "use client";
 
-// Hero: гигантское имя посимвольно, статус, хук, магнитный CTA, параллакс.
+// Hero: имя посимвольно, статус, декоративное окно терминала (автопьеса),
+// магнитные CTA, параллакс.
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { useReducedMotion } from "@/lib/hooks";
 import { useSite } from "./site-context";
 import { SplitChars } from "./SplitChars";
 import Magnetic from "./Magnetic";
 import HeroCanvas from "./HeroCanvas";
+import TerminalWindow from "./TerminalWindow";
 import { SITE } from "@/config/site";
 
 export default function Hero() {
   const { loaded, scrollTo } = useSite();
+  const reduced = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  // Раннее скрытие символов имени сразу после маунта: к концу прелоадера
+  // имя уже скрыто — нет вспышки «видимое → пропало» из-за fromTo.
+  // При reduced motion ничего не скрываем: имя видно сразу, статично.
+  useEffect(() => {
+    if (reduced) return;
+    const section = sectionRef.current;
+    if (!section) return;
+    const hide = gsap.context(() => {
+      gsap.set(".split-char", { yPercent: 120, rotate: 7, opacity: 0 });
+    }, section);
+    return () => hide.revert();
+  }, [reduced]);
 
   // Входные анимации после прелоадера + параллакс-скраб
   useEffect(() => {
@@ -23,11 +40,23 @@ export default function Hero() {
 
     const ctx = gsap.context(() => {
       if (loaded) {
-        gsap.fromTo(
-          ".split-char",
-          { yPercent: 120, rotate: 7, opacity: 0 },
-          { yPercent: 0, rotate: 0, opacity: 1, duration: 1.15, ease: "power4.out", stagger: 0.024 }
-        );
+        if (!reduced) {
+          // Посимвольное появление; после завершения чистим inline-стили,
+          // чтобы финальный кадр был статичным и градиент рисовался чисто.
+          gsap.fromTo(
+            ".split-char",
+            { yPercent: 120, rotate: 7, opacity: 0 },
+            {
+              yPercent: 0,
+              rotate: 0,
+              opacity: 1,
+              duration: 1.15,
+              ease: "power4.out",
+              stagger: 0.024,
+              onComplete: () => gsap.set(".split-char", { clearProps: "transform,opacity" }),
+            }
+          );
+        }
         gsap.fromTo(
           "[data-hero-fade]",
           { y: 28, opacity: 0 },
@@ -56,7 +85,7 @@ export default function Hero() {
     }, section);
 
     return () => ctx.revert();
-  }, [loaded]);
+  }, [loaded, reduced]);
 
   return (
     <section ref={sectionRef} id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
@@ -71,7 +100,7 @@ export default function Hero() {
       </span>
 
       {/* Контент */}
-      <div ref={contentRef} className="container-x relative z-10 flex flex-1 flex-col justify-center pb-32 pt-36">
+      <div ref={contentRef} className="container-x relative z-10 flex flex-1 flex-col justify-center pb-24 pt-24 sm:pt-28">
         {/* Статус */}
         <p data-hero-fade className="section-label mb-6 sm:mb-8">
           {SITE.status}
@@ -79,32 +108,26 @@ export default function Hero() {
 
         {/* Имя */}
         <h1 className="font-display font-black uppercase leading-[0.95]">
-          <span className="block text-[clamp(2.9rem,11.5vw,10.5rem)] text-white">
+          <span className="block text-[clamp(2.6rem,10.5vw,8.6rem)] text-white">
             <SplitChars text={SITE.nameLines[0]} />
           </span>
-          <span className="mt-1 block text-[clamp(2.9rem,11.5vw,10.5rem)] sm:pl-[0.12em] md:pl-[0.3em]">
-            <span className="text-gradient-gold">
-              <SplitChars text={SITE.nameLines[1]} />
-            </span>
+          <span className="mt-1 block text-[clamp(2.6rem,10.5vw,8.6rem)] sm:pl-[0.12em] md:pl-[0.3em]">
+            <SplitChars text={SITE.nameLines[1]} gradient />
           </span>
         </h1>
 
-        {/* Формула УТП */}
+        {/* Декоративное окно терминала — автопьеса после прелоадера */}
+        <div data-hero-fade className="mt-6">
+          <TerminalWindow start={loaded} className="mx-auto h-[clamp(210px,30vh,320px)] max-w-2xl" />
+        </div>
+
+        {/* Формула УТП + CTA */}
         <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
           <span className="rounded-full border border-gold/40 px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-gold">
             БАЗА <span className="text-white/40">+</span> ИИ <span className="text-white/40">=</span> РЕЗУЛЬТАТ
           </span>
           <span className="font-mono text-[11px] tracking-[0.2em] text-white/35">// а не просто ИИ</span>
-        </div>
-
-        {/* Хук */}
-        <p data-hero-fade className="mt-5 max-w-md text-base text-white/60 sm:text-lg">
-          {SITE.hook}
-        </p>
-
-        {/* CTA */}
-        <div data-hero-fade className="mt-10 flex flex-wrap items-center gap-4">
-          <Magnetic strength={0.3}>
+          <Magnetic strength={0.3} className="sm:ml-auto">
             <button onClick={() => scrollTo("#contacts")} className="btn-gold">
               {SITE.cta} <span aria-hidden>→</span>
             </button>

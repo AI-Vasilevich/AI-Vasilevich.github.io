@@ -37,7 +37,6 @@ export default function Counter({ value, suffix = "", label }: CounterProps) {
       <p className="font-display text-5xl font-black md:text-6xl">
         <span ref={numRef} className="text-white tabular-nums">
           0
-          <span className="sr-only">{value}</span>
         </span>
         <span className="text-gradient-gold">{suffix}</span>
       </p>

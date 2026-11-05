@@ -2,6 +2,9 @@
 
 // Посимвольная разбивка текста. Символы — .split-char, анимируются
 // любым твинсом (в Hero; в других местах строка появляется целиком).
+// Важно: градиент вешается на каждый символ (gradient), а не на
+// обёртку — background-clip:text ломается, когда внутри обёртки есть
+// элементы с трансформами (рисует сплошную золотую плашку вместо букв).
 // Для скринридеров: aria-label на контейнере, сами символы скрыты.
 
 import type { CSSProperties } from "react";
@@ -9,9 +12,11 @@ import type { CSSProperties } from "react";
 interface SplitCharsProps {
   text: string;
   className?: string;
+  /** золотой градиент на каждом символе (см. комментарий выше) */
+  gradient?: boolean;
 }
 
-export function SplitChars({ text, className }: SplitCharsProps) {
+export function SplitChars({ text, className, gradient }: SplitCharsProps) {
   return (
     <span className={className} aria-label={text}>
       {text.split("").map((ch, i) =>
@@ -19,7 +24,13 @@ export function SplitChars({ text, className }: SplitCharsProps) {
           <span key={i} aria-hidden className="inline-block w-[0.28em]" />
         ) : (
           <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom">
-            <span className="split-char inline-block will-change-transform">{ch}</span>
+            <span
+              className={
+                gradient ? "split-char text-gradient-gold inline-block" : "split-char inline-block"
+              }
+            >
+              {ch}
+            </span>
           </span>
         )
       )}
