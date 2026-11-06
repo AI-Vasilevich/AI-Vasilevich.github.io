@@ -544,96 +544,12 @@ function GymScene() {
   );
 }
 
-/* ───────────── Aurora Realty — каталог недвижимости ───────────── */
-
-function RealtyScene() {
-  return (
-    <div className="flex h-full w-full flex-col justify-between bg-[#f4f6f9] text-[#16202c]">
-      {/* Навигация */}
-      <div className="flex items-center justify-between px-[4%] pt-[3%]">
-        <span className="font-display text-[5.5px] font-extrabold tracking-[0.12em]">AURORA REALTY</span>
-        <div className="flex items-center gap-1.5 text-[4.5px] text-[#4a5a6a]">
-          <span>Каталог</span>
-          <span>Ипотека</span>
-          <span>О компании</span>
-          <span className="rounded-full bg-[#2f6fde] px-1.5 py-[2px] font-semibold text-white">Показ в 2 клика</span>
-        </div>
-      </div>
-
-      {/* Хиро + фильтры */}
-      <div className="px-[4%]">
-        <h2 className="max-w-[92%] font-display text-[10px] font-black leading-[1.15]">
-          Квартиры в новостройках Новосибирска
-        </h2>
-        <p className="mt-1 text-[4.5px] text-[#4a5a6a]">240 объектов · с отделкой · ипотека от 5,9%</p>
-        <div className="mt-2 flex gap-1">
-          {["Квартиры", "Дома", "Коммерция", "Парковки"].map((f, i) => (
-            <span
-              key={f}
-              className={`rounded-full border px-1.5 py-[3px] text-[4.5px] font-medium ${
-                i === 0
-                  ? "border-[#2f6fde] bg-[#2f6fde] text-white"
-                  : "border-[#16202c]/15 text-[#4a5a6a]"
-              }`}
-            >
-              {f}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Каталог комплексов */}
-      <div className="px-[4%]">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-[7px] font-bold">Популярные комплексы</h3>
-          <span className="text-[4.5px] text-[#2f6fde]">весь каталог →</span>
-        </div>
-        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-          {[
-            { n: "ЖК «Северный парк»", p: "4 850 000 ₽", s: "45 м² · студия · сдача IV кв.", g: "from-[#9db8d8] via-[#5f83ad] to-[#2c4a6e]" },
-            { n: "ЖК «Набережная 88»", p: "6 300 000 ₽", s: "68 м² · двушка · у реки", g: "from-[#8fd0f0] via-[#4da6d9] to-[#1d5c86]" },
-            { n: "ЖК «Восход»", p: "3 990 000 ₽", s: "39 м² · старт продаж", g: "from-[#f2c07a] via-[#e08f3c] to-[#9a4d12]" },
-            { n: "ЖК «Ленина, 7»", p: "9 900 000 ₽", s: "96 м² · бизнес-класс · центр", g: "from-[#3d5b8c] via-[#243b63] to-[#101d33]" },
-          ].map((o) => (
-            <div key={o.n} className="overflow-hidden rounded-md bg-white shadow-sm">
-              <div className={`relative h-10 bg-gradient-to-br ${o.g}`}>
-                <span className="absolute bottom-1 right-1 rounded bg-white/90 px-1 py-[1px] font-mono text-[4px] font-bold text-[#16202c]">
-                  {o.p}
-                </span>
-              </div>
-              <div className="px-1.5 py-1">
-                <p className="text-[4.5px] font-semibold">{o.n}</p>
-                <p className="mt-0.5 text-[4px] text-[#4a5a6a]">{o.s}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* CTA */}
-      <div className="flex items-center justify-between px-[4%]">
-        <p className="text-[5px] font-semibold text-[#16202c]/85">Подберём квартиру за один показ</p>
-        <span className="mini-pulse rounded-full bg-[#2f6fde] px-2 py-[3px] text-[4.5px] font-bold text-white">
-          Записаться на показ
-        </span>
-      </div>
-
-      {/* Футер */}
-      <div className="flex items-center justify-between border-t border-[#16202c]/10 px-[4%] py-[2.5%] text-[4px] text-[#4a5a6a]">
-        <span className="text-[4.5px] text-[#16202c]">© 2026 Aurora Realty</span>
-        <span>Новостройки · вторичка · ипотека</span>
-      </div>
-    </div>
-  );
-}
-
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
   "nova-coffee": NovaScene,
   "siberia-legal": LegalScene,
   "fitpulse-gym": GymScene,
-  "aurora-realty": RealtyScene,
 };
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
@@ -641,7 +557,6 @@ const LOOPS: Record<string, { dur: string; delay: string }> = {
   "nova-coffee": { dur: "11s", delay: "0s" },
   "siberia-legal": { dur: "13s", delay: "-4.5s" },
   "fitpulse-gym": { dur: "10s", delay: "-3s" },
-  "aurora-realty": { dur: "12s", delay: "-7s" },
 };
 
 export function hasMiniature(id: string) {

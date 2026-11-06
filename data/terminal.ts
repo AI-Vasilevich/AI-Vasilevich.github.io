@@ -19,7 +19,7 @@ export const TERMINAL_BOOT: TerminalLine[] = [
   { kind: "ok", text: "нейросети: реактивный двигатель … on" },
   { kind: "ok", text: "ручной контроль каждого слоя кода … активен" },
   { kind: "cmd", text: "vibe build --portfolio 2026" },
-  { kind: "dim", text: "сайты: 4 · веб-приложения: 4 · приложения: 4 · автоматизация: 3 · боты: 3" },
+  { kind: "dim", text: "сайты: 3 · веб-приложения: 3 · автоматизация: 3 · боты: 3" },
   { kind: "cmd", text: "whoami" },
   { kind: "dim", text: "даниил тимошин · 22 · вайбкодер · отвечаю за результат лично" },
   { kind: "cmd", text: "formula" },

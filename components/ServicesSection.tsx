@@ -37,7 +37,7 @@ export default function ServicesSection() {
             <ServiceCard key={s.id} service={s} i={i} onOpen={() => setOpenService(s.id)} />
           ))}
 
-          {/* Шестая карточка-CTA */}
+          {/* Пятая карточка-CTA */}
           <motion.a
             href={CONTACTS.telegram.url}
             target="_blank"
@@ -46,10 +46,10 @@ export default function ServicesSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative col-span-1 flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-[#17110a] to-[#0b0906] p-8 transition-colors duration-300 hover:border-gold/70 md:col-span-2 lg:col-span-2"
+            className="group relative col-span-1 flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-[#17110a] to-[#0b0906] p-8 transition-colors duration-300 hover:border-gold/70 md:col-span-2 lg:col-span-4"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-gold">06</span>
+              <span className="font-mono text-xs text-gold">05</span>
               <span aria-hidden className="font-mono text-4xl text-gold transition-transform duration-300 group-hover:rotate-45 md:text-5xl">
                 ↗
               </span>
