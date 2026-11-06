@@ -4,6 +4,7 @@
 // На мобиле — фуллскрин-меню со стаггером. Появляется после прелоадера.
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import Magnetic from "./Magnetic";
 import { useSite } from "./site-context";
@@ -29,6 +30,7 @@ const itemVariants = {
 
 export default function Navbar() {
   const { loaded, scrollTo } = useSite();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -41,7 +43,18 @@ export default function Navbar() {
 
   const go = (href: string) => {
     setMenuOpen(false);
-    scrollTo(href);
+    // "#top" — наверх текущей страницы. Остальные якоря: если раздел есть
+    // на странице — локальный плавный скролл, иначе ведём на главную к его
+    // секции (HashScrollOnLoad доскроллит после окончания прелоадера).
+    if (href === "#top") {
+      scrollTo(0);
+      return;
+    }
+    if (document.getElementById(href.slice(1))) {
+      scrollTo(href);
+    } else {
+      router.push(`/${href}`);
+    }
   };
 
   return (

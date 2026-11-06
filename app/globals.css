@@ -162,7 +162,8 @@ body {
   .type-caret,
   .mini-scroll,
   .mini-pulse,
-  .mini-blink {
+  .mini-blink,
+  .mini-steam {
     animation: none !important;
   }
 }
@@ -195,9 +196,29 @@ body {
   animation: mini-blink 2.2s ease-in-out infinite;
   animation-play-state: paused;
 }
+/* Пар над чашкой в миниатюре NOVA (SVG-струйки): тянется вверх и тает. */
+@keyframes mini-steam {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(10%);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translateY(-8%);
+  }
+}
+.mini-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: mini-steam 4.2s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
-[data-mini-scroll].is-visible .mini-blink {
+[data-mini-scroll].is-visible .mini-blink,
+[data-mini-scroll].is-visible .mini-steam {
   animation-play-state: running;
 }
 

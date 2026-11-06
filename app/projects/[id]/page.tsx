@@ -65,16 +65,44 @@ export default function ProjectPage() {
         </div>
       </div>
 
-      {/* Миниатюра сайта — крупная, живая */}
-      <div className="mt-12 relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black/40 shadow-2xl">
-        <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.02]">
-          <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
+      {/* Живое демо в рамке браузера — либо CSS-миниатюра сцены */}
+      {project.demoUrl ? (
+        <div className="mt-12 overflow-hidden rounded-3xl border border-white/10 bg-[#0d0d0f] shadow-2xl">
+          {/* Хром окна браузера */}
+          <div className="flex items-center gap-4 border-b border-white/10 bg-black/40 px-4 py-3 sm:px-5">
+            <span className="flex shrink-0 gap-1.5" aria-hidden>
+              <i className="block h-3 w-3 rounded-full bg-[#ff5f57]" />
+              <i className="block h-3 w-3 rounded-full bg-[#febc2e]" />
+              <i className="block h-3 w-3 rounded-full bg-[#28c840]" />
+            </span>
+            {/* Декоративная адресная строка: демо открывается только в окне кейса */}
+            <span className="mx-auto truncate rounded-full border border-white/10 bg-white/[0.04] px-4 py-1 font-mono text-[10px] tracking-[0.16em] text-white/40">
+              nova-coffee · витрина кофейни · прокручивается внутри окна
+            </span>
+            {/* распорка для центровки адреса между точками-кнопками */}
+            <span className="w-12 shrink-0" aria-hidden />
+          </div>
+          {/* Само демо — работающий сайт, не скриншот */}
+          <div className="relative aspect-[16/10] bg-[#f7f1e8]">
+            <iframe
+              src={project.demoUrl}
+              title={`Живое демо сайта ${project.title}`}
+              loading="lazy"
+              className="absolute inset-0 h-full w-full border-0"
+            />
+          </div>
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-        <div className="absolute bottom-5 left-5 font-mono text-[9px] tracking-[0.25em] text-gold/80 uppercase">
-          {service?.title.toUpperCase()}
+      ) : (
+        <div className="mt-12 relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black/40 shadow-2xl">
+          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-[1.02]">
+            <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
+          </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+          <div className="absolute bottom-5 left-5 font-mono text-[9px] tracking-[0.25em] text-gold/80 uppercase">
+            {service?.title.toUpperCase()}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Метрики */}
       <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

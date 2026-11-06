@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVA Coffee — сеть кофеен в Новосибирске</title>
+  <meta name="description" content="Кофе, вокруг которого собираются люди. Зерно из Эфиопии и Колумбии, обжарка по средам, 12 точек в городе. Онлайн-меню и бронирование столика." />
+  <meta name="theme-color" content="#f7f1e8" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232b1c10'/%3E%3Cpath d='M9 13h10v5a5 5 0 0 1-10 0z' fill='%23c98a3e'/%3E%3Cpath d='M19 14h2a2.5 2.5 0 0 1 0 5h-2' fill='none' stroke='%23f7f1e8' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Зерно плёнки поверх всего -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Прогресс прокрутки -->
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <!-- Кастомный курсор (только desktop) -->
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor-dot"></span>
+    <span class="cursor-ring"></span>
+  </div>
+
+  <!-- ───────────── Прелоадер ───────────── -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <svg class="preloader-cup" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">
+        <defs>
+          <clipPath id="cupClip"><path d="M14 22h28v14a14 14 0 0 1-28 0z" /></clipPath>
+        </defs>
+        <path d="M14 22h28v14a14 14 0 0 1-28 0z" fill="none" stroke="#f7f1e8" stroke-width="2.4" />
+        <path d="M42 24h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#f7f1e8" stroke-width="2.4" />
+        <g clip-path="url(#cupClip)">
+          <rect id="coffeeFill" class="coffee-fill" x="10" y="50" width="36" height="30" fill="#c98a3e" />
+        </g>
+        <line x1="6" y1="52" x2="58" y2="52" stroke="#c98a3e" stroke-width="2" opacity=".55" />
+      </svg>
+      <div class="preloader-quote">
+        <span id="preloadCount" class="preloader-count">0</span><span class="preloader-pct">%</span>
+      </div>
+      <p class="preloader-label">ПРОЖАРИВАЮ ЗЕРНО…</p>
+      <div class="preloader-bar"><i id="preloadBar"></i></div>
+    </div>
+    <div class="preloader-curtain" aria-hidden="true"></div>
+  </div>
+
+  <!-- ───────────── Шапка ───────────── -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav-logo" aria-label="NOVA Coffee — наверх">
+      NOVA&nbsp;<em>COFFEE</em>
+    </a>
+
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#menu" data-nav-link>Меню</a>
+      <a href="#about" data-nav-link>О нас</a>
+      <a href="#locations" data-nav-link>Кофейни</a>
+      <a href="#contacts" data-nav-link>Контакты</a>
+    </nav>
+
+    <button class="btn btn-dark btn-sm nav-cta" type="button" data-open-booking>
+      Забронировать
+    </button>
+
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu-links" aria-label="Мобильная навигация">
+      <a href="#menu" data-mobile-link><span>01</span> Меню</a>
+      <a href="#about" data-mobile-link><span>02</span> О нас</a>
+      <a href="#locations" data-mobile-link><span>03</span> Кофейни</a>
+      <a href="#contacts" data-mobile-link><span>04</span> Контакты</a>
+    </nav>
+    <button class="btn btn-accent mobile-menu-cta" type="button" data-open-booking data-mobile-link-btn>
+      Забронировать столик
+    </button>
+    <p class="mobile-menu-meta">ежедневно 08:00–23:00 · 12 точек в городе</p>
+  </div>
+
+  <main id="top">
+
+    <!-- ═════════════ HERO ═════════════ -->
+    <section class="hero container" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="section-label hero-label reveal-fade">сеть кофеен · новосибирск</p>
+
+        <h1 class="hero-title" id="heroTitle" aria-label="Кофе, вокруг которого собираются люди">
+          Кофе,<br />вокруг&nbsp;которого&nbsp;собираются&nbsp;люди
+        </h1>
+
+        <p class="hero-sub reveal-fade">
+          Зерно из Эфиопии и Колумбии, обжарка по средам, 12 точек в городе.
+          Заходим за чашкой — остаёмся дольше.
+        </p>
+
+        <div class="hero-actions reveal-fade">
+          <button class="btn btn-dark" type="button" data-open-booking>Забронировать столик</button>
+          <a class="btn btn-outline" href="#menu">Смотреть меню</a>
+        </div>
+
+        <ul class="hero-chips reveal-fade" aria-label="Мелкая сводка">
+          <li><span class="chip"><i class="dot dot-live" data-open-badge></i><span data-open-text>открыто до 23:00</span></span></li>
+          <li><span class="chip">обжарка по средам</span></li>
+          <li><span class="chip">12 точек</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-scene" aria-hidden="true">
+        <div class="hero-blob" data-parallax="0.16"></div>
+
+        <!-- Чашка с паром -->
+        <svg class="hero-cup" viewBox="0 0 420 470" data-parallax="0.3" role="img" aria-label="Чашка кофе с паром">
+          <defs>
+            <linearGradient id="coffeeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8a5a2e" />
+              <stop offset="1" stop-color="#3c2513" />
+            </linearGradient>
+            <filter id="steamBlur" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="4.5" />
+            </filter>
+          </defs>
+
+          <!-- Тень -->
+          <ellipse class="cup-shadow" cx="210" cy="425" rx="150" ry="22" fill="rgba(43,28,16,.14)" />
+
+          <!-- Пар -->
+          <g class="steam" filter="url(#steamBlur)" fill="none" stroke="rgba(138,90,46,.55)" stroke-width="7" stroke-linecap="round">
+            <path class="steam-path steam-1" d="M150 218 C138 180 172 150 156 108 C146 82 164 62 152 28" />
+            <path class="steam-path steam-2" d="M212 210 C200 172 236 140 218 96 C208 68 228 46 214 12" />
+            <path class="steam-path steam-3" d="M276 218 C266 184 298 154 282 112 C272 86 290 64 278 32" />
+          </g>
+
+          <!-- Блюдце -->
+          <ellipse cx="210" cy="398" rx="152" ry="30" fill="#efe4d3" stroke="rgba(43,28,16,.2)" stroke-width="2" />
+
+          <!-- Ручка -->
+          <path d="M312 268 C358 266 360 330 306 330" fill="none" stroke="rgba(43,28,16,.18)" stroke-width="21" stroke-linecap="round" />
+          <path d="M312 268 C358 266 360 330 306 330" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round" />
+
+          <!-- Чаша -->
+          <path d="M108 246 L312 246 C312 246 306 388 210 388 C114 388 108 246 108 246 Z" fill="#ffffff" stroke="rgba(43,28,16,.14)" stroke-width="2" />
+
+          <!-- Кофе (волна по верхней поверхности) -->
+          <g class="coffee-top">
+            <ellipse cx="210" cy="246" rx="102" ry="20" fill="#ffffff" stroke="rgba(43,28,16,.14)" stroke-width="2" />
+            <ellipse class="coffee-wave" cx="210" cy="246" rx="88" ry="14" fill="url(#coffeeGrad)" />
+            <!-- блик на кофе -->
+            <ellipse cx="182" cy="242" rx="26" ry="5" fill="rgba(255,255,255,.35)" />
+          </g>
+
+          <!-- Зёрна рядом -->
+          <g class="bean bean-a" transform="translate(58 318) rotate(-18)">
+            <ellipse cx="0" cy="0" rx="19" ry="12" fill="#8a5a2e" />
+            <path d="M-16 0 Q0 8 16 0" fill="none" stroke="#2b1c10" stroke-width="2.6" stroke-linecap="round" />
+          </g>
+          <g class="bean bean-b" transform="translate(362 356) rotate(24)">
+            <ellipse cx="0" cy="0" rx="16" ry="10" fill="#c98a3e" />
+            <path d="M-13 0 Q0 7 13 0" fill="none" stroke="#2b1c10" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+        </svg>
+
+        <span class="hero-tag hero-tag-1">+62 °C — та самая температура объятий</span>
+        <span class="hero-tag hero-tag-2">обжарка · каждый вторник</span>
+      </div>
+
+      <a class="scroll-hint" href="#menu" aria-label="Пролистать к меню">
+        <span>листай</span><i></i>
+      </a>
+    </section>
+
+    <!-- ═════════════ Бегущая строка ═════════════ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>обжарка по средам&nbsp;<i>✦</i>&nbsp;зерно из Эфиопии и Колумбии&nbsp;<i>✦</i>&nbsp;12 точек в городе&nbsp;<i>✦</i>&nbsp;круассаны печём на месте&nbsp;<i>✦</i>&nbsp;каждый пятый кофе — по фирменному рецепту&nbsp;<i>✦</i>&nbsp;</span>
+        <span>обжарка по средам&nbsp;<i>✦</i>&nbsp;зерно из Эфиопии и Колумбии&nbsp;<i>✦</i>&nbsp;12 точек в городе&nbsp;<i>✦</i>&nbsp;круассаны печём на месте&nbsp;<i>✦</i>&nbsp;каждый пятый кофе — по фирменному рецепту&nbsp;<i>✦</i>&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- ═════════════ МЕНЮ ═════════════ -->
+    <section class="menu section container" id="menu" aria-labelledby="menuTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— меню и цены</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="menuTitle">Что берут <span class="hl">чаще всего</span></h2>
+          <div class="menu-filters" role="group" aria-label="Фильтр меню">
+            <button class="filter-chip is-active" type="button" data-filter="all">Все · 6</button>
+            <button class="filter-chip" type="button" data-filter="coffee">Кофе · 4</button>
+            <button class="filter-chip" type="button" data-filter="dessert">Десерты · 2</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Фотографии меню: Wikimedia Commons (свободные лицензии). Классы vis-* остаются тёмной/тёплой подложкой на время загрузки -->
+      <div class="menu-grid" id="menuGrid" aria-live="polite">
+
+        <article class="m-card" data-cat="coffee" data-tilt style="--d:0">
+          <div class="m-visual vis-espresso">
+            <img src="img/menu-espresso.jpg" alt="Эспрессо — двойной шот со свежей пенкой" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Эспрессо</h3>
+          <p class="m-desc">Двойной шот из свежего обжара Эфиопии · 40 мл</p>
+          <div class="m-foot">
+            <span class="m-price">120 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Эспрессо — 120 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="m-card" data-cat="coffee" data-tilt style="--d:1">
+          <div class="m-visual vis-cappuccino">
+            <img src="img/menu-cappuccino.jpg" alt="Капучино с латте-артом" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Капучино</h3>
+          <p class="m-desc">Микропенка, корица сверху · 250 мл</p>
+          <div class="m-foot">
+            <span class="m-price">180 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Капучино — 180 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="m-card" data-cat="coffee" data-tilt style="--d:2">
+          <div class="m-visual vis-raf">
+            <img src="img/menu-raf.jpg" alt="Раф ореховый в высоком стакане" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Раф ореховый</h3>
+          <p class="m-desc">Фундучная паста, ваниль, плотное молоко · 300 мл</p>
+          <div class="m-foot">
+            <span class="m-price">210 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Раф ореховый — 210 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="m-card" data-cat="coffee" data-tilt style="--d:3">
+          <div class="m-visual vis-coldbrew">
+            <img src="img/menu-coldbrew.jpg" alt="Кольд-брю со льдом" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Кольд-брю</h3>
+          <p class="m-desc">18 часов холодной экстракции, лёд · 300 мл</p>
+          <div class="m-foot">
+            <span class="m-price">190 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Кольд-брю — 190 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="m-card" data-cat="dessert" data-tilt style="--d:4">
+          <div class="m-visual vis-croissant">
+            <img src="img/menu-croissant.jpg" alt="Слоёные круассаны из духовки" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Круассан</h3>
+          <p class="m-desc">Слоёный, с хрустом — печём каждое утро · 1 шт</p>
+          <div class="m-foot">
+            <span class="m-price">150 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Круассан — 150 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="m-card" data-cat="dessert" data-tilt style="--d:5">
+          <div class="m-visual vis-cheesecake">
+            <img src="img/menu-cheesecake.jpg" alt="Кусочек чизкейка на лопатке" loading="lazy" decoding="async" />
+          </div>
+          <h3 class="m-name">Чизкейк карамельный</h3>
+          <p class="m-desc">Сливочный, с домашним топпингом · 120 г</p>
+          <div class="m-foot">
+            <span class="m-price">260 ₽</span>
+            <button class="btn-book" type="button" data-open-booking data-note="Чизкейк карамельный — 260 ₽">В бронь <i>→</i></button>
+          </div>
+        </article>
+      </div>
+
+      <p class="menu-note reveal-fade">
+        Цены за порцию. Завтраки — по будням с 08:00 до 12:00: любой кофе + круассан <b>за 220 ₽</b>.
+      </p>
+    </section>
+
+    <!-- ═════════════ О НАС ═════════════ -->
+    <section class="about section" id="about" aria-labelledby="aboutTitle">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <p class="section-label reveal-fade">— о нас</p>
+          <h2 class="section-title reveal-fade" id="aboutTitle" data-reveal-words>
+            Кофте нужен повод. <span class="hl">Мы и есть этот&nbsp;повод.</span>
+          </h2>
+          <p class="about-text reveal-fade">
+            Мы обжариваем зерно по средам и сортируем его руками — домой уходит то,
+            что прошли бы сами. 12 точек — это 12 комнат, где можно выдохнуть:
+            от первого эспрессо до позднего рафа, с книжной полки до окна на Красный проспект.
+          </p>
+          <p class="about-text reveal-fade">
+            Постоянных гостей знаем по именам — у некоторых есть своя чашка
+            на полке за стойкой. Приходите проверить, дорожат ли вами там,
+            где вы обычно пьёте кофе.
+          </p>
+        </div>
+
+        <div class="about-stats" role="list">
+          <div class="stat" role="listitem" style="--d:0">
+            <p class="stat-value"><span data-count="12">0</span></p>
+            <p class="stat-label">точек в городе</p>
+          </div>
+          <div class="stat" role="listitem" style="--d:1">
+            <p class="stat-value"><span data-count="480">0</span></p>
+            <p class="stat-label">чашек в день</p>
+          </div>
+          <div class="stat" role="listitem" style="--d:2">
+            <p class="stat-value"><span data-count="3">0</span></p>
+            <p class="stat-label">страны происхождения зерна</p>
+          </div>
+          <div class="stat" role="listitem" style="--d:3">
+            <p class="stat-value"><span data-count="92">0</span><em>%</em></p>
+            <p class="stat-label">гостей возвращаются</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ КОФЕЙНИ ═════════════ -->
+    <section class="locations section" id="locations" aria-labelledby="locTitle">
+      <div class="container">
+        <div class="section-head reveal-fade">
+          <p class="section-label">— кофейни</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="locTitle">Где налить <span class="hl">чашку</span></h2>
+            <p class="section-side">12 точек в городе — вот четыре, где уютнее всего</p>
+          </div>
+        </div>
+
+        <!-- Псевдо-карта: пунктирный маршрут с пульсирующими точками -->
+        <div class="route reveal-fade" aria-hidden="true">
+          <span class="route-line"></span>
+          <span class="route-pin" style="--x:10%">Горького, 78</span>
+          <span class="route-pin" style="--x:36%">Ватутина, 107</span>
+          <span class="route-pin" style="--x:64%">Ленина, 12</span>
+          <span class="route-pin" style="--x:88%">Гоголя, 203</span>
+        </div>
+
+        <div class="loc-grid">
+          <article class="loc-card reveal-fade" style="--d:0">
+            <header class="loc-head">
+              <span class="loc-num">01</span>
+              <span class="loc-badge"><i class="dot" data-open-badge></i><span data-open-text>открыто до 23:00</span></span>
+            </header>
+            <h3 class="loc-name">Горького, 78</h3>
+            <p class="loc-meta">м. Гагаринская · ежедневно 08:00–23:00</p>
+            <p class="loc-desc">Флагман и обжарочный цех. По средам здесь пахнет так, что прохожие сбавляют шаг.</p>
+            <button class="btn btn-outline-dark loc-btn" type="button" data-open-booking data-location="Горького, 78">
+              Забронировать здесь
+            </button>
+          </article>
+
+          <article class="loc-card reveal-fade" style="--d:1">
+            <header class="loc-head">
+              <span class="loc-num">02</span>
+              <span class="loc-badge"><i class="dot" data-open-badge></i><span data-open-text>открыто до 23:00</span></span>
+            </header>
+            <h3 class="loc-name">Ленина, 12</h3>
+            <p class="loc-meta">м. Красный проспект · ежедневно 08:00–23:00</p>
+            <p class="loc-desc">Окна на Красный проспект и лучшая стойка для коротких разговоров перед делом.</p>
+            <button class="btn btn-outline-dark loc-btn" type="button" data-open-booking data-location="Ленина, 12">
+              Забронировать здесь
+            </button>
+          </article>
+
+          <article class="loc-card reveal-fade" style="--d:2">
+            <header class="loc-head">
+              <span class="loc-num">03</span>
+              <span class="loc-badge"><i class="dot" data-open-badge></i><span data-open-text>открыто до 23:00</span></span>
+            </header>
+            <h3 class="loc-name">Ватутина, 107</h3>
+            <p class="loc-meta">м. Площадь Маркса · ежедневно 08:00–23:00</p>
+            <p class="loc-desc">Самая большая точка: 60 мест, тихие углы и розетки у каждого столика.</p>
+            <button class="btn btn-outline-dark loc-btn" type="button" data-open-booking data-location="Ватутина, 107">
+              Забронировать здесь
+            </button>
+          </article>
+
+          <article class="loc-card reveal-fade" style="--d:3">
+            <header class="loc-head">
+              <span class="loc-num">04</span>
+              <span class="loc-badge"><i class="dot" data-open-badge></i><span data-open-text>открыто до 23:00</span></span>
+            </header>
+            <h3 class="loc-name">Гоголя, 203</h3>
+            <p class="loc-meta">м. Берёзовая роща · ежедневно 08:00–23:00</p>
+            <p class="loc-desc">Тихий лофт с книжной полкой: кто-то читает, кто-то работает, все — на второй чашке.</p>
+            <button class="btn btn-outline-dark loc-btn" type="button" data-open-booking data-location="Гоголя, 203">
+              Забронировать здесь
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ CTA ═════════════ -->
+    <section class="cta section" aria-labelledby="ctaTitle">
+      <div class="container cta-inner reveal-fade">
+        <span class="cta-bean cta-bean-1" aria-hidden="true"></span>
+        <span class="cta-bean cta-bean-2" aria-hidden="true"></span>
+        <p class="section-label cta-label">столик за тобой</p>
+        <h2 class="cta-title" id="ctaTitle">Оставим свободное кресло?</h2>
+        <p class="cta-sub">Бронь занимает тридцать секунд. Остальное решит аромат.</p>
+        <button class="btn btn-accent btn-lg" type="button" data-open-booking>Забронировать столик</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════════ ФУТЕР ═════════════ -->
+  <footer class="footer" id="contacts">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <p class="footer-logo">NOVA&nbsp;<em>COFFEE</em></p>
+          <p class="footer-tag">Кофе, вокруг которого собираются люди</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Навигация в футере">
+          <a href="#menu">Меню</a>
+          <a href="#about">О нас</a>
+          <a href="#locations">Кофейни</a>
+          <button type="button" data-open-booking class="footer-nav-btn">Бронь</button>
+        </nav>
+
+        <div class="footer-contacts">
+          <a href="tel:+73832000012" class="footer-phone">+7 (383) 200-00-12</a>
+          <a href="mailto:privet@novacoffee.ru" class="footer-mail">privet@novacoffee.ru</a>
+          <p class="footer-addr">Новосибирск, Горького, 78 — центральная</p>
+          <div class="footer-socials">
+            <a href="https://t.me/novacoffee_nsk" target="_blank" rel="noreferrer" class="social-btn" aria-label="Telegram">TG</a>
+            <a href="https://vk.com/novacoffee" target="_blank" rel="noreferrer" class="social-btn" aria-label="VKонтакте">VK</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 NOVA Coffee · работать и обжаривать — с 2015 года</p>
+        <p>
+          <a href="mailto:privet@novacoffee.ru?subject=Доставка">Доставка</a>
+          <i aria-hidden="true">·</i>
+          <a href="mailto:privet@novacoffee.ru?subject=Партнёрство">Партнёрам</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═════════════ МОДАЛКА БРОНИ ═════════════ -->
+  <div class="modal" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close-booking></div>
+
+    <div class="modal-card">
+      <button class="modal-x" type="button" data-close-booking aria-label="Закрыть окно брони">
+        <span></span><span></span>
+      </button>
+
+      <!-- Форма -->
+      <div class="modal-view" id="bookingFormView">
+        <p class="section-label modal-label">— бронирование</p>
+        <h3 class="modal-title" id="bookingTitle">Столик на твоё имя</h3>
+
+        <form id="bookingForm" novalidate>
+          <div class="field">
+            <label class="field-label" for="fLocation">Кофейня</label>
+            <div class="select-wrap">
+              <select id="fLocation" name="location" autocomplete="off">
+                <option value="Горького, 78">Горького, 78 — флагман</option>
+                <option value="Ленина, 12">Ленина, 12 — окна на проспект</option>
+                <option value="Ватутина, 107">Ватутина, 107 — 60 мест</option>
+                <option value="Гоголя, 203">Гоголя, 203 — тихий лофт</option>
+              </select>
+              <i aria-hidden="true">↓</i>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="fName">Имя</label>
+              <input id="fName" name="name" type="text" inputmode="text" autocomplete="name" placeholder="Как к вам обращаться" maxlength="40" />
+              <p class="field-error">Минимум 2 буквы</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fPhone">Телефон</label>
+              <input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" maxlength="18" />
+              <p class="field-error">Нужны 10 цифр номера</p>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="fDate">Дата</label>
+              <input id="fDate" name="date" type="date" aria-label="Дата брони" />
+              <p class="field-error">Выберите дату не раньше сегодняшней</p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fTime">Время</label>
+              <div class="select-wrap">
+                <select id="fTime" name="time" autocomplete="off"></select>
+                <i aria-hidden="true">↓</i>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" id="guestsLabel">Гостей</label>
+              <div class="stepper" role="group" aria-labelledby="guestsLabel">
+                <button type="button" class="step-btn" data-step="-1" aria-label="Меньше гостей">−</button>
+                <span class="step-value" id="guestsValue" aria-live="polite">2</span>
+                <button type="button" class="step-btn" data-step="1" aria-label="Больше гостей">+</button>
+              </div>
+            </div>
+            <div class="field field-grow">
+              <label class="field-label" for="fNote">Комментарий</label>
+              <input id="fNote" name="note" type="text" inputmode="text" placeholder="Позиции из меню, коляска, липучки…" maxlength="120" />
+            </div>
+          </div>
+
+          <button class="btn btn-accent btn-lg btn-submit" type="submit">Забронировать столик</button>
+          <p class="modal-hint">Подтвердим бронь звонком за час до визита. Никаких предоплат.</p>
+        </form>
+      </div>
+
+      <!-- Успех -->
+      <div class="modal-view modal-success" id="bookingSuccess" hidden>
+        <svg class="success-check" viewBox="0 0 72 72" aria-hidden="true">
+          <circle class="check-circle" cx="36" cy="36" r="30" fill="none" stroke="currentColor" stroke-width="3" />
+          <path class="check-mark" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M22 37 L32 47 L51 26" />
+        </svg>
+        <h3 class="modal-title">Готово — столик твой!</h3>
+        <p class="modal-hint">Номер брони <b class="mono" id="successCode">NK-0000</b></p>
+
+        <dl class="success-list" id="successList">
+          <div><dt>Кофейня</dt><dd id="sumLocation">—</dd></div>
+          <div><dt>Когда</dt><dd id="sumWhen">—</dd></div>
+          <div><dt>Гостей</dt><dd id="sumGuests">—</dd></div>
+          <div><dt>Имя</dt><dd id="sumName">—</dd></div>
+          <div id="sumNoteWrap"><dt>Комментарий</dt><dd id="sumNote">—</dd></div>
+        </dl>
+
+        <p class="modal-hint">Позвоним за час, чтобы подтвердить. Опоздания не страшны — столик держим 20 минут.</p>
+        <div class="success-actions">
+          <button class="btn btn-dark" type="button" data-close-booking>Отлично, спасибо</button>
+          <button class="btn btn-outline-dark" type="button" id="resetBooking">Оформить ещё бронь</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

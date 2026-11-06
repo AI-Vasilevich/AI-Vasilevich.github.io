@@ -9,10 +9,11 @@ export interface Project {
   id: string;
   serviceId: ServiceId;
   title: string;
-  /** Формат: задача → решение (для карточки и модалки) */
   summary: string;
   tags: string[];
   accentIndex: number;
+  /** Путь к демо, встраиваемому в окно кейса (iframe); НЕ используется для навигации */
+  demoUrl?: string;
   /** Полный текст кейса для отдельной страницы */
   fullDescription?: string;
   /** Заказчик */
@@ -33,6 +34,7 @@ export const PROJECTS: Project[] = [
     id: "nova-coffee",
     serviceId: "sites",
     title: "NOVA Coffee",
+    demoUrl: "/works/nova-coffee/index.html",
     summary:
       "Сети кофеен нужен был единый витринный сайт → сделал лендинг с онлайн-меню, картой точек и бронью столиков; заявки пошли с органики.",
     tags: ["Next.js", "GSAP", "Tailwind", "Maps API"],

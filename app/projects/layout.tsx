@@ -8,6 +8,8 @@ import { SITE } from "@/config/site";
 import "./../globals.css";
 import Navbar from "@/components/Navbar";
 import FooterSection from "@/components/FooterSection";
+import Cursor from "@/components/Cursor";
+import AutoLoaded from "@/components/AutoLoaded";
 import { SiteProvider } from "@/components/site-context";
 
 export const metadata: Metadata = {
@@ -37,6 +39,9 @@ export default function ProjectsLayout({
           href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;800;900&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
         />
         <SiteProvider>
+          {/* Прелоадера на кейсах нет — снимаем блок скролла сразу и включаем курсор */}
+          <AutoLoaded />
+          <Cursor />
           <Navbar />
           <main>{children}</main>
           <FooterSection />

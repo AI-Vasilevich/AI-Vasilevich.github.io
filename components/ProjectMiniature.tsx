@@ -5,7 +5,8 @@
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
 // (класс is-visible), вне экрана — пауза; reduced motion — статика.
-// Фотографий нет: вместо них многослойные градиенты и фигуры.
+// Фото почти нет: NOVA показывает реальные снимки меню
+// (/works/nova-coffee/img), остальное — многослойные градиенты и фигуры.
 
 import type { ComponentType, CSSProperties } from "react";
 import { gradientBg } from "@/lib/gradients";
@@ -26,34 +27,95 @@ function NovaScene() {
         </div>
       </div>
 
-      {/* Хиро: текст + «фото» интерьера (градиент + кружка) */}
-      <div className="flex items-start justify-between gap-[3%] px-[4%]">
-        <div className="min-w-0">
-          <p className="font-mono text-[4px] uppercase tracking-[0.25em] text-[#8a5a2e]">
+      {/* Хиро: реплика реального первого экрана — текст, кнопки, чипы и чашка с паром */}
+      <div className="relative flex items-center justify-between gap-[3%] px-[4%]">
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[4px] uppercase tracking-[0.3em] text-[#a06b34]">
             сеть кофеен · новосибирск
           </p>
-          <h2 className="mt-1 font-display text-[10px] font-black leading-[1.15]">
-            Кофе, вокруг которого собираются люди
+          <h2 className="mt-1 font-display text-[10px] font-extrabold leading-[1.06]">
+            Кофе,
+            <br />
+            вокруг которого собираются люди
           </h2>
-          <p className="mt-1 max-w-[72%] text-[4.5px] leading-[1.6] text-[#5c4426]">
-            Зерно из Эфиопии и Колумбии, обжарка по средам, 12 точек в городе. Заходим за чашкой — остаёмся дальше.
+          <p className="mt-1.5 max-w-[46ch] text-[4.5px] leading-[1.75] text-[#5c4426]/85">
+            Зерно из Эфиопии и Колумбии, обжарка по средам, 12 точек в городе. Заходим за чашкой — остаёмся дольше.
           </p>
           <div className="mt-2 flex gap-1.5">
             <span className="rounded-full bg-[#2b1c10] px-2 py-[3px] text-[4.5px] font-semibold text-[#f7f1e8]">
-              Выбрать кофейню
+              Забронировать столик
             </span>
-            <span className="rounded-full border border-[#2b1c10]/25 px-2 py-[3px] text-[4.5px] font-semibold text-[#2b1c10]/80">
-              Меню и цены
+            <span className="rounded-full border border-[#2b1c10]/20 px-2 py-[3px] text-[4.5px] font-semibold text-[#2b1c10]/80">
+              Смотреть меню
             </span>
           </div>
+          <ul className="mt-2 flex gap-1">
+            <li className="flex items-center gap-[3px] rounded-full border border-[#2b1c10]/15 bg-white/55 px-1.5 py-[2px] font-mono text-[4px] tracking-[0.06em] text-[#2b1c10]/75">
+              <span className="mini-blink block h-[3px] w-[3px] rounded-full bg-[#3f8c4f]" />
+              открыто до 23:00
+            </li>
+            <li className="rounded-full border border-[#2b1c10]/15 bg-white/55 px-1.5 py-[2px] font-mono text-[4px] tracking-[0.06em] text-[#2b1c10]/75">
+              обжарка по средам
+            </li>
+            <li className="rounded-full border border-[#2b1c10]/15 bg-white/55 px-1.5 py-[2px] font-mono text-[4px] tracking-[0.06em] text-[#2b1c10]/75">
+              12 точек
+            </li>
+          </ul>
         </div>
-        <div className="relative h-[52px] w-[36%] shrink-0 overflow-hidden rounded-md bg-gradient-to-br from-[#c99a63] via-[#8a5a2e] to-[#3c2513]">
-          <span className="absolute bottom-[-6px] left-1/2 h-10 w-10 -translate-x-1/2 rounded-[30%_30%_50%_50%] bg-[#241609]/80" />
-          <span className="absolute left-[30%] top-1 h-7 w-[2px] rotate-6 rounded-full bg-white/40" />
-          <span className="absolute left-1/2 top-0.5 h-5 w-[2px] rounded-full bg-white/60" />
-          <span className="absolute left-[58%] top-1 h-7 w-[2px] -rotate-6 rounded-full bg-white/40" />
-          <span className="absolute bottom-1 left-1.5 text-[4px] font-semibold text-white/85">
-            ● открыто до 23:00
+
+        {/* Правая колонка: свечение, чашка (реплика SVG демо) и плавающие теги */}
+        <div className="relative w-[30%] shrink-0">
+          <span className="absolute inset-[-12%] rounded-full bg-[radial-gradient(closest-side,rgba(201,138,62,0.26),rgba(201,138,62,0.08)_58%,transparent_76%)]" />
+          <svg className="relative h-auto w-full" viewBox="0 0 420 470" aria-hidden="true">
+            <defs>
+              <linearGradient id="miniCoffeeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#8a5a2e" />
+                <stop offset="1" stopColor="#3c2513" />
+              </linearGradient>
+            </defs>
+
+            {/* Тень */}
+            <ellipse cx="210" cy="425" rx="150" ry="22" fill="rgba(43,28,16,.14)" />
+
+            {/* Пар: три струи (без SVG-фильтра — экономно в кегле 4px) */}
+            <g fill="none" stroke="rgba(138,90,46,.55)" strokeWidth="7" strokeLinecap="round">
+              <path className="mini-steam" style={{ animationDelay: "0.2s" }} d="M150 218 C138 180 172 150 156 108 C146 82 164 62 152 28" />
+              <path className="mini-steam" style={{ animationDelay: "1.4s" }} d="M212 210 C200 172 236 140 218 96 C208 68 228 46 214 12" />
+              <path className="mini-steam" style={{ animationDelay: "2.5s" }} d="M276 218 C266 184 298 154 282 112 C272 86 290 64 278 32" />
+            </g>
+
+            {/* Блюдце */}
+            <ellipse cx="210" cy="398" rx="152" ry="30" fill="#efe4d3" stroke="rgba(43,28,16,.2)" strokeWidth="2" />
+
+            {/* Ручка */}
+            <path d="M312 268 C358 266 360 330 306 330" fill="none" stroke="rgba(43,28,16,.18)" strokeWidth="21" strokeLinecap="round" />
+            <path d="M312 268 C358 266 360 330 306 330" fill="none" stroke="#ffffff" strokeWidth="15" strokeLinecap="round" />
+
+            {/* Чаша */}
+            <path d="M108 246 L312 246 C312 246 306 388 210 388 C114 388 108 246 108 246 Z" fill="#ffffff" stroke="rgba(43,28,16,.14)" strokeWidth="2" />
+
+            {/* Кофе: волна по верхней поверхности + блик */}
+            <ellipse cx="210" cy="246" rx="102" ry="20" fill="#ffffff" stroke="rgba(43,28,16,.14)" strokeWidth="2" />
+            <ellipse cx="210" cy="246" rx="88" ry="14" fill="url(#miniCoffeeGrad)" />
+            <ellipse cx="182" cy="242" rx="26" ry="5" fill="rgba(255,255,255,.35)" />
+
+            {/* Зёрна рядом */}
+            <g transform="translate(58 318) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="19" ry="12" fill="#8a5a2e" />
+              <path d="M-16 0 Q0 8 16 0" fill="none" stroke="#2b1c10" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+            <g transform="translate(362 356) rotate(24)">
+              <ellipse cx="0" cy="0" rx="16" ry="10" fill="#c98a3e" />
+              <path d="M-13 0 Q0 7 13 0" fill="none" stroke="#2b1c10" strokeWidth="2.4" strokeLinecap="round" />
+            </g>
+          </svg>
+
+          {/* Плавающие теги, как в демо */}
+          <span className="absolute bottom-[2%] left-0 whitespace-nowrap rounded-full bg-white px-1.5 py-[2px] text-[3.5px] font-semibold text-[#2b1c10]/80 shadow-[0_1px_4px_rgba(43,28,16,0.14)]">
+            +62 °C — та самая температура объятий
+          </span>
+          <span className="absolute right-0 top-[3%] whitespace-nowrap rounded-full bg-white px-1.5 py-[2px] text-[3.5px] font-semibold text-[#2b1c10]/80 shadow-[0_1px_4px_rgba(43,28,16,0.14)]">
+            обжарка · каждый вторник
           </span>
         </div>
       </div>
@@ -66,12 +128,12 @@ function NovaScene() {
         </div>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5">
           {[
-            { n: "Эспрессо", p: "120 ₽", g: "from-[#a06b34] to-[#3c2513]" },
-            { n: "Капучино", p: "180 ₽", g: "from-[#d9b48a] to-[#7c4d1f]" },
-            { n: "Раф ореховый", p: "210 ₽", g: "from-[#caa06c] to-[#5d3a17]" },
+            { n: "Эспрессо", p: "120 ₽", img: "/works/nova-coffee/img/menu-espresso.jpg" },
+            { n: "Капучино", p: "180 ₽", img: "/works/nova-coffee/img/menu-cappuccino.jpg" },
+            { n: "Раф ореховый", p: "210 ₽", img: "/works/nova-coffee/img/menu-raf.jpg" },
           ].map((it) => (
             <div key={it.n} className="overflow-hidden rounded-md border border-[#2b1c10]/10 bg-white">
-              <div className={`h-8 bg-gradient-to-br ${it.g}`} />
+              <img src={it.img} alt="" loading="lazy" decoding="async" className="h-8 w-full object-cover" />
               <div className="flex items-center justify-between px-1.5 py-1">
                 <span className="text-[4.5px] font-semibold">{it.n}</span>
                 <span className="font-mono text-[4.5px] text-[#8a5a2e]">{it.p}</span>

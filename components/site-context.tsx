@@ -52,8 +52,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
 
-    // Во время прелоадера скролл заблокирован.
-    lenis.stop();
+    // Во время прелоадера скролл заблокирован. ВАЖНО: эффекты React идут
+    // «дети → родитель» — на кейсах AutoLoaded уже вызвал markLoaded() к этому
+    // моменту, поэтому не стопим Lenis повторно (иначе скролл умрёт навсегда).
+    if (!loadedRef.current) lenis.stop();
 
     return () => {
       gsap.ticker.remove(raf);
