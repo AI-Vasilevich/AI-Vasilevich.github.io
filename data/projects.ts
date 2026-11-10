@@ -92,6 +92,9 @@ export const PROJECTS: Project[] = [
     id: "fitpulse-gym",
     serviceId: "sites",
     title: "FitPulse Gym",
+    demoUrl: "/works/fitpulse-gym/index.html",
+    demoLabel: "fitpulse-gym · фитнес-клуб · прокручивается внутри окна",
+    demoBg: "#0f0f10",
     summary:
       "Фитнес-клубу нужно было продавать абонементы с сайта → промо-страница с анимированным расписанием и формой записи на пробную тренировку.",
     tags: ["Next.js", "GSAP ScrollTrigger", "Telegram API"],

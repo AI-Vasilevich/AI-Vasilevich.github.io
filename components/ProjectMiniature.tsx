@@ -787,113 +787,548 @@ function LegalScene() {
 const GYM_RED = "#ff4d3d";
 
 function GymScene() {
+  const CUT = "polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px)";
+  const CUT_SM = "polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)";
+
+  const pulse = [
+    { h: "07", v: 6 }, { h: "08", v: 15 }, { h: "09", v: 26 }, { h: "10", v: 32 },
+    { h: "11", v: 35 }, { h: "12", v: 30 }, { h: "13", v: 23 }, { h: "14", v: 18 },
+    { h: "15", v: 24 }, { h: "16", v: 32 }, { h: "17", v: 45 }, { h: "18", v: 61 },
+    { h: "19", v: 78 }, { h: "20", v: 84 }, { h: "21", v: 62 }, { h: "22", v: 34 }, { h: "23", v: 10 },
+  ];
+
+  const sched = [
+    { m: "07:30", z: "зал 1", n: "Силовой фикс · присед", c: "М. Дорохов", load: 75, seats: "свободно 3/12", live: false },
+    { m: "12:15", z: "студия", n: "Цикл · интервалы", c: "П. Градиер", load: 71, seats: "свободно 4/14", live: false },
+    { m: "18:00", z: "зал 2", n: "Кроссфит WOD", c: "П. Градиер", load: 50, seats: "свободно 5/10", live: true },
+    { m: "19:30", z: "бассейн", n: "Плавание для новичков", c: "И. Байкалов", load: 62, seats: "свободно 3/8", live: false },
+    { m: "20:00", z: "студия", n: "Стретчинг · мобилити", c: "П. Градиер", load: 33, seats: "свободно 8/12", live: false },
+  ];
+
+  const coaches = [
+    { num: "01", name: "Максим Дорохов", role: "силовой тренинг · пауэрлифтинг", bio: "КМС. Техника с первого визита: присед, жим, тяга.", f1: "9 лет стажа", f2: "310+ до цели" },
+    { num: "02", name: "Полина Градиер", role: "функциональный · цикл", bio: "Утренний кроссфит и вечерний цикл: 45 минут до предела.", f1: "1200+ классов", f2: "5 лет в группах" },
+    { num: "03", name: "Игорь Байкалов", role: "плавание · бокс", bio: "МС по плаванию. Дорожки утром, лапы вечером.", f1: "12 лет с пловцами", f2: "60% плавают за месяц" },
+  ];
+
+  const wins = [
+    { img: "/works/fitpulse-gym/img/case-1.jpg", tag: "4 месяца · 3 раза в неделю", name: "Марина, 34 — минус четырнадцать", d: "С быстрой ходьбы — к первому подтягиванию к третьему месяцу.", num: "14", unit: "кг вниз", extra: "−9 см в талии" },
+    { img: "/works/fitpulse-gym/img/case-2.jpg", tag: "10 месяцев · силовой цикл", name: "Андрей, 27 — со штанги на помост", d: "С болей в пояснице — к закрытым трём попыткам на турнире.", num: "540", unit: "кг в сумме", extra: "150 · 190 · 200" },
+    { img: "/works/fitpulse-gym/img/case-3.jpg", tag: "7 месяцев · бокс", name: "Тимур, 19 — с улицы на ринг", d: "Третий любительский бой выигран во втором раунде.", num: "3", unit: "боя", extra: "2 победы · 1 поражение" },
+  ];
+
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-[#0f0f10] text-white/85">
-      {/* Навигация */}
-      <div className="flex items-center justify-between px-[4%] pt-[3%]">
-        <span className="font-display text-[5.5px] font-extrabold tracking-[0.1em] text-white">
+    <div className="flex h-full w-full flex-col justify-between bg-[#0f0f10] text-[#f4f5f4]">
+      {/* Навигация: конденс-лого + красная кнопка со скошенной фаской */}
+      <div className="flex items-center justify-between px-[4%] pt-[2.5%]">
+        <span className="font-display text-[5.5px] font-bold tracking-[0.12em] text-white">
           FIT<span style={{ color: GYM_RED }}>PULSE</span>
+          <i className="not-italic font-medium text-white/40"> GYM</i>
         </span>
-        <div className="flex items-center gap-1.5 text-[4.5px] text-white/55">
+        <div className="flex items-center gap-1.5 font-mono text-[3.5px] uppercase tracking-[0.14em] text-[#f4f5f4]/55">
+          <span>Клуб</span>
           <span>Расписание</span>
           <span>Тренеры</span>
           <span>Тарифы</span>
           <span
-            className="rounded-full px-1.5 py-[2px] font-semibold text-white"
-            style={{ backgroundColor: GYM_RED }}
+            className="px-1.5 py-[2px] font-bold tracking-[0.1em] text-white"
+            style={{ backgroundColor: GYM_RED, clipPath: CUT_SM }}
           >
-            Записаться
+            Пробная — бесплатно
           </span>
         </div>
       </div>
 
-      {/* Хиро */}
-      <div className="px-[4%]">
-        <h2 className="max-w-[94%] font-display text-[10px] font-black uppercase leading-[1.1] text-white">
-          Тренируйся, когда удобно тебе
-        </h2>
-        <p className="mt-1 text-[4.5px] text-white/55">
-          Бассейн, тренажёрный зал и групповые — с 07:00 до 23:00 без выходных
-        </p>
-        <div className="mt-2 flex items-center gap-1.5">
-          <span
-            className="rounded-full px-2 py-[3px] text-[4.5px] font-bold text-white"
-            style={{ backgroundColor: GYM_RED }}
-          >
-            Первая тренировка — бесплатно
-          </span>
-          <span className="rounded-full border border-white/20 px-2 py-[3px] text-[4.5px] text-white/70">Тарифы</span>
-        </div>
-      </div>
-
-      {/* Расписание недели */}
-      <div className="px-[4%]">
-        <h3 className="font-display text-[7px] font-bold text-white">Расписание недели</h3>
-        <div className="mt-1.5 space-y-1">
-          {[
-            { d: "ПН", h: "08:00", t: "Кроссфит · зал 2", n: "мало мест" },
-            { d: "ВТ", h: "19:30", t: "Йога-флоу", n: "5 из 12" },
-            { d: "ЧТ", h: "10:00", t: "Плавание для взрослых", n: "места есть" },
-            { d: "ПТ", h: "21:00", t: "Функциональная тренировка", n: "3 из 10" },
-          ].map((r) => (
-            <div key={r.d} className="flex items-center gap-2 rounded-md bg-white/[0.04] px-1.5 py-[4px]">
-              <span
-                className="rounded-[3px] border px-1 py-[1px] font-mono text-[4px] text-white/70"
-                style={{ borderColor: "rgba(255,77,61,0.4)" }}
-              >
-                {r.d}
-              </span>
-              <span className="font-mono text-[4.5px]" style={{ color: GYM_RED }}>
-                {r.h}
-              </span>
-              <span className="text-[4.5px] text-white/75">{r.t}</span>
-              <span className="ml-auto text-[4px] text-white/35">{r.n}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Тарифы */}
-      <div className="px-[4%]">
-        <h3 className="font-display text-[7px] font-bold text-white">Тарифы</h3>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-          {[
-            { n: "Разовый", p: "450 ₽", s: "1 посещение", hot: false },
-            { n: "Месяц", p: "3 900 ₽", s: "без лимитов", hot: true },
-            { n: "Полгода", p: "19 900 ₽", s: "заморозка 30 дней", hot: false },
-          ].map((tm) => (
-            <div
-              key={tm.n}
-              className={`rounded-md p-2 ${
-                tm.hot ? "bg-[#ff4d3d]" : "border border-white/15 bg-white/[0.04]"
-              }`}
+      {/* Хиро: заголовок-манифест + живой «пульс зала» (уникальная фишка кейса) */}
+      <div className="grid grid-cols-[1.1fr_0.9fr] items-center gap-[3%] px-[4%]">
+        <div>
+          <p className="font-mono text-[3.5px] uppercase tracking-[0.3em]" style={{ color: GYM_RED }}>
+            фитнес-клуб · новосибирск
+          </p>
+          <h2 className="mt-[3px] font-display text-[9.5px] font-bold uppercase leading-[1.06] text-white">
+            Слабых здесь не держат —<br />
+            <i style={{ color: GYM_RED }}>их здесь делают</i>
+          </h2>
+          <p className="mt-[3px] max-w-[44ch] text-[4px] leading-[1.6] text-[#f4f5f4]/60">
+            Тренажёрный зал 900 м², 25-метровый бассейн, ринг и студии групповых
+            программ. Работаем ежедневно с 07:00 до 23:00.
+          </p>
+          <div className="mt-[5px] flex gap-1.5">
+            <span
+              className="px-2 py-[3px] font-mono text-[4px] font-bold text-white"
+              style={{ backgroundColor: GYM_RED, clipPath: CUT_SM }}
             >
-              <p className="text-[4.5px] font-bold text-white/90">
-                {tm.n}
-                {tm.hot && <span className="ml-0.5 text-[3.5px] opacity-80">хит</span>}
+              Записаться на пробную
+            </span>
+            <span
+              className="border border-white/20 px-2 py-[3px] font-mono text-[4px] text-white/85"
+              style={{ clipPath: CUT_SM }}
+            >
+              Расписание недели
+            </span>
+          </div>
+          <div className="mt-[5px] flex flex-wrap gap-1">
+            <span className="flex items-center gap-[3px] border border-white/12 px-1.5 py-[2px] font-mono text-[3.5px] text-[#f4f5f4]/65" style={{ clipPath: CUT_SM }}>
+              <i className="mini-blink block h-[4px] w-[4px] rounded-full bg-[#58c07a]" />
+              мы открыты — до 23:00
+            </span>
+            <span
+              className="border px-1.5 py-[2px] font-mono text-[3.5px] text-white"
+              style={{ borderColor: "rgba(255,77,61,0.42)", backgroundColor: "rgba(255,77,61,0.14)", clipPath: CUT_SM }}
+            >
+              первая тренировка — бесплатно
+            </span>
+            <span className="border border-white/12 px-1.5 py-[2px] font-mono text-[3.5px] text-[#f4f5f4]/65" style={{ clipPath: CUT_SM }}>
+              бассейн 25 м · 6 дорожек
+            </span>
+          </div>
+        </div>
+
+        {/* Пульс зала: бары занятости 07–23, красный — текущий час */}
+        <div
+          className="border border-white/12 px-[6%] py-[2.5%]"
+          style={{ clipPath: CUT, background: "linear-gradient(170deg, #17191c, rgba(23,25,28,0.5))" }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-display text-[4.5px] font-bold uppercase tracking-[0.26em] text-white">
+              ПУЛЬС ЗАЛА
+            </span>
+            <span className="flex items-center gap-[3px] font-mono text-[3px] text-[#f4f5f4]/55">
+              <i className="mini-blink block h-[3px] w-[3px] rounded-full" style={{ backgroundColor: GYM_RED }} />
+              18:20 · ~64 человека
+            </span>
+          </div>
+          <div className="mt-[4px] flex h-[26px] items-end gap-[2px]">
+            {pulse.map((b) => (
+              <span
+                key={`ph-${b.h}`}
+                className={`flex-1 ${b.h === "18" ? "" : b.v < 20 ? "bg-white/[0.06]" : "bg-gradient-to-b from-white/25 to-white/[0.07]"}`}
+                style={{
+                  height: `${Math.max(7, Math.round((b.v / 90) * 100))}%`,
+                  ...(b.h === "18" ? { background: "linear-gradient(180deg, #ff4d3d, #c73a2c)", boxShadow: "0 0 8px rgba(255,77,61,0.5)" } : {}),
+                }}
+              />
+            ))}
+          </div>
+          <div className="mt-[2px] flex justify-between font-mono text-[2.5px] text-white/30">
+            <span>07</span><span>10</span><span>13</span><span>16</span><span>19</span><span>22</span>
+          </div>
+          <div className="mt-[3px] flex justify-between border-t border-white/10 pt-[3px] text-[3px] text-[#f4f5f4]/50">
+            <span>
+              <b className="font-display text-[5.5px] font-bold" style={{ color: GYM_RED }}>18:00</b>
+              <i className="ml-[3px] not-italic">до ближайшей группы</i>
+            </span>
+            <span>
+              <b className="font-display text-[5.5px] font-bold" style={{ color: GYM_RED }}>92</b>
+              <i className="ml-[3px] not-italic">тренажёра · зал 2 уровня</i>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Панорама зала: то же фото, что в реальном демо */}
+      <div className="mx-[4%] overflow-hidden border" style={{ borderColor: "rgba(255,77,61,0.42)", clipPath: CUT }}>
+        <div className="relative">
+          <img
+            src="/works/fitpulse-gym/img/hero.jpg"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-[46px] w-full object-cover"
+            style={{ objectPosition: "50% 62%", filter: "brightness(0.82) contrast(1.08) saturate(1.05)" }}
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-[#0f0f10]/85 via-transparent to-transparent" />
+          <span className="absolute bottom-[4px] left-[8px] font-mono text-[3px] uppercase tracking-[0.14em] text-white">
+            2 уровня · 900 м² железа · 92 тренажёра
+          </span>
+        </div>
+      </div>
+
+      {/* Тикер направлений */}
+      <div className="overflow-hidden border-y border-white/10 py-[3px]" style={{ backgroundColor: "rgba(255,77,61,0.05)" }}>
+        <div className="flex w-max">
+          {["тренажёры", "кроссфит", "бассейн", "бокс", "йога", "цикл", "стретчинг", "сауна"].map((t, i) => (
+            <span key={`t-${i}-${t}`} className="whitespace-nowrap font-display text-[4.5px] font-semibold uppercase tracking-[0.14em] text-[#f4f5f4]/55">
+              {t}
+              <i className="px-[6px] not-italic" style={{ color: GYM_RED }}>⚡</i>
+            </span>
+          ))}
+          {["тренажёры", "кроссфит", "бассейн", "бокс", "йога", "цикл", "стретчинг", "сауна"].map((t, i) => (
+            <span key={`u-${i}-${t}`} className="whitespace-nowrap font-display text-[4.5px] font-semibold uppercase tracking-[0.14em] text-[#f4f5f4]/55">
+              {t}
+              <i className="px-[6px] not-italic" style={{ color: GYM_RED }}>⚡</i>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Клуб: четыре площадки + бассейн + счётчики */}
+      <div className="mx-[4%]">
+        <div className="flex items-end justify-between gap-[3%]">
+          <h3 className="font-display text-[7px] font-bold uppercase leading-[1.12] text-white">
+            Четыре площадки, <i style={{ color: GYM_RED }}>один абонемент</i>
+          </h3>
+          <span className="max-w-[30%] text-right font-mono text-[3px] text-[#f4f5f4]/40">
+            переход между зонами — в одном пропуске
+          </span>
+        </div>
+        <div className="mt-[4px] grid grid-cols-[0.9fr_1.1fr] items-stretch gap-[2.5%]">
+          <figure className="relative overflow-hidden border border-white/12" style={{ clipPath: CUT }}>
+            <img
+              src="/works/fitpulse-gym/img/pool.jpg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full min-h-[44px] w-full object-cover"
+              style={{ filter: "saturate(1.08) brightness(0.92)" }}
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#0f0f10]/85 via-transparent to-transparent" />
+            <figcaption className="absolute bottom-[4px] left-[8px] right-[8px] font-mono text-[3px] text-white">
+              <b style={{ color: GYM_RED }}>бассейн 25 м</b> · 6 дорожек · аквазона
+            </figcaption>
+          </figure>
+          <div className="grid grid-cols-2 gap-[3%]">
+            {[
+              { n: "Тренажёрный зал", d: "Рамы, гантельный ряд до 50 кг, платформы для тяги." },
+              { n: "Ринг и единоборства", d: "Классический ринг, груши и лапы, спарринги по субботам." },
+              { n: "Студии групповых", d: "Цикл со светом и звуком, зал кроссфита и мягкая студия." },
+              { n: "Восстановление", d: "Сауна и соляная комната — входят в любой тариф." },
+            ].map((c, i) => (
+              <div
+                key={`c-${i}`}
+                className="relative border border-white/10 px-[6px] py-[4px]"
+                style={{ clipPath: CUT_SM, background: "linear-gradient(170deg, #17191c, rgba(23,25,28,0.4))" }}
+              >
+                <span
+                  className="absolute left-0 top-0 h-full w-[3px]"
+                  style={{ background: "linear-gradient(180deg, #ff4d3d, #c73a2c)", transform: "skewX(-6deg)", transformOrigin: "0 0" }}
+                />
+                <p className="font-display text-[4.5px] font-bold uppercase text-white">{c.n}</p>
+                <p className="mt-[1px] text-[3.5px] leading-[1.5] text-[#f4f5f4]/55">{c.d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-[4px] grid grid-cols-4 gap-[2.5%]">
+          {[
+            { v: "1400", e: "м²", l: "площадь клуба" },
+            { v: "92", e: "", l: "тренажёра в зале" },
+            { v: "38", e: "", l: "занятий в неделю" },
+            { v: "16", e: "ч", l: "работаем ежедневно" },
+          ].map((s) => (
+            <div key={`s-${s.l}`} className="border border-white/10 px-[5px] py-[3px]" style={{ clipPath: CUT_SM }}>
+              <p className="whitespace-nowrap font-display text-[6.5px] font-bold leading-none text-white">
+                {s.v}
+                <i className="ml-[1px] text-[3.5px] not-italic" style={{ color: GYM_RED }}>{s.e}</i>
               </p>
-              <p className="font-mono text-[6px] font-bold text-white">{tm.p}</p>
-              <p className="mt-0.5 text-[4px] text-white/60">{tm.s}</p>
+              <p className="mt-[2px] font-mono text-[2.5px] uppercase tracking-[0.12em] text-[#f4f5f4]/40">{s.l}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* CTA-строка */}
-      <div className="flex items-center justify-between px-[4%]">
-        <p className="text-[5px] font-semibold text-white/85">Осталось 6 слотов на пробную — в эту субботу</p>
-        <span
-          className="mini-pulse rounded-full px-2 py-[3px] text-[4.5px] font-bold text-white"
-          style={{ backgroundColor: GYM_RED }}
-        >
-          Записаться на пробную
-        </span>
+      {/* Расписание: вкладки дней, «идёт», полосы занятости */}
+      <div className="mx-[4%]" style={{ background: "linear-gradient(90deg, transparent, rgba(255,77,61,0.05) 50%, transparent)" }}>
+        <div className="flex items-end justify-between gap-[3%]">
+          <h3 className="font-display text-[7px] font-bold uppercase leading-[1.12] text-white">
+            Ближайшая группа — <i style={{ color: GYM_RED }}>сегодня</i>
+          </h3>
+          <span className="font-mono text-[3px] text-[#f4f5f4]/40">пробное — в любой группе</span>
+        </div>
+        <div className="mt-[4px] flex flex-wrap gap-[3px]">
+          {["ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС"].map((d) => {
+            const active = d === "СР";
+            return (
+              <span
+                key={`d-${d}`}
+                className="relative px-[5px] py-[2px] font-display text-[3.5px] font-bold uppercase tracking-[0.18em]"
+                style={
+                  active
+                    ? { backgroundColor: GYM_RED, color: "#fff", clipPath: CUT_SM }
+                    : { border: "1px solid rgba(255,255,255,0.2)", color: "rgba(244,245,244,0.55)", clipPath: CUT_SM }
+                }
+              >
+                {d}
+                {d === "ВТ" && <i className="mini-blink absolute right-[2px] top-[1px] block h-[3px] w-[3px] rounded-full" style={{ backgroundColor: GYM_RED }} />}
+              </span>
+            );
+          })}
+        </div>
+        <div className="mt-[4px] flex flex-col gap-[3px]">
+          {sched.map((r) => (
+            <div
+              key={`r-${r.m}`}
+              className="flex items-center gap-[6px] border px-[6px] py-[3px]"
+              style={{
+                clipPath: CUT_SM,
+                borderColor: r.live ? "rgba(255,77,61,0.42)" : "rgba(255,255,255,0.1)",
+                background: "linear-gradient(170deg, #17191c, rgba(23,25,28,0.5))",
+              }}
+            >
+              <span className="w-[16px] whitespace-nowrap font-display text-[5.5px] font-bold" style={{ color: GYM_RED }}>{r.m}</span>
+              <span className="border border-white/12 px-[3px] py-[1px] font-mono text-[3px] uppercase tracking-[0.1em] text-white/45">{r.z}</span>
+              <span className="min-w-0 flex-1 truncate text-[4px] font-semibold text-white/90">
+                {r.n}
+                <i className="ml-[4px] not-italic font-mono text-[3px] text-[#f4f5f4]/35">{r.c}</i>
+              </span>
+              {r.live && (
+                <span className="mini-blink font-mono text-[3px] font-bold uppercase tracking-[0.12em]" style={{ color: GYM_RED }}>
+                  идёт
+                </span>
+              )}
+              <span className="h-[3px] w-[26px] shrink-0 bg-white/10">
+                <span className="block h-full" style={{ width: `${r.load}%`, background: "linear-gradient(90deg, #c73a2c, #ff4d3d)" }} />
+              </span>
+              <span className="w-[34px] shrink-0 text-right font-mono text-[3px] text-[#f4f5f4]/50">{r.seats}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
-      {/* Футер */}
-      <div className="flex items-center justify-between border-t border-white/10 px-[4%] py-[2.5%] text-[4px] text-white/35">
-        <span className="text-[4.5px] text-white/70">© 2026 FitPulse</span>
-        <span>Советская, 64 · ежедневно 07–23</span>
+      {/* Тренеры: штриховые номера вместо фото (уникально для кейса) */}
+      <div className="mx-[4%]">
+        <div className="flex items-end justify-between gap-[3%]">
+          <h3 className="font-display text-[7px] font-bold uppercase leading-[1.12] text-white">
+            Три профессии, <i style={{ color: GYM_RED }}>ноль случайных людей</i>
+          </h3>
+          <span className="font-mono text-[3px] text-[#f4f5f4]/40">практикующие спортсмены</span>
+        </div>
+        <div className="mt-[4px] grid grid-cols-3 gap-[2.5%]">
+          {coaches.map((t) => (
+            <div
+              key={`t-${t.num}`}
+              className="flex flex-col border border-white/10 px-[6px] py-[4px]"
+              style={{ clipPath: CUT, background: "linear-gradient(170deg, #17191c, rgba(20,22,25,0.6))" }}
+            >
+              <div className="flex items-end justify-between">
+                <span
+                  className="font-display text-[9px] font-bold leading-[0.9]"
+                  style={{ color: "transparent", WebkitTextStroke: `1px ${GYM_RED}` }}
+                >
+                  {t.num}
+                </span>
+                <span className="h-[3px] w-[14px]" style={{ background: "linear-gradient(90deg, #ff4d3d, transparent)", transform: "skewX(-24deg)" }} />
+              </div>
+              <p className="mt-[3px] font-display text-[4.5px] font-bold uppercase text-white">{t.name}</p>
+              <p className="mt-[1px] font-mono text-[3px] uppercase tracking-[0.14em]" style={{ color: GYM_RED }}>{t.role}</p>
+              <p className="mt-[2px] text-[3.5px] leading-[1.5] text-[#f4f5f4]/55">{t.bio}</p>
+              <p className="mt-[3px] border-t border-white/10 pt-[3px] text-[3px] text-[#f4f5f4]/55">
+                <b className="font-mono" style={{ color: GYM_RED }}>{t.f1}</b>
+                <i className="mx-[4px] not-italic text-white/20">·</i>
+                <b className="font-mono" style={{ color: GYM_RED }}>{t.f2}</b>
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Тарифы + калькулятор */}
+      <div className="mx-[4%]">
+        <h3 className="font-display text-[7px] font-bold uppercase leading-[1.12] text-white">
+          Собери свой <i style={{ color: GYM_RED }}>абонемент</i>
+        </h3>
+        <div className="mt-[4px] grid grid-cols-3 gap-[2.5%]">
+          {[
+            { n: "Разовый", p: "450 ₽", list: ["любая площадка — 1 визит", "полотенце и шкафчик", "без обязательств"], hot: false },
+            { n: "Месяц без лимитов", p: "3 900 ₽", sub: "/мес", list: ["зал + бассейн + все группы", "гостевой визит для друга", "заморозка до 14 дней"], hot: true },
+            { n: "Полгода", p: "19 900 ₽", list: ["эквивалент 3 315 ₽/мес", "заморозка 30 дней", "2 персональные в подарок"], hot: false },
+          ].map((t) => (
+            <div
+              key={`p-${t.n}`}
+              className="relative flex flex-col border px-[6px] py-[4px]"
+              style={
+                t.hot
+                  ? { borderColor: "rgba(255,77,61,0.42)", clipPath: CUT, background: "linear-gradient(170deg, rgba(255,77,61,0.12), rgba(20,22,25,0.7) 55%)" }
+                  : { borderColor: "rgba(255,255,255,0.1)", clipPath: CUT, background: "linear-gradient(170deg, #17191c, rgba(20,22,25,0.6))" }
+              }
+            >
+              {t.hot && (
+                <span
+                  className="absolute right-[-1px] top-[-1px] px-[5px] py-[1px] font-display text-[3px] font-bold tracking-[0.2em] text-white"
+                  style={{ backgroundColor: GYM_RED, clipPath: "polygon(5px 0, 100% 0, 100% 100%, 0 100%)" }}
+                >
+                  ХИТ
+                </span>
+              )}
+              <p className="font-mono text-[3px] uppercase tracking-[0.2em] text-[#f4f5f4]/40">{t.n}</p>
+              <p className="mt-[2px] whitespace-nowrap font-display text-[7.5px] font-bold leading-none text-white">
+                {t.p}
+                {t.sub && <i className="ml-[1px] text-[3.5px] not-italic" style={{ color: GYM_RED }}>{t.sub}</i>}
+              </p>
+              <ul className="mt-[3px] flex flex-col gap-[1px] border-t border-white/10 pt-[3px]">
+                {t.list.map((li) => (
+                  <li key={`l-${li}`} className="text-[3.5px] leading-[1.45] text-[#f4f5f4]/55">
+                    <i className="mr-[2px] not-italic" style={{ color: GYM_RED }}>⚡</i>
+                    {li}
+                  </li>
+                ))}
+              </ul>
+              <span
+                className="mt-[4px] py-[3px] text-center font-mono text-[3.5px] font-bold uppercase tracking-[0.1em]"
+                style={t.hot ? { backgroundColor: GYM_RED, color: "#fff", clipPath: CUT_SM } : { border: "1px solid rgba(255,255,255,0.25)", color: "rgba(255,255,255,0.85)", clipPath: CUT_SM }}
+              >
+                {t.hot ? "Взять месяц" : t.n === "Разовый" ? "Купить разовый" : "Взять полгода"}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Калькулятор: зона × период → цена с выгодой */}
+        <div
+          className="mt-[4px] grid grid-cols-[1fr_1fr_0.9fr] items-end gap-[4%] border border-white/10 px-[6px] py-[5px]"
+          style={{ clipPath: CUT, background: "linear-gradient(170deg, #1f2226, rgba(20,22,25,0.4))" }}
+        >
+          <div>
+            <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-white/35">зона</p>
+            <div className="mt-[2px] flex flex-wrap gap-[3px]">
+              {["Зал", "Зал + бассейн", "Всё включено"].map((z) => {
+                const on = z === "Зал";
+                return (
+                  <span
+                    key={`z-${z}`}
+                    className="px-[4px] py-[2px] font-mono text-[3px] font-semibold"
+                    style={on ? { backgroundColor: GYM_RED, color: "#fff", clipPath: CUT_SM } : { border: "1px solid rgba(255,255,255,0.2)", color: "rgba(244,245,244,0.55)", clipPath: CUT_SM }}
+                  >
+                    {z}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          <div>
+            <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-white/35">период</p>
+            <div className="mt-[2px] flex flex-wrap gap-[3px]">
+              {["1 мес", "3 мес · −10%", "6 мес · −15%"].map((m) => {
+                const on = m === "1 мес";
+                return (
+                  <span
+                    key={`m-${m}`}
+                    className="px-[4px] py-[2px] font-mono text-[3px] font-semibold"
+                    style={on ? { backgroundColor: GYM_RED, color: "#fff", clipPath: CUT_SM } : { border: "1px solid rgba(255,255,255,0.2)", color: "rgba(244,245,244,0.55)", clipPath: CUT_SM }}
+                  >
+                    {m}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          <div className="border-l-2 pl-[6px]" style={{ borderColor: GYM_RED }}>
+            <p className="whitespace-nowrap font-display text-[9px] font-bold leading-none text-white">
+              3 900 <i className="text-[5px] not-italic" style={{ color: GYM_RED }}>₽</i>
+            </p>
+            <p className="mt-[2px] font-mono text-[3px] text-white/40">без скидки · 3 900 ₽/мес · зал · 1 мес</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Результаты участников: фото + большие красные числа */}
+      <div className="mx-[4%]">
+        <h3 className="font-display text-[7px] font-bold uppercase leading-[1.12] text-white">
+          Метал, а не <i style={{ color: GYM_RED }}>обещания</i>
+        </h3>
+        <div className="mt-[4px] flex flex-col gap-[3px]">
+          {wins.map((w) => (
+            <div
+              key={`w-${w.name}`}
+              className="grid grid-cols-[42px_1fr_auto] items-center gap-[6px] border border-white/10 px-[6px] py-[3px]"
+              style={{ clipPath: CUT, background: "linear-gradient(165deg, #17191c, rgba(18,20,23,0.75))" }}
+            >
+              <div className="h-[24px] w-[42px] overflow-hidden border border-white/10" style={{ clipPath: CUT_SM }}>
+                <img src={w.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ filter: "brightness(0.85) saturate(1.05)" }} />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-[4px]">
+                  <span className="border border-white/12 px-[3px] py-[1px] font-mono text-[2.5px] uppercase tracking-[0.1em] text-white/40">{w.tag}</span>
+                  <span className="font-mono text-[2.5px] text-white/30">{w.extra}</span>
+                </div>
+                <p className="mt-[1px] truncate font-display text-[4.5px] font-bold uppercase text-white">{w.name}</p>
+                <p className="truncate text-[3.5px] text-[#f4f5f4]/55">{w.d}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="whitespace-nowrap font-display text-[9px] font-bold leading-none" style={{ color: GYM_RED }}>{w.num}</p>
+                <p className="mt-[1px] font-mono text-[2.5px] text-[#f4f5f4]/50">{w.unit}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA: красная плита со скошенными углами и диагональными слэшами */}
+      <div
+        className="relative mx-[4%] overflow-hidden border px-[6%] py-[4%] text-center"
+        style={{
+          clipPath: "polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px)",
+          borderColor: "rgba(255,77,61,0.42)",
+          background:
+            "radial-gradient(48% 62% at 16% 8%, rgba(255,77,61,0.2), transparent 68%), radial-gradient(52% 66% at 86% 96%, rgba(199,58,44,0.26), transparent 72%), linear-gradient(165deg, #191b1e, #101113 70%)",
+        }}
+      >
+        <span className="absolute left-[7%] top-[16%] h-[28px] w-[4px]" style={{ background: "linear-gradient(180deg, #ff4d3d, rgba(255,77,61,0.1))", transform: "skewX(-24deg)" }} />
+        <span className="absolute bottom-[16%] right-[7%] h-[28px] w-[4px]" style={{ background: "linear-gradient(180deg, #ff4d3d, rgba(255,77,61,0.1))", transform: "skewX(-24deg)" }} />
+        <p className="font-mono text-[3.5px] uppercase tracking-[0.32em]" style={{ color: GYM_RED }}>
+          — первая тренировка бесплатно
+        </p>
+        <h3 className="mt-[3px] font-display text-[8px] font-bold uppercase leading-[1.08] text-white">
+          Приходи на пробную — <i style={{ color: GYM_RED }}>решишь сразу</i>
+        </h3>
+        <p className="mx-auto mt-[3px] max-w-[52ch] text-[4px] leading-[1.6] text-[#f4f5f4]/60">
+          Один визит — вся карта клуба: зал, бассейн, любая группа. Осталось 6 слотов
+          на ближайшие выходные.
+        </p>
+        <div className="mt-[6px] flex justify-center gap-1.5">
+          <span
+            className="mini-pulse px-3 py-[4px] font-mono text-[4px] font-bold text-white"
+            style={{ backgroundColor: GYM_RED, clipPath: CUT_SM }}
+          >
+            Выбрать слот
+          </span>
+          <span
+            className="px-2.5 py-[3px] font-mono text-[4px] text-white/85"
+            style={{ border: "1px solid rgba(255,255,255,0.25)", clipPath: CUT_SM }}
+          >
+            +7 (383) 210-88-03
+          </span>
+        </div>
+        <p className="mt-[5px] font-mono text-[3px] tracking-[0.06em] text-[#f4f5f4]/40">
+          <i className="not-italic" style={{ color: GYM_RED }}>⚡</i> 60 минут · любая площадка
+          <i className="px-[4px] not-italic" style={{ color: GYM_RED }}>⚡</i> форма и полотенце — бесплатно
+          <i className="px-[4px] not-italic" style={{ color: GYM_RED }}>⚡</i> запись улетает в Telegram мгновенно
+        </p>
+      </div>
+
+      {/* Футер: бренд, разделы, контакты */}
+      <div className="border-t border-white/10 bg-[#0b0b0c] px-[4%] pb-[2%] pt-[3%]">
+        <div className="grid grid-cols-[1.2fr_auto_1fr] items-start gap-[5%]">
+          <div>
+            <p className="font-display text-[5.5px] font-bold tracking-[0.12em] text-white">
+              FIT<span style={{ color: GYM_RED }}>PULSE</span> <i className="not-italic font-medium text-white/40">GYM</i>
+            </p>
+            <p className="mt-[2px] max-w-[32ch] text-[3.5px] leading-[1.6] text-[#f4f5f4]/55">
+              Фитнес-клуб полного цикла: форму строят дисциплиной — и немного железом.
+            </p>
+          </div>
+          <div className="flex flex-col gap-[3px] font-mono text-[3.5px] tracking-[0.1em] text-[#f4f5f4]/60">
+            <span>Клуб</span>
+            <span>Расписание</span>
+            <span>Тренеры</span>
+            <span>Тарифы</span>
+          </div>
+          <div className="justify-self-end text-right">
+            <p className="font-mono text-[4.5px] font-bold text-white/90">+7 (383) 210-88-03</p>
+            <p className="mt-[1px] font-mono text-[3.5px] text-[#f4f5f4]/60">hello@fitpulse-gym.ru</p>
+            <p className="mt-[1px] font-mono text-[3px] text-[#f4f5f4]/45">Новосибирск, Советская, 64 · ежедневно 07:00–23:00</p>
+            <span className="mt-[3px] flex justify-end gap-1">
+              <span className="grid h-2 w-2 place-items-center border font-mono text-[2.5px] font-bold text-[#f4f5f4]/75" style={{ borderColor: "rgba(255,255,255,0.25)", clipPath: CUT_SM }}>TG</span>
+              <span className="grid h-2 w-2 place-items-center border font-mono text-[2.5px] font-bold text-[#f4f5f4]/75" style={{ borderColor: "rgba(255,255,255,0.25)", clipPath: CUT_SM }}>VK</span>
+            </span>
+          </div>
+        </div>
+        <div className="mt-2 flex items-center justify-between border-t border-white/8 pt-[4px] font-mono text-[3px] text-[#f4f5f4]/35">
+          <span>© 2026 FitPulse Gym · железо с 2018 года</span>
+          <span>
+            Правила клуба <i className="px-[4px] not-italic text-white/20">⚡</i> Реквизиты
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -911,7 +1346,7 @@ const SCENES: Record<string, ComponentType> = {
 const LOOPS: Record<string, { dur: string; delay: string }> = {
   "nova-coffee": { dur: "11s", delay: "0s" },
   "siberia-legal": { dur: "13s", delay: "-4.5s" },
-  "fitpulse-gym": { dur: "10s", delay: "-3s" },
+  "fitpulse-gym": { dur: "12.5s", delay: "-5.5s" },
 };
 
 export function hasMiniature(id: string) {

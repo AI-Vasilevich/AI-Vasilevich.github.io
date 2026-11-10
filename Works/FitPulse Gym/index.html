@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitPulse Gym — фитнес-клуб в Новосибирске</title>
+  <meta name="description" content="Фитнес-клуб полного цикла: тренажёрный зал 900 м², 25-метровый бассейн, ринг и студии групповых программ. Открыты ежедневно с 07:00 до 23:00. Первая тренировка — бесплатно." />
+  <meta name="theme-color" content="#0f0f10" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f0f10'/%3E%3Cpath d='M7 16h4l2-6 4 12 3-9 1.5 3H25' stroke='%23ff4d3d' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Зерно плёнки поверх всего -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Прогресс прокрутки -->
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <!-- Кастомный курсор: красный, только desktop -->
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor-dot"></span>
+    <span class="cursor-ring"></span>
+  </div>
+
+  <!-- ───────────── Прелоадер: кардиограмма ───────────── -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <svg class="preloader-ecg" viewBox="0 0 240 64" width="240" height="64" aria-hidden="true">
+        <path id="ecgGhost" d="M0 40 H52 l6-14 8 26 8-40 8 34 6-6 H148 l6-14 8 26 8-40 8 34 6-6 H240" fill="none" />
+        <path id="ecgPath" class="ecg-path" d="M0 40 H52 l6-14 8 26 8-40 8 34 6-6 H148 l6-14 8 26 8-40 8 34 6-6 H240" fill="none" />
+      </svg>
+      <div class="preloader-quote">
+        <span id="preloadBpm">072</span><span class="preloader-unit">уд/мин</span>
+      </div>
+      <p class="preloader-label">РАЗОГРЕВАЕМ РИТМ…</p>
+      <div class="preloader-bar"><i id="preloadBar"></i></div>
+    </div>
+    <div class="preloader-curtain" aria-hidden="true"></div>
+  </div>
+
+  <!-- ───────────── Шапка ───────────── -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav-logo" aria-label="FitPulse Gym — наверх">
+      FIT<span>PULSE</span><em>GYM</em>
+    </a>
+
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#club" data-nav-link>Клуб</a>
+      <a href="#schedule" data-nav-link>Расписание</a>
+      <a href="#team" data-nav-link>Тренеры</a>
+      <a href="#pricing" data-nav-link>Тарифы</a>
+    </nav>
+
+    <button class="btn btn-red btn-sm nav-cta" type="button" data-open-trial>
+      Пробная — бесплатно
+    </button>
+
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu-links" aria-label="Мобильная навигация">
+      <a href="#club" data-mobile-link><span>01</span> Клуб</a>
+      <a href="#schedule" data-mobile-link><span>02</span> Расписание</a>
+      <a href="#team" data-mobile-link><span>03</span> Тренеры</a>
+      <a href="#pricing" data-mobile-link><span>04</span> Тарифы</a>
+    </nav>
+    <button class="btn btn-red mobile-menu-cta" type="button" data-open-trial data-mobile-link-btn>
+      Записаться на пробную
+    </button>
+    <p class="mobile-menu-meta">ежедневно 07:00–23:00 · Советская, 64</p>
+  </div>
+
+  <main id="top">
+
+    <!-- ═════════════ HERO ═════════════ -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-grid container">
+        <div class="hero-copy">
+          <p class="section-label hero-label reveal-fade">фитнес-клуб · новосибирск</p>
+
+          <h1 class="hero-title" id="heroTitle" aria-label="Слабых здесь не держат — их здесь делают">
+            Слабых здесь не держат —<br /><em>их здесь делают</em>
+          </h1>
+
+          <p class="hero-sub reveal-fade">
+            Тренажёрный зал 900 м², 25-метровый бассейн, ринг и студии групповых
+            программ. Работаем ежедневно с 07:00 до 23:00.
+          </p>
+
+          <div class="hero-actions reveal-fade">
+            <button class="btn btn-red" type="button" data-open-trial>Записаться на пробную</button>
+            <a class="btn btn-ghost" href="#schedule">Расписание недели</a>
+          </div>
+
+          <ul class="hero-chips reveal-fade" aria-label="Сводка клуба">
+            <li><span class="chip"><i class="dot dot-live chip-live-dot" data-open-badge></i><span data-open-text>мы открыты — до 23:00</span></span></li>
+            <li><span class="chip chip-slash">первая тренировка — бесплатно</span></li>
+            <li><span class="chip">бассейн 25 м · 6 дорожек</span></li>
+          </ul>
+        </div>
+
+        <!-- Живой пульс зала: загрузка по часам, считает от реального времени -->
+        <div class="hero-pulse" data-tilt aria-label="Занятость зала по часам">
+          <header class="pulse-head">
+            <span class="pulse-tag">ПУЛЬС ЗАЛА</span>
+            <span class="pulse-now"><i class="dot dot-live" id="pulseDot"></i><span id="pulseNow">…</span></span>
+          </header>
+          <div class="pulse-bars" id="pulseBars" aria-hidden="true"></div>
+          <div class="pulse-scale" aria-hidden="true">
+            <span>07</span><span>10</span><span>13</span><span>16</span><span>19</span><span>22</span>
+          </div>
+          <footer class="pulse-foot">
+            <div><b class="pulse-num" id="pulsePeople">—</b> <span>человек в зале</span></div>
+            <div><b class="pulse-num" id="pulseNext">—</b> <span>до ближайшей группы</span></div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Панорама зала: Wikimedia Commons (Poly Haven / Sergej Majboroda) -->
+      <figure class="hero-photo reveal-fade">
+        <img src="img/hero.jpg" alt="Панорама тренажёрного зала с рядами тренажёров" loading="eager" decoding="async" />
+        <span class="hero-photo-tint" aria-hidden="true"></span>
+        <figcaption class="hero-photo-tag">2 уровня · 900 м² железа · 92 тренажёра</figcaption>
+      </figure>
+    </section>
+
+    <!-- ═════════════ Тикер ═════════════ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>тренажёры&nbsp;<i>⚡</i>&nbsp;кроссфит&nbsp;<i>⚡</i>&nbsp;бассейн&nbsp;<i>⚡</i>&nbsp;бокс&nbsp;<i>⚡</i>&nbsp;йога&nbsp;<i>⚡</i>&nbsp;цикл&nbsp;<i>⚡</i>&nbsp;стретчинг&nbsp;<i>⚡</i>&nbsp;сауна&nbsp;<i>⚡</i>&nbsp;</span>
+        <span>тренажёры&nbsp;<i>⚡</i>&nbsp;кроссфит&nbsp;<i>⚡</i>&nbsp;бассейн&nbsp;<i>⚡</i>&nbsp;бокс&nbsp;<i>⚡</i>&nbsp;йога&nbsp;<i>⚡</i>&nbsp;цикл&nbsp;<i>⚡</i>&nbsp;стретчинг&nbsp;<i>⚡</i>&nbsp;сауна&nbsp;<i>⚡</i>&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- ═════════════ КЛУБ (площадки + счётчики) ═════════════ -->
+    <section class="club section container" id="club" aria-labelledby="clubTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— что внутри</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="clubTitle">Четыре площадки, <span class="hl-red">один абонемент</span></h2>
+          <p class="section-side">переход между зонами — в одном пропуске · шкафчик и полотенце включены</p>
+        </div>
+      </div>
+
+      <div class="club-grid">
+        <!-- Бассейн: фото Wikimedia Commons (King County Aquatic Center) -->
+        <figure class="club-photo reveal-fade">
+          <img src="img/pool.jpg" alt="25-метровый бассейн с дорожками и трибунами" loading="lazy" decoding="async" />
+          <figcaption><b>бассейн 25 м</b> · 6 дорожек · аквазона для детей</figcaption>
+        </figure>
+
+        <div class="club-facts">
+          <article class="club-card reveal-fade" style="--d:0">
+            <span class="club-slash" aria-hidden="true"></span>
+            <h3 class="club-name">Тренажёрный зал</h3>
+            <p class="club-desc">Свободные веса и блоки на двух уровнях: рамы, гантельный ряд до 50 кг, платформы для тяги.</p>
+          </article>
+          <article class="club-card reveal-fade" style="--d:1">
+            <span class="club-slash" aria-hidden="true"></span>
+            <h3 class="club-name">Ринг и единоборства</h3>
+            <p class="club-desc">Классический ринг, груши и лапы. Группы бокса для новичков и спарринги по субботам.</p>
+          </article>
+          <article class="club-card reveal-fade" style="--d:2">
+            <span class="club-slash" aria-hidden="true"></span>
+            <h3 class="club-name">Студии групповых программ</h3>
+            <p class="club-desc">Цикл-студия с светом и звуком, зал кроссфита, мягкая студия йоги и стретчинга.</p>
+          </article>
+          <article class="club-card reveal-fade" style="--d:3">
+            <span class="club-slash" aria-hidden="true"></span>
+            <h3 class="club-name">Восстановление</h3>
+            <p class="club-desc">Сауна, соляная комната и комната растяжки после бассейна — входят в любой тариф.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="club-stats reveal-fade" role="list">
+        <div class="stat" role="listitem"><p class="stat-value"><span data-count="1400">0</span><em>м²</em></p><p class="stat-label">площадь клуба</p></div>
+        <div class="stat" role="listitem"><p class="stat-value"><span data-count="92">0</span></p><p class="stat-label">тренажёра в зале</p></div>
+        <div class="stat" role="listitem"><p class="stat-value"><span data-count="38">0</span></p><p class="stat-label">групповых занятий в неделю</p></div>
+        <div class="stat" role="listitem"><p class="stat-value"><span data-count="16">0</span><em>ч</em></p><p class="stat-label">работаем ежедневно</p></div>
+      </div>
+    </section>
+
+    <!-- ═════════════ РАСПИСАНИЕ (вкладки дней) ═════════════ -->
+    <section class="schedule section" id="schedule" aria-labelledby="scheduleTitle">
+      <div class="container">
+        <div class="section-head reveal-fade">
+          <p class="section-label">— расписание недели</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="scheduleTitle">Ближайшая группа — <span class="hl-red">сегодня</span></h2>
+            <p class="section-side">места обновляются от точки бронирования · пробное — в любой группе</p>
+          </div>
+        </div>
+
+        <div class="day-tabs reveal-fade" id="dayTabs" role="tablist" aria-label="День недели"></div>
+        <div class="sched-body" id="schedBody" aria-live="polite"></div>
+
+        <p class="schedule-note reveal-fade">
+          Все группы подходят для пробного занятия. Кто тренер ведёт — видно в карточке группы.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═════════════ ТРЕНЕРЫ ═════════════ -->
+    <section class="team section container" id="team" aria-labelledby="teamTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— тренеры</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="teamTitle">Три профессии, <span class="hl-red">ноль случайных людей</span></h2>
+          <p class="section-side">каждый тренер — практикующий спортсмен и тренер 1–2 категории</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+        <article class="t-card reveal-fade" style="--d:0">
+          <header class="t-head"><span class="t-num">01</span><span class="t-slash" aria-hidden="true"></span></header>
+          <h3 class="t-name">Максим Дорохов</h3>
+          <p class="t-role">силовой тренинг · пауэрлифтинг</p>
+          <p class="t-bio">КМС по пауэрлифтингу. Ставит технику с первого визита: присед, жим, тяга — без «фарма» и перегрузов.</p>
+          <ul class="t-facts">
+            <li><b>9 лет</b> тренерского стажа</li>
+            <li><b>310+</b> клиентов доведены до цели</li>
+          </ul>
+          <button class="btn-line" type="button" data-open-trial data-slot-note="Хочу в группу к Максиму Дорохову">Записаться к Максиму</button>
+        </article>
+
+        <article class="t-card reveal-fade" style="--d:1">
+          <header class="t-head"><span class="t-num">02</span><span class="t-slash" aria-hidden="true"></span></header>
+          <h3 class="t-name">Полина Градиер</h3>
+          <p class="t-role">функциональный тренинг · цикл</p>
+          <p class="t-bio">Ведёт утренний кроссфит и вечерний цикл. Её сеты экономят время: 45 минут — и ты разогрет до предела.</p>
+          <ul class="t-facts">
+            <li><b>5 лет</b> в групповых программах</li>
+            <li><b>1200+</b> проведённых классов</li>
+          </ul>
+          <button class="btn-line" type="button" data-open-trial data-slot-note="Хочу в группу к Полине Градиер">Записаться к Полине</button>
+        </article>
+
+        <article class="t-card reveal-fade" style="--d:2">
+          <header class="t-head"><span class="t-num">03</span><span class="t-slash" aria-hidden="true"></span></header>
+          <h3 class="t-name">Игорь Байкалов</h3>
+          <p class="t-role">плавание · бокс</p>
+          <p class="t-bio">Мастер спорта по плаванию. По утрам — техника в дорожках, по вечерам — работа на лапах в ринге.</p>
+          <ul class="t-facts">
+            <li><b>12 лет</b> готовит к стартовым заплывам</li>
+            <li><b>60%</b> новичков плавают за месяц</li>
+          </ul>
+          <button class="btn-line" type="button" data-open-trial data-slot-note="Хочу в группу к Игорю Байкалову">Записаться к Игорю</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════════ ТАРИФЫ + КАЛЬКУЛЯТОР ═════════════ -->
+    <section class="pricing section container" id="pricing" aria-labelledby="pricingTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— тарифы и калькулятор</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="pricingTitle">Собери свой <span class="hl-red">абонемент</span></h2>
+          <p class="section-side">заморозка и перенос занятий — бесплатно · без скрытых «стартовых» платежей</p>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card reveal-fade" style="--d:0">
+          <p class="price-name">Разовый</p>
+          <p class="price-value">450 <i>₽</i></p>
+          <ul class="price-list">
+            <li>любая площадка — 1 визит</li>
+            <li>полотенце и шкафчик</li>
+            <li>без обязательств</li>
+          </ul>
+          <button class="btn btn-ghost btn-block" type="button" data-open-trial data-slot-note="Разовый визит — 450 ₽">Купить разовый</button>
+        </article>
+
+        <article class="price-card price-card-hot reveal-fade" style="--d:1">
+          <span class="price-hit" aria-hidden="true">ХИТ</span>
+          <p class="price-name">Месяц без лимитов</p>
+          <p class="price-value">3 900 <i>₽/мес</i></p>
+          <ul class="price-list">
+            <li>зал + бассейн + все группы</li>
+            <li>гостевой визит для друга</li>
+            <li>заморозка до 14 дней</li>
+          </ul>
+          <button class="btn btn-red btn-block" type="button" data-open-trial data-slot-note="Месяц без лимитов — 3 900 ₽/мес">Взять месяц</button>
+        </article>
+
+        <article class="price-card reveal-fade" style="--d:2">
+          <p class="price-name">Полгода</p>
+          <p class="price-value">19 900 <i>₽</i></p>
+          <ul class="price-list">
+            <li>эквивалент 3 315 ₽/мес</li>
+            <li>заморозка 30 дней</li>
+            <li>2 персональные тренировки в подарок</li>
+          </ul>
+          <button class="btn btn-ghost btn-block" type="button" data-open-trial data-slot-note="Полгода — 19 900 ₽">Взять полгода</button>
+        </article>
+      </div>
+
+      <!-- Калькулятор: зона × период → цена с экономией -->
+      <div class="calc reveal-fade" aria-label="Калькулятор абонемента">
+        <div class="calc-col">
+          <p class="calc-label">Зона</p>
+          <div class="calc-chips" id="calcZone" role="group">
+            <button type="button" class="calc-chip is-active" data-base="3900" aria-pressed="true">Зал</button>
+            <button type="button" class="calc-chip" data-base="4900" aria-pressed="false">Зал + бассейн</button>
+            <button type="button" class="calc-chip" data-base="5900" aria-pressed="false">Всё включено</button>
+          </div>
+        </div>
+        <div class="calc-col">
+          <p class="calc-label">Период</p>
+          <div class="calc-chips" id="calcPeriod" role="group">
+            <button type="button" class="calc-chip is-active" data-months="1" data-disc="0" aria-pressed="true">1 мес</button>
+            <button type="button" class="calc-chip" data-months="3" data-disc="10" aria-pressed="false">3 мес · −10%</button>
+            <button type="button" class="calc-chip" data-months="6" data-disc="15" aria-pressed="false">6 мес · −15%</button>
+          </div>
+        </div>
+        <div class="calc-result">
+          <p class="calc-total"><span id="calcPrice">3 900</span> <i>₽</i></p>
+          <p class="calc-save" id="calcSave">за 1 месяц · зал</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ РЕЗУЛЬТАТЫ УЧАСТНИКОВ ═════════════ -->
+    <section class="wins section" id="wins" aria-labelledby="winsTitle">
+      <div class="container">
+        <div class="section-head reveal-fade">
+          <p class="section-label">— результаты участников</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="winsTitle">Метал, а не <span class="hl-red">обещания</span></h2>
+            <p class="section-side">публикуем с разрешения · тренер ведёт с первого дня до результата</p>
+          </div>
+        </div>
+
+        <div class="win-list">
+          <!-- Фото: Wikimedia Commons. Классы vis-* — подложки до загрузки -->
+          <article class="win-card reveal-fade" style="--d:0">
+            <figure class="win-visual vis-dark">
+              <img src="img/case-1.jpg" alt="Гантельный ряд в тренажёрном зале" loading="lazy" decoding="async" />
+            </figure>
+            <div class="win-body">
+              <header class="win-head"><span class="win-tag">4 месяца · 3 раза в неделю</span><span class="win-trainer">П. Градиер</span></header>
+              <h3 class="win-name">Марина, 34 — минус четырнадцать</h3>
+              <p class="win-desc">Начала с быстрой ходьбы в дорожках. Через месяц вошла в группу кроссфита, к третьему — впервые подтянулась.</p>
+              <footer class="win-foot"><b class="win-num" data-count="14">0</b><span class="win-unit">кг вниз</span><span class="win-extra">−9 см в талии · 0 диет «голодания»</span></footer>
+            </div>
+          </article>
+
+          <article class="win-card win-card-right reveal-fade" style="--d:1">
+            <figure class="win-visual vis-iron">
+              <img src="img/case-2.jpg" alt="Руки надевают блины на штангу" loading="lazy" decoding="async" />
+            </figure>
+            <div class="win-body">
+              <header class="win-head"><span class="win-tag">10 месяцев · силовой цикл</span><span class="win-trainer">М. Дорохов</span></header>
+              <h3 class="win-name">Андрей, 27 — со штанги на помост</h3>
+              <p class="win-desc">Пришёл с «болей в пояснице от сидячей работы». Вышел на первый турнир по пауэрлифтингу и закрыл все три попытки.</p>
+              <footer class="win-foot"><b class="win-num" data-count="540">0</b><span class="win-unit">кг в сумме</span><span class="win-extra">жим 150 · присед 190 · тяга 200</span></footer>
+            </div>
+          </article>
+
+          <article class="win-card reveal-fade" style="--d:2">
+            <figure class="win-visual vis-box">
+              <img src="img/case-3.jpg" alt="Красные боксёрские перчатки шнуруются" loading="lazy" decoding="async" />
+            </figure>
+            <div class="win-body">
+              <header class="win-head"><span class="win-tag">7 месяцев · бокс</span><span class="win-trainer">И. Байкалов</span></header>
+              <h3 class="win-name">Тимур, 19 — с улицы на ринг</h3>
+              <p class="win-desc">Первые два месяца — только скакалка и работа на лапах. Третий любительский бой выиграл во втором раунде.</p>
+              <footer class="win-foot"><b class="win-num" data-count="3">0</b><span class="win-unit">любительских боя</span><span class="win-extra">2 победы · 1 поражение по очкам</span></footer>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ CTA ═════════════ -->
+    <section class="cta container" id="contacts" aria-labelledby="ctaTitle">
+      <div class="cta-inner reveal-fade">
+        <p class="section-label cta-label">— первая тренировка бесплатно</p>
+        <h2 class="cta-title" id="ctaTitle">Приходи на пробную — <em class="hl-red">решишь сразу</em></h2>
+        <p class="cta-sub">
+          Один визит — вся карта клуба: зал, бассейн, любая группа. Тренер проводит,
+          показывает технику и отвечает на вопросы. Осталось 6 слотов на ближайшие выходные.
+        </p>
+        <div class="cta-actions">
+          <button class="btn btn-red btn-lg" type="button" data-open-trial>Выбрать слот</button>
+          <a class="btn btn-ghost btn-lg" href="tel:+73832108803">+7 (383) 210-88-03</a>
+        </div>
+        <ul class="cta-notes" aria-label="Как проходит пробная">
+          <li><i>⚡</i> 60 минут · любая площадка</li>
+          <li><i>⚡</i> форма, полотенце и шкафчик — бесплатно</li>
+          <li><i>⚡</i> запись улетает администратору в Telegram мгновенно</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════════ ФУТЕР ═════════════ -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="footer-logo">FIT<span>PULSE</span> <em>GYM</em></p>
+          <p class="footer-tagline">Фитнес-клуб полного цикла: форму строят дисциплиной — и немного железом.</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Навигация в подвале">
+          <p class="footer-col-label">разделы</p>
+          <a href="#club">Клуб</a>
+          <a href="#schedule">Расписание</a>
+          <a href="#team">Тренеры</a>
+          <a href="#pricing">Тарифы</a>
+        </nav>
+
+        <div class="footer-contacts">
+          <p class="footer-col-label">контакты</p>
+          <a href="tel:+73832108803" class="footer-phone">+7 (383) 210-88-03</a>
+          <a href="mailto:hello@fitpulse-gym.ru">hello@fitpulse-gym.ru</a>
+          <p>Новосибирск, Советская, 64 · ежедневно 07:00–23:00</p>
+          <div class="footer-social" aria-label="Социальные сети">
+            <a href="https://t.me/fitpulse_gym" target="_blank" rel="noreferrer" class="soc-circ">TG</a>
+            <a href="https://vk.com/fitpulse_gym" target="_blank" rel="noreferrer" class="soc-circ">VK</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 FitPulse Gym · железо с 2018 года</span>
+        <span>
+          Правила клуба <i>⚡</i> Реквизиты <i>⚡</i> Персональные данные
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═════════════ Модалка записи на пробную ═════════════ -->
+  <div class="modal" id="trialModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close-trial></div>
+
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close-trial aria-label="Закрыть окно">×</button>
+
+      <!-- Вид формы -->
+      <div id="trialFormView">
+        <p class="section-label modal-label">— запись на пробную</p>
+        <h3 class="modal-title" id="modalTitle">Выбери день и время — слот закрепим за тобой</h3>
+
+        <form id="trialForm" novalidate>
+          <div class="field">
+            <label for="tName">Как к тебе обращаться</label>
+            <input id="tName" name="name" type="text" placeholder="Саша Иванов" autocomplete="name" />
+            <p class="field-error">Напиши, как к тебе обращаться</p>
+          </div>
+
+          <div class="field">
+            <label for="tPhone">Телефон или Telegram</label>
+            <input id="tPhone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" />
+            <p class="field-error">Нужен телефон формата +7…</p>
+          </div>
+
+          <div class="field">
+            <label id="dayLabel">День визита</label>
+            <div class="slot-days" id="slotDays" role="group" aria-labelledby="dayLabel"></div>
+          </div>
+
+          <div class="field">
+            <label id="timeLabel">Время (60 минут, осталось 6 слотов)</label>
+            <div class="slot-times" id="slotTimes" role="group" aria-labelledby="timeLabel"></div>
+          </div>
+
+          <div class="field field-note">
+            <label for="tNote">Комментарий (необязательно)</label>
+            <input id="tNote" name="note" type="text" placeholder="Например: хочу в утреннюю группу или к конкретному тренеру" />
+          </div>
+
+          <button class="btn btn-red btn-lg modal-submit" type="submit">Закрепить слот <i>→</i></button>
+          <p class="modal-privacy">
+            Заявка мгновенно уходит администратору в Telegram. За час до визита
+            придёт напоминание. Твой контакт не хранится в открытых сервисах.
+          </p>
+        </form>
+      </div>
+
+      <!-- Экран успеха -->
+      <div id="trialSuccess" hidden>
+        <div class="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64">
+            <circle class="sm-ring" cx="32" cy="32" r="29" fill="none" stroke="#ff4d3d" stroke-width="2.5" />
+            <path class="sm-check" d="M20 33l8 8 16-18" fill="none" stroke="#f4f5f4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="modal-title center">Слот закреплён</h3>
+        <p class="success-line">Администратор получил заявку в Telegram и перезвонит подтвердить. За час до визита придёт напоминание — форма и полотенце уже включены.</p>
+
+        <div class="success-summary">
+          <p><span>кто пришёл</span><b id="sumName">—</b></p>
+          <p><span>связь</span><b id="sumPhone">—</b></p>
+          <p><span>день</span><b id="sumDay">—</b></p>
+          <p><span>время</span><b id="sumTime">—</b></p>
+          <p id="sumNoteWrap"><span>комментарий</span><b id="sumNote">—</b></p>
+        </div>
+
+        <p class="success-code">код записи: <b id="successCode">FP-0000</b></p>
+
+        <button class="btn btn-ghost btn-lg modal-again" type="button" id="resetTrial">Выбрать другой слот</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
