@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GarageFlow — отчёты автосервиса из CRM в Telegram</title>
+  <meta name="description" content="GarageFlow: пайплайн собирает сводные отчёты по филиалам из amoCRM и присылает сводку в Telegram к 09:10 — минус 80% времени на отчёты." />
+  <meta name="theme-color" content="#101314" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f2b53d'/%3E%3Cpath d='M8 21l5-9h6l5 9' stroke='%23101314' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">GF</span>
+      <span class="brand-name">GARAGEFLOW</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">«Мотор-Сервис» · 4 филиала</span>
+    </div>
+
+    <div class="topbar-status">
+      <span class="status-pill"><i class="dot dot-live"></i>пайплайн активен</span>
+      <span class="next-run mono">следующий прогон <b id="countdown">00:14</b></span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-run" id="runBtn" type="button">Запустить сейчас</button>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <div class="shell">
+
+    <!-- Пайплайн + лог -->
+    <main class="ops">
+      <section class="pipeline-wrap">
+        <header class="block-head">
+          <div>
+            <h1>Конвейер отчёта</h1>
+            <p class="mono">по расписанию · будни 09:00 · ретрай при сбое</p>
+          </div>
+          <span class="mono" id="runCount">прогонов сегодня: 1</span>
+        </header>
+
+        <div class="pipeline" id="pipeline">
+          <div class="stage" data-stage="0">
+            <span class="lamp"></span>
+            <p class="stage-name">amoCRM API</p>
+            <p class="stage-meta mono">выгрузка сделок · 3 воронки</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="stage" data-stage="1">
+            <span class="lamp"></span>
+            <p class="stage-name">Pandas</p>
+            <p class="stage-meta mono">дубли · таймзоны</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="stage" data-stage="2">
+            <span class="lamp"></span>
+            <p class="stage-name">Sheets</p>
+            <p class="stage-meta mono">вкладка «Дашборд»</p>
+          </div>
+          <span class="arrow" aria-hidden="true">→</span>
+          <div class="stage" data-stage="3">
+            <span class="lamp"></span>
+            <p class="stage-name">Telegram</p>
+            <p class="stage-meta mono">сводка владельцу</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="log-wrap">
+        <header class="block-head">
+          <div>
+            <h2>Лог прогона</h2>
+            <p class="mono">#1235 · сегодня</p>
+          </div>
+          <span class="mono" id="logTimer">—</span>
+        </header>
+        <div class="log" id="logBox" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <!-- Отчёт + Telegram -->
+    <aside class="side">
+
+      <section class="panel report-panel">
+        <header class="panel-head">
+          <h2>Сводка за вчера</h2>
+          <span class="mono">среда · 09:10</span>
+        </header>
+        <table class="report">
+          <thead>
+            <tr><th>филиал</th><th class="num">выручка</th><th class="num">заказы</th><th class="num">загрузка</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Ленина</td><td class="num">412 800 ₽</td><td class="num">47</td><td class="num ok">86%</td></tr>
+            <tr><td>Гагарина</td><td class="num">356 400 ₽</td><td class="num">41</td><td class="num ok">79%</td></tr>
+            <tr><td>Патриков</td><td class="num">298 200 ₽</td><td class="num">38</td><td class="num ok">71%</td></tr>
+            <tr><td>Комсомольская</td><td class="num">264 900 ₽</td><td class="num">33</td><td class="num warn">54%</td></tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>итого</td>
+              <td class="num">1 332 300 ₽</td>
+              <td class="num">159</td>
+              <td class="num"><i class="delta ok">+9,4%</i></td>
+            </tr>
+          </tfoot>
+        </table>
+        <p class="report-foot mono">дельты к прошлой неделе · полный отчёт — в Google Sheets</p>
+      </section>
+
+      <section class="panel tg-panel">
+        <header class="panel-head">
+          <h2>Telegram · чат владельца</h2>
+          <span class="mono">GarageFlow Bot</span>
+        </header>
+        <div class="chat">
+          <div class="msg old">
+            <p class="msg-meta mono">вчера, 09:10</p>
+            <p class="msg-body">📊 Мотор-Сервис — вторник<br />Выручка: 1 217 900 ₽ · 148 заказов<br />Загрузка слотов: 76%</p>
+          </div>
+          <div class="msg arrive" id="tgMsg" hidden>
+            <p class="msg-meta mono">сегодня, 09:10</p>
+            <p class="msg-body">📊 <b>Мотор-Сервис — вчера (среда)</b><br />Выручка: <b>1 332 300 ₽</b> · <i class="delta ok">+9,4%</i> к прошлой неделе<br />Заказов: 159 · средний чек: 8 380 ₽<br />Загрузка слотов: 78%<br /><br />Лучший филиал: <b>Ленина</b> — 412 800 ₽<br />Внимание: <b>Комсомольская</b> — загрузка 54% ↓<br />Полный отчёт: Google Sheets → «Дашборд»</p>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

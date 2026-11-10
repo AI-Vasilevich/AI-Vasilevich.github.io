@@ -169,7 +169,13 @@ body {
   .mini-draw,
   .mini-fly-y,
   .mini-scan,
-  .mini-fly-shelf {
+  .mini-fly-shelf,
+  .mini-stage-1,
+  .mini-stage-2,
+  .mini-stage-3,
+  .mini-stage-4,
+  .mini-log,
+  .mini-msg {
     animation: none !important;
   }
 }
@@ -316,6 +322,63 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* mini-stage-1..4 — лампы этапов пайплайна (GarageFlow): каждая —
+   тусклая шляпка поверх янтарной, шляпка тает и лампа «загорается».
+   Цепочка зажигания 2→6→14→22→30%, каскадное затухание 88–100% —
+   фазы разведены по keyframes (без animation-delay), чтобы цикл
+   сходился ровно при общем периоде 9s. Только transform/opacity. */
+@keyframes mini-stage-1 {
+  0%, 2% { opacity: 1; }
+  6%, 88% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes mini-stage-2 {
+  0%, 10% { opacity: 1; }
+  14%, 90% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+@keyframes mini-stage-3 {
+  0%, 18% { opacity: 1; }
+  22%, 92% { opacity: 0; }
+  98%, 100% { opacity: 1; }
+}
+@keyframes mini-stage-4 {
+  0%, 26% { opacity: 1; }
+  30%, 94% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.mini-stage-1 { animation: mini-stage-1 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-stage-2 { animation: mini-stage-2 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-stage-3 { animation: mini-stage-3 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-stage-4 { animation: mini-stage-4 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+/* mini-log — итоговая строка лога влетает в терминал (GarageFlow):
+   прилёт 7–13% (этапы 1–2), висит, тает 84–90%, сброс невидимо. */
+@keyframes mini-log {
+  0%, 6% { transform: translateY(-140%); opacity: 0; }
+  7%, 13% { transform: translateY(0); opacity: 1; }
+  84% { transform: translateY(0); opacity: 1; }
+  90% { transform: translateY(0); opacity: 0; }
+  90.01%, 100% { transform: translateY(-140%); opacity: 0; }
+}
+.mini-log {
+  animation: mini-log 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+/* mini-msg — сводка влетает в чат Telegram (GarageFlow): после
+   зажигания последней лампы (30%), прилёт 32–38%, тает 86–92%. */
+@keyframes mini-msg {
+  0%, 31% { transform: translateY(30%) scale(0.94); opacity: 0; }
+  32%, 38% { transform: translateY(0) scale(1); opacity: 1; }
+  86% { transform: translateY(0) scale(1); opacity: 1; }
+  92% { transform: translateY(14%) scale(0.97); opacity: 0; }
+  92.01%, 100% { transform: translateY(30%) scale(0.94); opacity: 0; }
+}
+.mini-msg {
+  animation: mini-msg 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -325,7 +388,13 @@ body {
 [data-mini-scroll].is-visible .mini-draw,
 [data-mini-scroll].is-visible .mini-fly-y,
 [data-mini-scroll].is-visible .mini-scan,
-[data-mini-scroll].is-visible .mini-fly-shelf {
+[data-mini-scroll].is-visible .mini-fly-shelf,
+[data-mini-scroll].is-visible .mini-stage-1,
+[data-mini-scroll].is-visible .mini-stage-2,
+[data-mini-scroll].is-visible .mini-stage-3,
+[data-mini-scroll].is-visible .mini-stage-4,
+[data-mini-scroll].is-visible .mini-log,
+[data-mini-scroll].is-visible .mini-msg {
   animation-play-state: running;
 }
 

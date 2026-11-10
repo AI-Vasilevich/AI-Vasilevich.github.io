@@ -88,6 +88,20 @@
   и CSS-обложками (каждый корешок — свой градиент + serif), кольцо
   цели года (pathLength=100 + count-up), подборки-фильтры, скрывающие
   полки целиком, счётчик коллекции 1 043 → 1 044.
+- Демо GarageFlow — `Works/GarageFlow/` — источник; рабочая копия
+  `public/works/garageflow/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/garageflow/index.html`, `demoLabel` и
+  `demoBg: #101314` в `data/projects.ts`. Миниатюра —
+  `GarageFlowScene`, четвёртый app-режим (в `APP_MODES` — механика
+  «статичный кадр + петля» та же, что у webapp-кейсов): лампы этапов
+  пайплайна загораются цепочкой `mini-stage-1..4`, лог-строка
+  `mini-log`, сводка в Telegram `mini-msg`. Палитра «стальной пульт»:
+  асфальт #101314 + гаражный жёлтый #f2b53d — пятый тип UI (сайт →
+  канбан → дашборд → каталог → пульт пайплайна). Фишки уникальны:
+  терминал-лог с «боевыми» таймстампами и кареткой, ручной прогон
+  с таймером и счётчиком, автопрогон каждые 14 с с обратным отсчётом,
+  телефон с Telegram-чатом (сводка прилетает после финальной стадии),
+  таблица филиалов с «вниманием» по отстающему.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -149,18 +163,20 @@
 2. HTTP: `/` → 200; `/projects/nova-coffee` → 200; `/projects/siberia-legal`
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
+   `/projects/garageflow` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
-   `/works/bookshelf/index.html` → 200; все `/works/<slug>` без
-   `index.html` → 404.
+   `/works/bookshelf/index.html` → 200; `/works/garageflow/index.html`
+   → 200; все `/works/<slug>` без `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
    ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
    для taskforge: «TASKFORGE», «Бэклог», «В работе», «Ревью», «2 в
    сети», «Оплата сплита»; для stockeye: «STOCKEYE», «Экспорт в
    Excel», «Средний чек», «Категории»; для bookshelf: «BOOKSHELF»,
-   «Скан ISBN», «Цель года», `mini-scan`).
+   «Скан ISBN», «Цель года», `mini-scan`; для garageflow:
+   «GARAGEFLOW», «Конвейер отчёта», «Сводка за вчера», `mini-stage-1`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -244,3 +260,14 @@
   пустому слоту полки (absolute inset-0 внутри слота), а не к
   координатам сцены — не зависит от размеров карточки; старт из-за
   края (translate 340%/620%) имитирует полёт от скан-панели.
+- 2026-11-10: кейс 7 (GarageFlow) — первый bizops-кейс: у автоматизации
+  нет «экрана приложения», демо — пульт пайплайна (терминал + отчёт +
+  Telegram-чат). Сценарная петля из N последовательных шагов:
+  keyframes РАЗВОДЯТСЯ по фазам в самих keyframes (mini-stage-1..4:
+  зажигание 2→6→14→22→30%, затухание каскадом 88–100%), а не через
+  animation-delay — с общим периодом цикл сходится ровно, без
+  delay-математики. Лампа «загорается» инверсией: тусклая шляпка
+  (сталь) тает поверх янтарной подложки с тенью — анимируется только
+  opacity, glow статичен. «Боевые» таймстампы лога (09:00:xx) не
+  связаны с реальным темпом прогона демо — это две разные шкалы,
+  смешивать нельзя.

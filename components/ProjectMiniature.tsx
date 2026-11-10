@@ -6,7 +6,8 @@
 // петля работы приложения (mini-fly-x: таск летит по канбану;
 // mini-draw: линия графика дорисовывается; mini-fly-y: строка заказа
 // влетает в ленту; mini-scan: луч скана ISBN; mini-fly-shelf: обложка
-// влетает на полку; mini-pop: тост) без скролла.
+// влетает на полку; mini-pop: тост; mini-stage-1..4: лампы этапов
+// пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -2586,6 +2587,274 @@ function BookShelfScene() {
   );
 }
 
+/* GarageFlowScene — app-режим: статичный кадр пульта пайплайна.
+   Петля: лампы этапов загораются цепочкой CRM → Pandas → Sheets →
+   Telegram (keyframes mini-stage-1..4), лог-строка влетает в терминал
+   (mini-log), сводка прилетает в чат Telegram (mini-msg) — без
+   скролла страницы. */
+
+function GarageFlowScene() {
+  const INK = "#f0f2f4";
+  const INK2 = "#b7bfc6";
+  const INK3 = "#77828b";
+  const LINE = "rgba(240,242,244,0.12)";
+  const LINE2 = "rgba(240,242,244,0.22)";
+  const PANEL = "#191d20";
+  const PANEL2 = "#15181a";
+  const TERM = "#0c0f10";
+  const AMBER = "#f2b53d";
+  const LIVE = "#4ade80";
+  const RED = "#ef6a5a";
+
+  const stages = [
+    { name: "amoCRM API", meta: "выгрузка · 3 воронки", k: "1" },
+    { name: "Pandas", meta: "дубли · таймзоны", k: "2" },
+    { name: "Sheets", meta: "вкладка «Дашборд»", k: "3" },
+    { name: "Telegram", meta: "сводка владельцу", k: "4" },
+  ];
+
+  const lamp = (k: string) => (
+    <span className="relative block flex-none" style={{ width: "3.2px", height: "3.2px" }}>
+      <i
+        className="absolute inset-0 rounded-full"
+        style={{ backgroundColor: AMBER, boxShadow: "0 0 3px rgba(242,181,61,0.55)" }}
+      />
+      {/* тусклая шляпка тает → открывает янтарную лампу (только opacity) */}
+      <i
+        className={`mini-stage-${k} absolute inset-0 rounded-full`}
+        style={{ backgroundColor: "#2b3238", border: `0.5px solid ${LINE2}`, animationDuration: "9s", willChange: "opacity" }}
+      />
+    </span>
+  );
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#101314", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#f2b53d,#d99a1f)", color: "#16130a" }}
+        >
+          GF
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          GARAGEFLOW
+        </span>
+        <span style={{ color: "rgba(240,242,244,0.22)" }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          «Мотор-Сервис» · 4 филиала
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] py-[0.5%] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(74,222,128,0.35)", backgroundColor: "rgba(74,222,128,0.08)", color: LIVE }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: LIVE }} />
+            пайплайн активен
+          </span>
+          <span
+            className="rounded-[2.5px] px-[3.5px] py-[1%] text-[2.6px] font-bold"
+            style={{
+              background: "linear-gradient(135deg,#f2b53d,#d99a1f)",
+              color: "#16130a",
+              boxShadow: "0 1.5px 3px -1px rgba(242,181,61,0.6)",
+            }}
+          >
+            Запустить сейчас
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: пульт + отчёт/телеграм */}
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-[3%] px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          {/* Пайплайн */}
+          <div className="flex flex-none items-stretch gap-[1.6%]">
+            {stages.map((s, i) => (
+              <div key={s.name} className="flex min-w-0 flex-1 items-center gap-[1.6%]">
+                <div
+                  className="flex min-w-0 flex-1 flex-col gap-[0.6px] rounded-[2.5px] px-[2.4%]"
+                  style={{
+                    paddingTop: "1.8%",
+                    paddingBottom: "1.8%",
+                    border: `0.5px solid ${LINE}`,
+                    backgroundColor: PANEL,
+                    boxShadow: "0 2px 6px -2px rgba(4,6,7,0.8)",
+                  }}
+                >
+                  {lamp(s.k)}
+                  <span className="text-[2.5px] font-bold" style={{ color: INK }}>
+                    {s.name}
+                  </span>
+                  <span className="truncate font-mono text-[1.9px]" style={{ color: INK3 }}>
+                    {s.meta}
+                  </span>
+                </div>
+                {i < stages.length - 1 ? (
+                  <span className="flex-none text-[2.6px]" style={{ color: INK3 }}>
+                    →
+                  </span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+
+          {/* Лог */}
+          <section
+            className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: TERM }}
+          >
+            <div
+              className="flex flex-none items-center justify-between px-[4.5%]"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%" }}
+            >
+              <span className="text-[2.5px] font-bold">Лог прогона</span>
+              <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+                #1235 · сегодня
+              </span>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col gap-[1.4px] px-[4.5%] font-mono text-[2.2px]" style={{ paddingTop: "2.2%" }}>
+              <p style={{ color: INK2 }}>
+                <span style={{ color: "#5a636b" }}>[09:00:04]</span> amocrm: выгружено{" "}
+                <b style={{ color: INK }}>1 284 сделки</b> (4 филиала)
+              </p>
+              <p style={{ color: INK2 }}>
+                <span style={{ color: "#5a636b" }}>[09:00:07]</span> pandas: удалено <b style={{ color: INK }}>38 дублей</b> ·
+                услуги 142 → 37 SKU
+              </p>
+              <p style={{ color: INK2 }}>
+                <span style={{ color: "#5a636b" }}>[09:00:09]</span> sheets: «Дашборд» ·{" "}
+                <b style={{ color: INK }}>1 246 строк</b> обновлено
+              </p>
+              {/* итоговая строка влетает в фазе петли */}
+              <p className="mini-log" style={{ color: LIVE, animationDuration: "9s", willChange: "transform, opacity" }}>
+                <span style={{ color: "#5a636b" }}>[09:00:10]</span> ✓ сводка доставлена в <b>4 чата</b>
+              </p>
+              <span className="mt-auto flex-none" style={{ paddingBottom: "2%" }}>
+                <i
+                  className="mini-blink block h-[3px] w-[1.4px]"
+                  style={{ backgroundColor: AMBER, animationDuration: "1.1s" }}
+                />
+              </span>
+            </div>
+          </section>
+        </div>
+
+        {/* Отчёт + Telegram */}
+        <div
+          className="flex w-[32%] flex-none flex-col gap-[3.5%] px-[2%]"
+          style={{ borderLeft: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+        >
+          <section
+            className="flex flex-none flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+          >
+            <div
+              className="flex items-center justify-between px-[4.5%]"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+            >
+              <span className="text-[2.5px] font-bold">Сводка за вчера</span>
+              <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+                среда · 09:10
+              </span>
+            </div>
+            <div className="flex flex-col" style={{ paddingBottom: "1%" }}>
+              {[
+                ["Ленина", "412 800 ₽", "47", "86%", false],
+                ["Гагарина", "356 400 ₽", "41", "79%", false],
+                ["Комсомольская", "264 900 ₽", "33", "54%", true],
+              ].map(([n, v, o, load, bad]) => (
+                <div
+                  key={n as string}
+                  className="flex items-center gap-[3px] px-[4.5%]"
+                  style={{ paddingTop: "1.7%", paddingBottom: "1.7%", borderBottom: `0.5px solid ${LINE}` }}
+                >
+                  <span className="min-w-0 flex-1 truncate text-[2.2px] font-semibold" style={{ color: INK }}>
+                    {n}
+                  </span>
+                  <span className="flex-none font-mono text-[2.2px]" style={{ color: INK }}>
+                    {v}
+                  </span>
+                  <span className="w-[5px] flex-none text-right font-mono text-[2px]" style={{ color: INK3 }}>
+                    {o}
+                  </span>
+                  <span
+                    className="w-[8px] flex-none text-right font-mono text-[2px] font-bold"
+                    style={{ color: bad ? RED : LIVE }}
+                  >
+                    {load}
+                  </span>
+                </div>
+              ))}
+              <div className="flex items-center gap-[3px] px-[4.5%]" style={{ paddingTop: "2%", paddingBottom: "2.4%" }}>
+                <span className="flex-1 text-[2.3px] font-bold" style={{ color: INK }}>
+                  итого
+                </span>
+                <span className="flex-none font-mono text-[2.4px] font-bold" style={{ color: INK }}>
+                  1 332 300 ₽
+                </span>
+                <span className="flex-none font-mono text-[2px] font-bold" style={{ color: LIVE }}>
+                  +9,4%
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section
+            className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+          >
+            <div
+              className="flex items-center justify-between px-[4.5%]"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+            >
+              <span className="text-[2.5px] font-bold">Telegram · владелец</span>
+              <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+                GarageFlow Bot
+              </span>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col gap-[2px] px-[4.5%]" style={{ paddingTop: "2.4%", paddingBottom: "3%" }}>
+              <div className="flex-none rounded-[2px] rounded-tl-[0.5px] px-[2.6%] py-[1.8%]" style={{ backgroundColor: "#1d2326", border: `0.5px solid ${LINE}` }}>
+                <p className="font-mono text-[1.8px]" style={{ color: INK3 }}>
+                  вчера, 09:10
+                </p>
+                <p className="text-[2.1px] leading-[1.5]" style={{ color: INK2 }}>
+                  📊 Мотор-Сервис — вторник: 1 217 900 ₽ · 148 заказов
+                </p>
+              </div>
+              {/* свежая сводка влетает в фазе петли */}
+              <div
+                className="mini-msg flex-none rounded-[2px] rounded-tl-[0.5px] px-[2.6%] py-[1.8%]"
+                style={{
+                  backgroundColor: "#1d2326",
+                  border: `0.5px solid rgba(242,181,61,0.4)`,
+                  animationDuration: "9s",
+                  willChange: "transform, opacity",
+                }}
+              >
+                <p className="font-mono text-[1.8px]" style={{ color: INK3 }}>
+                  сегодня, 09:10
+                </p>
+                <p className="text-[2.1px] leading-[1.5]" style={{ color: INK2 }}>
+                  📊 <b style={{ color: INK }}>Мотор-Сервис — вчера:</b> 1 332 300 ₽ ·{" "}
+                  <b style={{ color: LIVE }}>+9,4%</b> · 159 заказов · загрузка 78%
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -2595,11 +2864,12 @@ const SCENES: Record<string, ComponentType> = {
   "taskforge": TaskForgeScene,
   "stockeye": StockEyeScene,
   "bookshelf": BookShelfScene,
+  "garageflow": GarageFlowScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {
