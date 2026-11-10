@@ -165,7 +165,9 @@ body {
   .mini-blink,
   .mini-steam,
   .mini-fly-x,
-  .mini-pop {
+  .mini-pop,
+  .mini-draw,
+  .mini-fly-y {
     animation: none !important;
   }
 }
@@ -253,12 +255,42 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* mini-draw — линия графика дорисовывается (StockEye): pathLength=100
+   нормализует длину, dasharray/dashoffset = 100 → 0 «рисует» линию;
+   в конце фазы линия тает и незаметно сбрасывается. */
+@keyframes mini-draw {
+  0% { stroke-dashoffset: 100; opacity: 1; }
+  46%, 84% { stroke-dashoffset: 0; opacity: 1; }
+  92% { stroke-dashoffset: 0; opacity: 0; }
+  92.01% { stroke-dashoffset: 100; opacity: 0; }
+  100% { stroke-dashoffset: 100; opacity: 1; }
+}
+.mini-draw {
+  animation: mini-draw 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: stroke-dashoffset, opacity;
+}
+/* mini-fly-y — строка заказа влетает в ленту сверху (StockEye):
+   прилетает в первой фазе, висит, тает и сбрасывается невидимо. */
+@keyframes mini-fly-y {
+  0% { transform: translateY(-140%); opacity: 0; }
+  10%, 80% { transform: translateY(0); opacity: 1; }
+  88% { transform: translateY(0); opacity: 0; }
+  100% { transform: translateY(-140%); opacity: 0; }
+}
+.mini-fly-y {
+  animation: mini-fly-y 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
 [data-mini-scroll].is-visible .mini-steam,
 [data-mini-scroll].is-visible .mini-fly-x,
-[data-mini-scroll].is-visible .mini-pop {
+[data-mini-scroll].is-visible .mini-pop,
+[data-mini-scroll].is-visible .mini-draw,
+[data-mini-scroll].is-visible .mini-fly-y {
   animation-play-state: running;
 }
 

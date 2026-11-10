@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockEye — дашборд аналитики продаж склада</title>
+  <meta name="description" content="StockEye: продажи, заказы и остатки в реальном времени. Отчёт, который собирался день в Excel — за 45 секунд." />
+  <meta name="theme-color" content="#0c1424" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232dd4bf'/%3E%3Cpath d='M7 22l5-6 4 3 6-9' stroke='%230c1424' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">SE</span>
+      <span class="brand-name">STOCKEYE</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">Склад-Сервис · продажи</span>
+    </div>
+
+    <div class="seg" id="segPeriods" role="group" aria-label="Период">
+      <button type="button" class="seg-btn" data-period="day" aria-pressed="false">День</button>
+      <button type="button" class="seg-btn is-active" data-period="week" aria-pressed="true">Неделя</button>
+      <button type="button" class="seg-btn" data-period="month" aria-pressed="false">Месяц</button>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="freshness" title="Данные обновляются по WebSocket в реальном времени">
+        <i class="dot dot-live"></i>
+        обновлено <time class="mono" id="clock">—:—</time>
+      </span>
+      <button class="btn-export" id="exportBtn" type="button">
+        <span id="exportLabel">Экспорт в Excel</span>
+        <i class="btn-export-bar" id="exportBar" hidden></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <main class="dash">
+
+    <!-- KPI-сводки -->
+    <section class="kpis" id="kpis" aria-label="Сводки периода">
+      <article class="kpi">
+        <p class="kpi-label">Продажи за период</p>
+        <p class="kpi-value" id="kpi-sales">—</p>
+        <p class="kpi-delta up" id="delta-sales"><i class="arr">↑</i><span class="mono">+9,7%</span> к прошлому периоду</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Заказы</p>
+        <p class="kpi-value" id="kpi-orders">—</p>
+        <p class="kpi-delta up" id="delta-orders"><i class="arr">↑</i><span class="mono">+41</span> к прошлому периоду</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Средний чек</p>
+        <p class="kpi-value" id="kpi-check">—</p>
+        <p class="kpi-delta up" id="delta-check"><i class="arr">↑</i><span class="mono">+2,2%</span> к прошлому периоду</p>
+      </article>
+      <article class="kpi">
+        <p class="kpi-label">Остаток на складе</p>
+        <p class="kpi-value" id="kpi-stock">—</p>
+        <p class="kpi-delta warn" id="delta-stock"><i class="arr">!</i><span class="mono">214 позиции</span> ниже минимума</p>
+      </article>
+    </section>
+
+    <!-- График + live-лента -->
+    <div class="main-row">
+      <section class="panel chart-panel">
+        <header class="panel-head">
+          <h2>Продажи</h2>
+          <span class="mono" id="chartRange">—</span>
+        </header>
+        <div class="chart-wrap" id="chartWrap">
+          <svg id="chartSvg" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="График продаж за период"></svg>
+          <div class="chart-tip mono" id="chartTip" hidden>
+            <b id="tipVal"></b>
+            <span id="tipLabel"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel feed-panel">
+        <header class="panel-head">
+          <h2>Заказы онлайн</h2>
+          <span class="live-cluster"><i class="dot dot-live"></i><span class="mono">ws · live</span></span>
+        </header>
+        <div class="feed-list" id="feedList"></div>
+        <footer class="feed-foot mono">каждый заказ сам попадает в сводки — без выгрузок</footer>
+      </section>
+    </div>
+
+    <!-- Категории + топ товаров -->
+    <div class="bottom-grid">
+      <section class="panel">
+        <header class="panel-head">
+          <h2>Категории</h2>
+          <span class="mono" id="catsHint">доля продаж</span>
+        </header>
+        <div class="cat-list" id="catList">
+          <div class="cat-row">
+            <span class="cat-name">Напитки</span>
+            <span class="cat-bar"><i data-w="34"></i></span>
+            <span class="cat-val mono">34%</span>
+          </div>
+          <div class="cat-row">
+            <span class="cat-name">Снеки</span>
+            <span class="cat-bar"><i data-w="27"></i></span>
+            <span class="cat-val mono">27%</span>
+          </div>
+          <div class="cat-row">
+            <span class="cat-name">Бытовая химия</span>
+            <span class="cat-bar"><i data-w="22"></i></span>
+            <span class="cat-val mono">22%</span>
+          </div>
+          <div class="cat-row">
+            <span class="cat-name">Кондитерское</span>
+            <span class="cat-bar"><i data-w="17"></i></span>
+            <span class="cat-val mono">17%</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <header class="panel-head">
+          <h2>Топ товаров</h2>
+          <span class="mono" id="topHint">шт. за период</span>
+        </header>
+        <ol class="top-list">
+          <li><b class="rank mono">1</b><span class="top-name">Вода «Горная» 0,5 л</span><span class="top-bar"><i style="width:100%"></i></span><span class="top-val mono">1 240</span></li>
+          <li><b class="rank mono">2</b><span class="top-name">Чипсы «Кукурузные» 150 г</span><span class="top-bar"><i style="width:79%"></i></span><span class="top-val mono">986</span></li>
+          <li><b class="rank mono">3</b><span class="top-name">Кофе зерновой 1 кг</span><span class="top-bar"><i style="width:60%"></i></span><span class="top-val mono">742</span></li>
+          <li><b class="rank mono">4</b><span class="top-name">Печенье «Овсяное» 400 г</span><span class="top-bar"><i style="width:53%"></i></span><span class="top-val mono">655</span></li>
+          <li><b class="rank mono">5</b><span class="top-name">Сок «Яблоко» 1 л</span><span class="top-bar"><i style="width:49%"></i></span><span class="top-val mono">610</span></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -4,7 +4,8 @@
 // прокручивается ключом mini-scroll — выглядит как живая запись скролла.
 // Веб-приложения (APP_MODES) — статичный кадр интерфейса + сценарная
 // петля работы приложения (mini-fly-x: таск летит по канбану;
-// mini-pop: тост коллеги) без скролла.
+// mini-draw: линия графика дорисовывается; mini-fly-y: строка заказа
+// влетает в ленту; mini-pop: тост) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -1900,6 +1901,337 @@ function TaskForgeScene() {
   );
 }
 
+/* StockEyeScene — app-режим: статичный кадр дашборда аналитики.
+   Петля: линия графика дорисовывается (keyframes mini-draw,
+   pathLength=100), строка заказа влетает в ленту (mini-fly-y),
+   тост вспыхивает (mini-pop) — без скролла страницы. */
+
+function StockEyeScene() {
+  const INK = "#e6edf9";
+  const INK2 = "#9fb0cc";
+  const INK3 = "#64789c";
+  const LINE = "rgba(148,180,255,0.13)";
+  const TEAL = "#2dd4bf";
+  const BLUE = "#38bdf8";
+  const PANEL = "#111d33";
+
+  const kpis = [
+    { label: "Продажи", value: "15 526 400 ₽", delta: "↑ +9,7%", up: true },
+    { label: "Заказы", value: "812", delta: "↑ +41", up: true },
+    { label: "Средний чек", value: "19 122 ₽", delta: "↑ +2,2%", up: true },
+    { label: "Остаток", value: "18 540 шт.", delta: "! 214 ниже мин.", up: false },
+  ];
+
+  const cats = [
+    { name: "Напитки", w: "34%", val: "34%" },
+    { name: "Снеки", w: "27%", val: "27%" },
+    { name: "Быт. химия", w: "22%", val: "22%" },
+    { name: "Кондитерское", w: "17%", val: "17%" },
+  ];
+
+  const feed = [
+    { id: "#4820", name: "Печенье «Овсяное» × 30", sum: "2 880 ₽", time: "14:31" },
+    { id: "#4819", name: "Кофе зерновой × 6", sum: "11 340 ₽", time: "14:28" },
+  ];
+  const flyRow = { id: "#4821", name: "Чипсы «Кукурузные» × 40", sum: "12 400 ₽", time: "сейчас" };
+
+  const panelHead = (title: string, right: string) => (
+    <p
+      className="flex flex-none items-center justify-between px-[4.5%]"
+      style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+    >
+      <span className="text-[2.9px] font-bold" style={{ color: INK }}>
+        {title}
+      </span>
+      <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+        {right}
+      </span>
+    </p>
+  );
+
+  const kpi = (label: string, value: string, delta: string, up: boolean) => (
+    <div
+      key={label}
+      className="flex flex-col"
+      style={{
+        borderRadius: "3px",
+        backgroundColor: PANEL,
+        border: `0.5px solid ${LINE}`,
+        padding: "2.4% 4.5%",
+        boxShadow: "0 2px 6px -2px rgba(2,8,20,0.8)",
+      }}
+    >
+      <span
+        className="font-mono uppercase leading-[1.4] tracking-[0.14em]"
+        style={{ color: INK3, fontSize: "1.9px" }}
+      >
+        {label}
+      </span>
+      <span
+        className="mt-[1%] font-mono font-bold leading-tight"
+        style={{ color: INK, fontSize: "4.6px", fontVariantNumeric: "tabular-nums" }}
+      >
+        {value}
+      </span>
+      <span
+        className="mt-[1.4%] flex items-center gap-[2px] font-mono text-[2px] leading-none"
+        style={{ color: up ? "#34d399" : "#fbbf24" }}
+      >
+        {delta}
+      </span>
+    </div>
+  );
+
+  const feedRow = (f: { id: string; name: string; sum: string; time: string }, extraClass = "") => (
+    <div className={`flex flex-none items-center gap-[4px] px-[4.5%] ${extraClass}`} style={{ paddingTop: "1.6%", paddingBottom: "1.6%" }}>
+      <span
+        className="flex-none rounded-[1.5px] px-[2px] py-[0.4px] font-mono text-[2px] font-bold leading-[1.5]"
+        style={{ backgroundColor: "rgba(45,212,191,0.1)", color: TEAL }}
+      >
+        {f.id}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[2.4px] leading-[1.3]" style={{ color: INK2 }}>
+        {f.name}
+      </span>
+      <span className="flex-none font-mono text-[2.2px] font-bold leading-[1.3]" style={{ color: INK }}>
+        {f.sum}
+      </span>
+      <span className="w-[9px] flex-none text-right font-mono text-[1.8px] leading-[1.3]" style={{ color: INK3 }}>
+        {f.time}
+      </span>
+    </div>
+  );
+
+  return (
+    <div
+      className="flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#0c1424", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[5px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: "#0f1a2e", paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6.5px] w-[6.5px] place-items-center rounded-[1.5px] font-mono text-[2.6px] font-bold"
+          style={{ background: "linear-gradient(135deg,#2dd4bf,#0e9488)", color: "#06201c" }}
+        >
+          SE
+        </span>
+        <span className="text-[3.6px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          STOCKEYE
+        </span>
+        <span style={{ color: "rgba(148,180,255,0.22)" }}>/</span>
+        <span className="text-[2.7px]" style={{ color: INK3 }}>
+          Склад-Сервис · продажи
+        </span>
+
+        <div
+          className="ml-[3.5%] flex items-center gap-[2px] rounded-[2.5px] px-[2px] py-[0.5%]"
+          style={{ border: `0.5px solid ${LINE}`, backgroundColor: "#0f1a2e" }}
+        >
+          {["День", "Неделя", "Месяц"].map((p, i) => (
+            <span
+              key={p}
+              className="rounded-[1.5px] px-[3px] py-[0.4px] text-[2.3px] font-medium leading-[1.5]"
+              style={
+                i === 1
+                  ? { backgroundColor: "rgba(45,212,191,0.14)", color: TEAL, boxShadow: "inset 0 0 0 0.5px rgba(45,212,191,0.35)" }
+                  : { color: INK2 }
+              }
+            >
+              {p}
+            </span>
+          ))}
+        </div>
+
+        <div className="ml-auto flex items-center gap-[5px]">
+          <span className="flex items-center gap-[2px]">
+            <i
+              className="mini-blink block h-[2.4px] w-[2.4px] rounded-full"
+              style={{ backgroundColor: "#34d399" }}
+            />
+            <span className="font-mono text-[2.2px]" style={{ color: INK2 }}>
+              ws · live
+            </span>
+          </span>
+          <span
+            className="rounded-[2.5px] px-[3.5px] py-[1.2%] text-[2.7px] font-bold"
+            style={{
+              background: "linear-gradient(135deg,#2dd4bf,#0e9488)",
+              color: "#06201c",
+              boxShadow: "0 1.5px 3px -1px rgba(45,212,191,0.6)",
+            }}
+          >
+            Экспорт в Excel
+          </span>
+        </div>
+      </div>
+
+      {/* KPI */}
+      <div className="grid flex-none grid-cols-4 gap-[2%] px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+        {kpis.map((k) => kpi(k.label, k.value, k.delta, k.up))}
+      </div>
+
+      {/* График + лента */}
+      <div className="flex min-h-0 flex-1 gap-[2%] px-[2.4%]">
+        <section
+          className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
+          style={{ borderRadius: "3px", backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+        >
+          {panelHead("Продажи", "Пн–Вс · 15,5 млн ₽")}
+          <div className="relative min-h-0 flex-1" style={{ padding: "2% 3%" }}>
+            <svg viewBox="0 0 120 44" preserveAspectRatio="none" className="h-full w-full">
+              <defs>
+                <linearGradient id="seMiniArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="rgba(45,212,191,0.32)" />
+                  <stop offset="100%" stopColor="rgba(45,212,191,0)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M3,20.1 L21.7,23.5 L40.3,18.9 L59,20.2 L77.7,16.6 L96.3,7.7 L115,10.5 L115,39 L3,39 Z"
+                fill="url(#seMiniArea)"
+              />
+              <path
+                className="mini-draw"
+                d="M3,20.1 L21.7,23.5 L40.3,18.9 L59,20.2 L77.7,16.6 L96.3,7.7 L115,10.5"
+                fill="none"
+                stroke={TEAL}
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength={100}
+                strokeDasharray={100}
+                style={{
+                  animationDuration: "9s",
+                  animationDelay: "0s",
+                  willChange: "stroke-dashoffset, opacity",
+                  filter: "drop-shadow(0 1px 2px rgba(45,212,191,0.45))",
+                }}
+              />
+              <circle cx="115" cy="10.5" r="1.7" fill={TEAL} className="mini-pulse" style={{ animationDelay: "0s" }} />
+            </svg>
+
+            {/* Тост вспыхивает в фазе петли */}
+            <div
+              className="mini-pop absolute flex items-center gap-[3px]"
+              style={{
+                right: "3%",
+                top: "6%",
+                animationDuration: "9s",
+                animationDelay: "0s",
+                borderRadius: "2.5px",
+                backgroundColor: "#0a1120",
+                border: "0.5px solid rgba(148,180,255,0.22)",
+                color: INK,
+                padding: "1.4% 2.6%",
+                boxShadow: "0 3px 8px -2px rgba(2,8,20,0.9)",
+                willChange: "transform, opacity",
+              }}
+            >
+              <i className="h-[2px] w-[2px] rounded-full" style={{ backgroundColor: TEAL }} />
+              <span className="text-[2.4px] font-medium">Заказ #4821 · 12 400 ₽</span>
+            </div>
+          </div>
+        </section>
+
+        <section
+          className="flex w-[34%] flex-none flex-col overflow-hidden"
+          style={{ borderRadius: "3px", backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+        >
+          {panelHead("Заказы онлайн", "ws · live")}
+          {feed.map((f) => feedRow(f))}
+          {/* строка влетает сверху в фазе петли */}
+          <div className="flex flex-none flex-col" style={{ position: "relative", minHeight: "8px" }}>
+            <div
+              className="mini-fly-y absolute"
+              style={{
+                left: 0,
+                right: 0,
+                top: 0,
+                animationDuration: "9s",
+                animationDelay: "0s",
+                willChange: "transform, opacity",
+              }}
+            >
+              {feedRow(flyRow)}
+            </div>
+          </div>
+          <p
+            className="mt-auto flex-none px-[4.5%] font-mono text-[1.8px]"
+            style={{ borderTop: `0.5px solid ${LINE}`, paddingTop: "1.8%", paddingBottom: "2%", color: INK3 }}
+          >
+            каждый заказ сам попадает в сводки
+          </p>
+        </section>
+      </div>
+
+      {/* Низ: категории + топ */}
+      <div className="grid flex-none grid-cols-2 gap-[2%] px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.4%" }}>
+        <section
+          className="flex flex-col overflow-hidden"
+          style={{ borderRadius: "3px", backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+        >
+          {panelHead("Категории", "доля продаж")}
+          <div className="flex flex-col gap-[2.2%]" style={{ padding: "3% 4.5% 3.5%" }}>
+            {cats.map((c) => (
+              <div key={c.name} className="flex items-center gap-[4px]">
+                <span className="w-[16%] flex-none truncate text-[2.3px]" style={{ color: INK2 }}>
+                  {c.name}
+                </span>
+                <span className="h-[2.6px] flex-1 overflow-hidden rounded-[1.5px]" style={{ backgroundColor: "rgba(148,180,255,0.1)" }}>
+                  <i
+                    className="block h-full rounded-[1.5px]"
+                    style={{ width: c.w, background: `linear-gradient(90deg, ${BLUE}, ${TEAL})` }}
+                  />
+                </span>
+                <span className="w-[6%] flex-none text-right font-mono text-[2px]" style={{ color: INK3 }}>
+                  {c.val}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section
+          className="flex flex-col overflow-hidden"
+          style={{ borderRadius: "3px", backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+        >
+          {panelHead("Топ товаров", "шт. за период")}
+          <div className="flex flex-col gap-[1.8%]" style={{ padding: "3% 4.5% 3.5%" }}>
+            {[
+              ["1", "Вода «Горная» 0,5 л", "100%", "1 240"],
+              ["2", "Чипсы «Кукурузные» 150 г", "79%", "986"],
+              ["3", "Кофе зерновой 1 кг", "60%", "742"],
+            ].map(([rank, name, w, val]) => (
+              <div key={rank} className="flex items-center gap-[4px]">
+                <span
+                  className="grid h-[4.4px] w-[4.4px] flex-none place-items-center rounded-[1.5px] font-mono text-[1.9px] font-bold"
+                  style={rank === "1" ? { backgroundColor: "rgba(45,212,191,0.16)", color: TEAL } : { backgroundColor: "rgba(56,189,248,0.12)", color: BLUE }}
+                >
+                  {rank}
+                </span>
+                <span className="w-[34%] flex-none truncate text-[2.3px]" style={{ color: INK2 }}>
+                  {name}
+                </span>
+                <span className="h-[2.2px] flex-1 overflow-hidden rounded-[1.5px]" style={{ backgroundColor: "rgba(148,180,255,0.1)" }}>
+                  <i
+                    className="block h-full rounded-[1.5px]"
+                    style={{ width: w, background: `linear-gradient(90deg, rgba(56,189,248,0.85), ${TEAL})` }}
+                  />
+                </span>
+                <span className="w-[8%] flex-none text-right font-mono text-[2px]" style={{ color: INK2 }}>
+                  {val}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -1907,11 +2239,12 @@ const SCENES: Record<string, ComponentType> = {
   "siberia-legal": LegalScene,
   "fitpulse-gym": GymScene,
   "taskforge": TaskForgeScene,
+  "stockeye": StockEyeScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge"]);
+const APP_MODES = new Set(["taskforge", "stockeye"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

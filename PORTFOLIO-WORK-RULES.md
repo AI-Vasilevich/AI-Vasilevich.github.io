@@ -59,6 +59,19 @@
   live-бейдж «2 в сети». Палитра снова уникальна: светлая
   инструментальная (#f3f5f9 + индиго #4f6ef7) против крема/графита/
   угля трёх сайтовых кейсов (требование п.1 о различии).
+- Демо StockEye — `Works/StockEye/` — источник; рабочая копия
+  `public/works/stockeye/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/stockeye/index.html`, `demoLabel` и `demoBg: #0c1424`
+  в `data/projects.ts`. Миниатюра — `StockEyeScene`, второй app-режим
+  (тоже в `APP_MODES`): статичный кадр дашборда + петля `mini-draw`
+  (SVG-линия дорисовывается: `pathLength=100` + dasharray/dashoffset),
+  `mini-fly-y` (строка заказа влетает в ленту) и общий `mini-pop`.
+  Палитра «ночь данных»: чернильный синий #0c1424 + бирюза #2dd4bf
+  + голубой #38bdf8 — третий тип UI в портфолио (сайт → канбан →
+  дашборд). Фишки уникальны: сегмент-периоды День/Неделя/Месяц с
+  перерисовкой графика и count-up KPI, live-лента заказов (строки
+  влетают, сводки пересчитываются), экспорт «в Excel» с прогрессом
+  в кнопке, hover-подсказки по точкам графика.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -119,15 +132,17 @@
 1. `npx tsc --noEmit` — чисто.
 2. HTTP: `/` → 200; `/projects/nova-coffee` → 200; `/projects/siberia-legal`
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
+   `/projects/stockeye` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
-   `/works/taskforge/index.html` → 200; все `/works/<slug>` без
-   `index.html` → 404.
+   `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
+   все `/works/<slug>` без `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
    ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
    для taskforge: «TASKFORGE», «Бэклог», «В работе», «Ревью», «2 в
-   сети», «Оплата сплита»).
+   сети», «Оплата сплита»; для stockeye: «STOCKEYE», «Экспорт в
+   Excel», «Средний чек», «Категории»).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -191,3 +206,12 @@
   Летящая карта позиционируется абсолютом над колонками: шаг translate
   ~107% СВОЕЙ ширины при gap 2% и карте ~31% — держать согласованность
   ширины карты и процентов keyframe.
+- 2026-11-10: кейс 5 (StockEye) — второй app-кейс по готовому каркасу:
+  APP_MODES-ветка и обёртка переиспользуются без изменений, добавляется
+  только сцена в реестр и «stockeye» в Set. SVG-линия в миниатюре —
+  обязательно `pathLength=100` на path и dasharray 100: тогда keyframe
+  `stroke-dashoffset: 100→0` универсален и не зависит от реальной длины
+  кривой; координаты точек считать руками (pad/max) и вписывать
+  литералами — в сцене нет JS. Кегль цифр KPI в дашборд-миниатюре
+  крупнее обычного текста (4.5–5px против 2–3px панелей) — так кадр
+  читается как дашборд, а не как таблица.
