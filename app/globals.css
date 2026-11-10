@@ -163,7 +163,9 @@ body {
   .mini-scroll,
   .mini-pulse,
   .mini-blink,
-  .mini-steam {
+  .mini-steam,
+  .mini-fly-x,
+  .mini-pop {
     animation: none !important;
   }
 }
@@ -215,10 +217,48 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* App-режим (TaskForge): сценарная петля «работы приложения».
+   mini-fly-x — таск перелетает по канбану Бэклог → В работе → Ревью:
+   стоит в Бэклоге (0–26%), летит в колонку 2 (к 42%), стоит,
+   летит в колонку 3 (к 64%), стоит, уезжает за край и «телепортируется»
+   на старт (opacity 0 в момент перепозиционирования). Проценты —
+   от СВОЕЙ ширины карты, шаг подобран под ширину колонки + gap. */
+@keyframes mini-fly-x {
+  0%, 26% { transform: translateX(0%); opacity: 1; }
+  40% { transform: translateX(107%); opacity: 1; }
+  52% { transform: translateX(107%); opacity: 1; }
+  64% { transform: translateX(214%); opacity: 1; }
+  76% { transform: translateX(214%); opacity: 1; }
+  83% { transform: translateX(226%); opacity: 0; }
+  83.01% { transform: translateX(-14%); opacity: 0; }
+  91% { transform: translateX(-3%); opacity: 0.85; }
+  100% { transform: translateX(0%); opacity: 1; }
+}
+.mini-fly-x {
+  animation: mini-fly-x 9s linear infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+/* mini-pop — тост «действие коллеги» в петле: вспыхивает на прилёте
+   таска (~фаза 40%), висит и тает; фазы согласованы с mini-fly-x. */
+@keyframes mini-pop {
+  0%, 34% { transform: translateY(6%) scale(0.85); opacity: 0; }
+  40%, 66% { transform: translateY(0) scale(1); opacity: 1; }
+  72% { transform: translateY(0) scale(0.99); opacity: 0.92; }
+  86% { transform: translateY(4%) scale(0.92); opacity: 0; }
+  100% { transform: translateY(6%) scale(0.85); opacity: 0; }
+}
+.mini-pop {
+  animation: mini-pop 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
-[data-mini-scroll].is-visible .mini-steam {
+[data-mini-scroll].is-visible .mini-steam,
+[data-mini-scroll].is-visible .mini-fly-x,
+[data-mini-scroll].is-visible .mini-pop {
   animation-play-state: running;
 }
 

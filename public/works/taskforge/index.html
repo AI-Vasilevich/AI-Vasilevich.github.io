@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskForge — канбан-доска продуктовой команды</title>
+  <meta name="description" content="TaskForge: доски, real-time обновления и комментарии. Статус работы виден без созвонов." />
+  <meta name="theme-color" content="#f6f7f9" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f6ef7'/%3E%3Cpath d='M10 23V11M16 23v-8M22 23v-5' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Коллаборатор-курсор: живёт поверх интерфейса, двигается скриптом -->
+  <div class="ghost" id="ghost" aria-hidden="true">
+    <svg class="ghost-arrow" viewBox="0 0 24 24" width="18" height="18">
+      <path d="M4 2l16 7-7 2-2 7z" />
+    </svg>
+    <span class="ghost-name">Полина</span>
+  </div>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TF</span>
+      <span class="brand-name">TASKFORGE</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">Нордсофт · апрельский ритм</span>
+    </div>
+
+    <label class="search" for="searchInput">
+      <span class="search-ico" aria-hidden="true">⌕</span>
+      <input id="searchInput" type="text" placeholder="Поиск по таскам…" autocomplete="off" />
+      <kbd>/</kbd>
+    </label>
+
+    <div class="topbar-actions">
+      <span class="live-cluster" title="Кто в сети — видно всем в реальном времени">
+        <i class="dot dot-live" id="liveDot"></i>
+        <span id="liveCount">2 в сети</span>
+      </span>
+      <div class="avatars" aria-label="участники: Аня К., Полина Г., Максим Д. и ещё 2">
+        <span class="ava ava-a">АК</span>
+        <span class="ava ava-p">ПГ</span>
+        <span class="ava ava-m">МД</span>
+        <span class="ava ava-more">+2</span>
+      </div>
+      <button class="btn-primary" id="newTaskBtn" type="button">+ Задача</button>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <div class="shell">
+
+    <!-- Сайдбар -->
+    <aside class="sidebar">
+      <p class="side-label">проекты</p>
+      <nav class="side-nav" id="projectNav" aria-label="Проекты">
+        <a href="#" class="side-link is-active" data-project="Редизайн чекаута">
+          <i class="side-dot dot-indigo"></i>
+          <span class="side-name">Редизайн чекаута</span>
+          <span class="side-count">8</span>
+        </a>
+        <a href="#" class="side-link" data-project="Релиз биллинга">
+          <i class="side-dot dot-amber"></i>
+          <span class="side-name">Релиз биллинга</span>
+          <span class="side-count">5</span>
+        </a>
+        <a href="#" class="side-link" data-project="Контент-план">
+          <i class="side-dot dot-green"></i>
+          <span class="side-name">Контент-план</span>
+          <span class="side-count">3</span>
+        </a>
+        <a href="#" class="side-link" data-project="Онбординг клиентов">
+          <i class="side-dot dot-slate"></i>
+          <span class="side-name">Онбординг клиентов</span>
+          <span class="side-count">2</span>
+        </a>
+      </nav>
+
+      <p class="side-label">спринт 14</p>
+      <div class="side-progress">
+        <i id="sprintBar" style="width: 62%"></i>
+      </div>
+      <p class="side-progress-note">13 из 21 пункта · дедлайн 24.11</p>
+
+      <div class="side-foot">
+        <p class="side-foot-title">ритм недели</p>
+        <p class="side-foot-row"><b>21</b> таск закрыт</p>
+        <p class="side-foot-row"><b>4</b> созвона вместо 11</p>
+        <span class="chip-quiet">−50% синхронизаций</span>
+      </div>
+
+      <p class="side-legal">демо-данные · nordsoft team</p>
+    </aside>
+
+    <!-- Доска -->
+    <main class="board-zone">
+      <header class="board-head">
+        <div>
+          <h1 class="board-title">Редизайн чекаута</h1>
+          <p class="board-meta">спринт 14 · 13 из 21 пункта • обновляется в реальном времени</p>
+        </div>
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Фильтр">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" class="chip" data-filter="mine" aria-pressed="false">Мои</button>
+          <button type="button" class="chip" data-filter="today" aria-pressed="false">Дедлайн сегодня</button>
+        </div>
+      </header>
+
+      <div class="board" id="board">
+        <section class="col" data-col-key="backlog">
+          <header class="col-head">
+            <i class="col-dot dot-slate"></i>
+            <h2 class="col-title">Бэклог</h2>
+            <span class="col-count" id="count-backlog">3</span>
+          </header>
+          <div class="col-list" data-list="backlog"></div>
+          <footer class="col-add">
+            <button type="button" data-add="backlog">+ Добавить таск</button>
+          </footer>
+        </section>
+
+        <section class="col" data-col-key="doing">
+          <header class="col-head">
+            <i class="col-dot dot-indigo"></i>
+            <h2 class="col-title">В работе</h2>
+            <span class="col-count" id="count-doing">3</span>
+          </header>
+          <div class="col-list" data-list="doing"></div>
+          <footer class="col-add">
+            <button type="button" data-add="doing">+ Добавить таск</button>
+          </footer>
+        </section>
+
+        <section class="col" data-col-key="review">
+          <header class="col-head">
+            <i class="col-dot dot-green"></i>
+            <h2 class="col-title">Ревью</h2>
+            <span class="col-count" id="count-review">2</span>
+          </header>
+          <div class="col-list" data-list="review"></div>
+          <footer class="col-add">
+            <button type="button" data-add="review">+ Добавить таск</button>
+          </footer>
+        </section>
+      </div>
+
+      <p class="board-foot">
+        <i class="dot dot-live"></i>
+        все правки уходят по WebSocket — у остальных участников карточка обновляется за &lt;100 мс
+      </p>
+    </main>
+
+    <!-- Правая панель: активность + чат -->
+    <aside class="rail">
+      <section class="rail-panel">
+        <header class="rail-head">
+          <h2>Активность</h2>
+          <span class="rail-conn"><i class="dot dot-live"></i>ws · live</span>
+        </header>
+        <div class="feed" id="feed">
+          <article class="feed-item">
+            <span class="feed-ava ava-p">ПГ</span>
+            <p><b>Полина</b> двигала <i>«Оплата сплита — мобильная вёрстка»</i> → В работе</p>
+            <time class="mono">1 мин</time>
+          </article>
+          <article class="feed-item">
+            <span class="feed-ava ava-a">АК</span>
+            <p><b>Аня</b> закрыла <i>«Сбор отзывов после оплаты»</i></p>
+            <time class="mono">18 мин</time>
+          </article>
+          <article class="feed-item">
+            <span class="feed-ava ava-m">МД</span>
+            <p><b>Максим</b> добавил таск <i>«Очистка кэша корзины»</i></p>
+            <time class="mono">42 мин</time>
+          </article>
+        </div>
+      </section>
+
+      <section class="rail-panel rail-chat">
+        <header class="rail-head">
+          <h2>Комментарии</h2>
+          <span class="rail-typing idle" id="typing">Полина печатает</span>
+        </header>
+        <div class="chat" id="chat">
+          <article class="bubble">
+            <span class="bubble-ava ava-a">АК</span>
+            <div>
+              <p class="bubble-head"><b>Аня</b> · <time class="mono">10:42</time></p>
+              <p class="bubble-text">Открою сплит-вёрстку вечером — посмотрите, кто успевает.
+              Двигала в «Ревью».</p>
+            </div>
+          </article>
+          <article class="bubble bubble-self">
+            <span class="bubble-ava ava-you">ТЫ</span>
+            <div>
+              <p class="bubble-head"><b>Ты</b> · <time class="mono">10:51</time></p>
+              <p class="bubble-text">Успею к четвергу. Дедлайн держим — отпишу по 2 шагам.</p>
+            </div>
+          </article>
+        </div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <input id="chatInput" type="text" placeholder="Написать в обсуждение…" />
+          <button class="btn-primary btn-send" type="submit">→</button>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

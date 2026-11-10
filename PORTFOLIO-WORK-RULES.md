@@ -46,6 +46,19 @@
   слот-пикер пробной (6 слотов), штриховые номера тренеров.
   Дизайн ЗАНОВО уникален: пользователь прямо требует, чтобы у каждого
   кейса дизайн и фишки отличались от остальных.
+- Демо TaskForge — `Works/TaskForge/` — источник; рабочая копия
+  `public/works/taskforge/` (та же схема Copy-Item; UI без фото —
+  img/ не нужен). `demoUrl: /works/taskforge/index.html`, `demoLabel`
+  и `demoBg: #f6f7f9` в `data/projects.ts`. Миниатюра — `TaskForgeScene`
+  в **app-режиме**: обложка веб-приложения — НЕ сайт-луп, а статичный
+  кадр интерфейса + сценарная петля (keyframes `mini-fly-x`: таск
+  перелетает Бэклог → В работе → Ревью; `mini-pop`: тост «Полина двигала
+  таск») без авто-скролла страницы. Уникальные фишки демо: drag&drop
+  карточек + кнопки ←/→, inline-добавление тасков, чат с «Полина
+  печатает», ghost-курсор коллеги, автоперенос таска «за Полину»,
+  live-бейдж «2 в сети». Палитра снова уникальна: светлая
+  инструментальная (#f3f5f9 + индиго #4f6ef7) против крема/графита/
+  угля трёх сайтовых кейсов (требование п.1 о различии).
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -105,13 +118,16 @@
 ## 7. Чек-лист финализации (всегда)
 1. `npx tsc --noEmit` — чисто.
 2. HTTP: `/` → 200; `/projects/nova-coffee` → 200; `/projects/siberia-legal`
-   → 200; `/projects/fitpulse-gym` → 200; `/works/nova-coffee/index.html`
-   → 200; `/works/siberia-legal/index.html` → 200;
-   `/works/fitpulse-gym/index.html` → 200; все `/works/<slug>` без
+   → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
+   `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
+   → 200; `/works/fitpulse-gym/index.html` → 200;
+   `/works/taskforge/index.html` → 200; все `/works/<slug>` без
    `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
-   ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`).
+   ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
+   для taskforge: «TASKFORGE», «Бэклог», «В работе», «Ревью», «2 в
+   сети», «Оплата сплита»).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -163,3 +179,15 @@
   `taskkill /PID <pid> /F` (PID найти через `netstat -ano | findstr :3000`),
   `Remove-Item -Recurse -Force .next`, свежий `npm run dev`, повторить
   HTTP-проверки п.7. Кэш сносить можно смело — Next пересобирает с нуля.
+- 2026-11-10: кейс 4 (TaskForge) — урок о миниатюрах веб-приложений.
+  Приложение ≠ сайт-луп: вместо «страница 190% + авто-скролл» — статичный
+  кадр интерфейса + сценарная петля работы приложения. Реализация:
+  реестр `APP_MODES = new Set(["taskforge"])` в `ProjectMiniature.tsx`,
+  ветка в default export рендерит `<Scene />` внутри `data-mini-scroll`
+  БЕЗ `.mini-scroll` и БЕЗ `h-[190%]` — гейт IntersectionObserver
+  сохраняется (классы mini-* запускаются `is-visible`). Новые keyframes
+  (`mini-fly-x` перелёт таска по колонкам, `mini-pop` тост) — только
+  transform/opacity; LOOPS-запись app-сцене не нужна (dur/delay inline).
+  Летящая карта позиционируется абсолютом над колонками: шаг translate
+  ~107% СВОЕЙ ширины при gap 2% и карте ~31% — держать согласованность
+  ширины карты и процентов keyframe.

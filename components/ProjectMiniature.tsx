@@ -1,6 +1,10 @@
-// Миниатюры кейсов («Сайты под ключ»): настоящие мини-лендинги —
-// с реальным текстом, навигацией, ценами, секциями и футером,
-// как настоящий скриншот сайта, умещённый в карточку (кегль ~4–6px).
+// Миниатюры кейсов: настоящие мини-сцены, умещённые в карточку.
+// «Сайты под ключ» — мини-лендинги с реальным текстом, навигацией, ценами,
+// секциями и футером (кегль ~4–6px); страница выше окна и плавно
+// прокручивается ключом mini-scroll — выглядит как живая запись скролла.
+// Веб-приложения (APP_MODES) — статичный кадр интерфейса + сценарная
+// петля работы приложения (mini-fly-x: таск летит по канбану;
+// mini-pop: тост коллеги) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -8,7 +12,7 @@
 // Фото почти нет: NOVA показывает реальные снимки меню
 // (/works/nova-coffee/img), остальное — многослойные градиенты и фигуры.
 
-import type { ComponentType, CSSProperties } from "react";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { gradientBg } from "@/lib/gradients";
 
 /* ───────────── NOVA Coffee — светлая витрина кофейни ───────────── */
@@ -1334,13 +1338,580 @@ function GymScene() {
   );
 }
 
+/* TaskForgeScene — app-режим: статичный кадр интерфейса таск-менеджера.
+   Отличие от сайт-лупов: обёртка не скроллится (нет mini-scroll), вместо
+   этого сценарная петля — таск перелетает Бэклог → В работе → Ревью
+   (keyframes mini-fly-x), при «прилёте» вспыхивает тост (mini-pop). */
+
+function TaskForgeScene() {
+  const INDIGO = "#4f6ef7";
+  const INK = "#1b2333";
+  const INK2 = "#45506b";
+  const INK3 = "#6b7488";
+  const LINE = "#e2e7f2";
+  const SLATE = "#94a3b8";
+
+  const tagStyles: Record<string, { bg: string; fg: string }> = {
+    front: { bg: "rgba(79,110,247,0.12)", fg: "#3d57d6" },
+    back: { bg: "rgba(16,185,129,0.16)", fg: "#047857" },
+    design: { bg: "rgba(245,158,11,0.16)", fg: "#b45309" },
+    research: { bg: "rgba(168,85,247,0.15)", fg: "#7e22ce" },
+  };
+
+  const projects = [
+    { dot: INDIGO, name: "Редизайн чекаута", n: "8", active: true },
+    { dot: "#f59e0b", name: "Релиз биллинга", n: "5" },
+    { dot: "#22c55e", name: "Контент-план", n: "3" },
+    { dot: SLATE, name: "Онбординг клиентов", n: "2" },
+  ];
+
+  const feed = [
+    { ava: "ПГ", bg: "#8b5cf6", text: "двигала «Оплата сплита» → В работе" },
+    { ava: "АК", bg: "#0ea5e9", text: "закрыла «Правила клуба»" },
+    { ava: "МД", bg: "#10b981", text: "добавил «Очистка кэша»" },
+  ];
+
+  const MiniTag = ({ tk, label }: { tk: string; label: string }) => {
+    const c = tagStyles[tk];
+    return (
+      <span
+        className="order-1 rounded-[1.5px] px-[2.5px] py-[0.5px] text-[2.2px] font-bold leading-[1.2] tracking-[0.02em]"
+        style={{ backgroundColor: c.bg, color: c.fg }}
+      >
+        {label}
+      </span>
+    );
+  };
+
+  const MiniBar = ({ done, total, doneStyle = false }: { done: number; total: number; doneStyle?: boolean }) => {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    return (
+      <span className="inline-flex items-center gap-[2px]" style={{ color: INK3 }}>
+        <span className="h-[2.2px] w-[9px] overflow-hidden rounded-[1px] bg-[#e6ebf5]">
+          <i
+            className="block h-full rounded-[1px]"
+            style={{
+              width: `${pct}%`,
+              background: doneStyle
+                ? "#22c55e"
+                : "linear-gradient(90deg,#5d7bff,#3d57d6)",
+            }}
+          />
+        </span>
+        <span className="font-mono text-[2.2px] leading-none">
+          {done}/{total}
+        </span>
+      </span>
+    );
+  };
+
+  const MiniAva = ({ txt, bg }: { txt: string; bg: string }) => (
+    <span
+      className="ml-auto grid h-[4.5px] w-[4.5px] place-items-center rounded-full text-[1.9px] font-bold text-white"
+      style={{ backgroundColor: bg }}
+    >
+      {txt}
+    </span>
+  );
+
+  const Card = ({
+    title, tk, tagLabel, done, total, dl, dlToday = false,
+    ava, avaBg, doneStyle = false, faint = false,
+  }: {
+    title: string; tk: string; tagLabel: string; done: number; total: number;
+    dl?: string; dlToday?: boolean; ava: string; avaBg: string;
+    doneStyle?: boolean; faint?: boolean;
+  }) => (
+    <div
+      className={faint ? "opacity-45" : ""}
+      style={{
+        borderRadius: "2.5px",
+        backgroundColor: "#ffffff",
+        border: `0.5px solid ${LINE}`,
+        boxShadow: "0 1px 2px rgba(23,34,61,0.05)",
+        padding: "2.6% 3%",
+      }}
+    >
+      <p className="text-[3px] font-semibold leading-[1.35]" style={{ color: INK }}>
+        {title}
+      </p>
+      <div className="mt-[2.5%] flex items-center gap-[2.5px]">
+        <MiniTag tk={tk} label={tagLabel} />
+        {dlToday && (
+          <span
+            className="rounded-[1.5px] px-[2px] py-[0.5px] font-mono text-[2.1px] font-medium leading-[1.2]"
+            style={{ backgroundColor: "rgba(245,158,11,0.14)", color: "#b45309" }}
+          >
+            сегодня
+          </span>
+        )}
+        {dl && !dlToday && (
+          <span className="ml-auto font-mono text-[2.1px] leading-none" style={{ color: INK3 }}>
+            до {dl}
+          </span>
+        )}
+        {(dlToday || dl) ? null : <span className="ml-auto" />}
+      </div>
+      <div className="mt-[3%] flex items-center gap-[2.5px]">
+        <MiniBar done={done} total={total} doneStyle={doneStyle} />
+        <MiniAva txt={ava} bg={avaBg} />
+      </div>
+    </div>
+  );
+
+  const col = (title: string, dot: string, count: string, children: ReactNode) => (
+    <section
+      className="flex h-full flex-col"
+      style={{
+        borderRadius: "3px",
+        backgroundColor: "rgba(233,237,246,0.55)",
+        border: "0.5px solid rgba(226,231,242,0.9)",
+        padding: "2.4% 0.95%",
+      }}
+    >
+      <header className="mb-[2%] flex items-center gap-[2.5px] px-[1.2%]">
+        <i className="h-[2.4px] w-[2.4px] rounded-full" style={{ backgroundColor: dot }} />
+        <h2 className="text-[3px] font-bold tracking-[0.01em]" style={{ color: INK }}>
+          {title}
+        </h2>
+        <span
+          className="ml-auto rounded-full px-[2px] font-mono text-[2.2px] leading-[1.5]"
+          style={{ backgroundColor: "rgba(27,35,51,0.06)", color: INK3 }}
+        >
+          {count}
+        </span>
+      </header>
+      <div className="flex min-h-0 flex-col gap-[2.4%] overflow-hidden">{children}</div>
+    </section>
+  );
+
+  return (
+    <div
+      className="flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#eef1f7", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] bg-white px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6.5px] w-[6.5px] place-items-center rounded-[1.5px] font-mono text-[2.6px] font-bold text-white"
+          style={{ background: "linear-gradient(135deg,#5d7bff,#3d57d6)" }}
+        >
+          TF
+        </span>
+        <span className="text-[3.6px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          TASKFORGE
+        </span>
+        <span style={{ color: "#d3d9ea" }}>/</span>
+        <span className="text-[2.7px]" style={{ color: INK3 }}>
+          Нордсофт
+        </span>
+
+        <div
+          className="ml-[4%] flex max-w-[30%] flex-1 items-center gap-[3px]"
+          style={{
+            border: `0.5px solid ${LINE}`,
+            borderRadius: "2.5px",
+            backgroundColor: "#f9fafd",
+            padding: "0.9% 2.4%",
+          }}
+        >
+          <span className="text-[3px]" style={{ color: SLATE }}>
+            ⌕
+          </span>
+          <span className="text-[2.7px]" style={{ color: INK3 }}>
+            Поиск по таскам…
+          </span>
+          <span
+            className="ml-auto rounded-[1px] px-[2px] font-mono text-[2.2px] leading-[1.6]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: "#fff", color: INK3 }}
+          >
+            /
+          </span>
+        </div>
+
+        <div className="ml-auto flex items-center gap-[5px]">
+          <span className="flex items-center gap-[2px]">
+            <i
+              className="mini-blink block h-[2.4px] w-[2.4px] rounded-full"
+              style={{ backgroundColor: "#22c55e" }}
+            />
+            <span className="text-[2.6px] font-semibold" style={{ color: INK2 }}>
+              2 в сети
+            </span>
+          </span>
+          <span className="flex">
+            <span
+              className="grid h-[6.5px] w-[6.5px] place-items-center rounded-full border text-[2.1px] font-bold text-white"
+              style={{ backgroundColor: "#0ea5e9", borderColor: "#fff", marginLeft: "-2px" }}
+            >
+              АК
+            </span>
+            <span
+              className="grid h-[6.5px] w-[6.5px] place-items-center rounded-full border text-[2.1px] font-bold text-white"
+              style={{ backgroundColor: "#8b5cf6", borderColor: "#fff", marginLeft: "-2px" }}
+            >
+              ПГ
+            </span>
+            <span
+              className="grid h-[6.5px] w-[6.5px] place-items-center rounded-full border text-[2.1px] font-bold text-white"
+              style={{ backgroundColor: "#10b981", borderColor: "#fff", marginLeft: "-2px" }}
+            >
+              МД
+            </span>
+            <span
+              className="grid h-[6.5px] w-[6.5px] place-items-center rounded-full border text-[2.1px] font-bold"
+              style={{ backgroundColor: "#cbd5e1", borderColor: "#fff", marginLeft: "-2px", color: INK2 }}
+            >
+              +2
+            </span>
+          </span>
+          <span
+            className="rounded-[2px] px-[3.5px] py-[1.2%] text-[2.7px] font-bold text-white"
+            style={{
+              background: "linear-gradient(135deg,#5d7bff,#3d57d6)",
+              boxShadow: "0 1.5px 3px -1px rgba(79,110,247,0.55)",
+            }}
+          >
+            + Задача
+          </span>
+        </div>
+      </div>
+
+      {/* Рабочая зона */}
+      <div className="relative flex min-h-0 flex-1">
+        {/* Сайдбар */}
+        <aside
+          className="flex w-[23%] flex-none flex-col gap-[4.5%] px-[2.6%]"
+          style={{ borderRight: `0.5px solid ${LINE}`, backgroundColor: "#f9fafd", paddingTop: "3%", paddingBottom: "3%" }}
+        >
+          <div>
+            <p
+              className="mb-[1.6%] font-mono text-[2px] font-medium uppercase leading-[1.4] tracking-[0.2em]"
+              style={{ color: INK3 }}
+            >
+              проекты
+            </p>
+            {projects.map((p) => (
+              <div
+                key={p.name}
+                className="mb-[1.2%] flex items-center gap-[2.5px] rounded-[2px] px-[2px] py-[0.9%]"
+                style={
+                  p.active
+                    ? { backgroundColor: "rgba(79,110,247,0.1)", color: "#3d57d6" }
+                    : { color: INK2 }
+                }
+              >
+                <i className="h-[2.4px] w-[2.4px] flex-none rounded-full" style={{ backgroundColor: p.dot }} />
+                <span
+                  className={`flex-1 truncate text-[2.7px] ${p.active ? "font-semibold" : ""}`}
+                >
+                  {p.name}
+                </span>
+                <span className="font-mono text-[2.2px]" style={p.active ? undefined : { color: INK3 }}>
+                  {p.n}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div>
+            <p
+              className="mb-[1.6%] font-mono text-[2px] font-medium uppercase leading-[1.4] tracking-[0.2em]"
+              style={{ color: INK3 }}
+            >
+              спринт 14
+            </p>
+            <div className="h-[3px] overflow-hidden rounded-[1.5px] bg-[#e6ebf5]">
+              <i
+                className="block h-full w-[62%] rounded-[1.5px]"
+                style={{ background: "linear-gradient(90deg,#5d7bff,#3d57d6)" }}
+              />
+            </div>
+            <p className="mt-[1.4%] font-mono text-[2.1px]" style={{ color: INK3 }}>
+              13/21 · дедлайн 24.11
+            </p>
+          </div>
+
+          <div
+            className="mt-auto rounded-[2.5px] p-[6%]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: "#fff", color: INK2 }}
+          >
+            <p
+              className="mb-[4%] font-mono text-[1.9px] uppercase leading-[1.4] tracking-[0.2em]"
+              style={{ color: INK3 }}
+            >
+              ритм недели
+            </p>
+            <p className="text-[2.6px] leading-[1.6]">
+              <b className="font-mono font-bold" style={{ color: INK }}>
+                21
+              </b>{" "}
+              таск закрыт
+            </p>
+            <p className="text-[2.6px] leading-[1.6]">
+              <b className="font-mono font-bold" style={{ color: INK }}>
+                4
+              </b>{" "}
+              созвона вместо 11
+            </p>
+            <span
+              className="mt-[3%] inline-block rounded-full px-[3px] py-[0.5px] font-mono text-[2px] font-medium"
+              style={{ backgroundColor: "rgba(34,197,94,0.12)", color: "#15803d" }}
+            >
+              −50% синхронизаций
+            </span>
+          </div>
+        </aside>
+
+        {/* Доска */}
+        <div className="relative min-w-0 flex-1 px-[1.9%]" style={{ paddingTop: "2.4%", paddingBottom: "2.4%" }}>
+          <div className="mb-[2.4%] flex items-start justify-between gap-[4px]">
+            <div>
+              <p className="text-[4.6px] font-bold leading-tight" style={{ color: INK }}>
+                Редизайн чекаута
+              </p>
+              <p className="mt-[0.6%] font-mono text-[2.2px]" style={{ color: INK3 }}>
+                спринт 14 · 13 из 21 • обновляется в реальном времени
+              </p>
+            </div>
+            <div className="flex items-center gap-[2.5px]">
+              <span
+                className="rounded-full px-[3px] py-[0.5px] text-[2.3px] font-semibold text-white"
+                style={{ backgroundColor: INDIGO }}
+              >
+                Все
+              </span>
+              <span
+                className="rounded-full px-[3px] py-[0.5px] text-[2.3px] font-medium"
+                style={{ border: `0.5px solid ${LINE}`, backgroundColor: "#fff", color: INK2 }}
+              >
+                Мои
+              </span>
+              <span
+                className="rounded-full px-[3px] py-[0.5px] text-[2.3px] font-medium"
+                style={{ border: `0.5px solid ${LINE}`, backgroundColor: "#fff", color: INK2 }}
+              >
+                Дедлайн
+              </span>
+            </div>
+          </div>
+
+          <div className="grid h-[88%] grid-cols-3 gap-[2.2%] overflow-hidden">
+            {col(
+              "Бэклог",
+              SLATE,
+              "3",
+              <>
+                <Card title="Показать итоговый экран оплаты" tk="design" tagLabel="Дизайн" done={2} total={4} ava="ПГ" avaBg="#8b5cf6" />
+                <Card title="Очистка кэша корзины" tk="back" tagLabel="Бэк" done={0} total={3} dl="12.11" ava="МД" avaBg="#10b981" />
+                <Card title="Юзабил-сессия с покупателями" tk="research" tagLabel="Ресёрч" done={1} total={2} dl="14.11" ava="АК" avaBg="#0ea5e9" faint />
+              </>,
+            )}
+            {col(
+              "В работе",
+              INDIGO,
+              "3",
+              <>
+                <Card title="Оплата сплита — мобильная вёрстка" tk="front" tagLabel="Фронт" done={3} total={6} dlToday ava="ТЫ" avaBg="#4f6ef7" />
+                <Card title="Карточка таска в оверлее" tk="design" tagLabel="Дизайн" done={2} total={5} dl="11.11" ava="ПГ" avaBg="#8b5cf6" />
+                <Card title="Live-статусы без перезагрузки" tk="front" tagLabel="Фронт" done={4} total={7} dl="12.11" ava="ТЫ" avaBg="#4f6ef7" faint />
+              </>,
+            )}
+            {col(
+              "Ревью",
+              "#22c55e",
+              "2",
+              <>
+                <Card title="Доска для релиза биллинга" tk="front" tagLabel="Фронт" done={3} total={3} doneStyle ava="АК" avaBg="#0ea5e9" />
+                <Card title="Тон нижнего меню" tk="design" tagLabel="Дизайн" done={2} total={2} doneStyle dlToday ava="АК" avaBg="#0ea5e9" />
+              </>,
+            )}
+          </div>
+
+          {/* Сценарная петля: таск летит Бэклог → В работе → Ревью */}
+          <div
+            className="mini-fly-x absolute"
+            style={{
+              left: "1.15%",
+              top: "26%",
+              width: "31.4%",
+              animationDuration: "9s",
+              animationDelay: "0s",
+              willChange: "transform, opacity",
+            }}
+          >
+            <div
+              style={{
+                borderRadius: "3px",
+                backgroundColor: "#ffffff",
+                border: "0.5px solid rgba(212,217,234,1)",
+                boxShadow: "0 5px 12px -4px rgba(23,34,61,0.28), 0 0 0 0.5px rgba(79,110,247,0.35)",
+                padding: "2.8% 3.2%",
+              }}
+            >
+              <p className="text-[3px] font-semibold leading-[1.35]" style={{ color: INK }}>
+                Сбор отзывов после оплаты
+              </p>
+              <div className="mt-[2.5%] flex items-center gap-[2.5px]">
+                <MiniTag tk="design" label="Дизайн" />
+              </div>
+              <div className="mt-[3%] flex items-center gap-[2.5px]">
+                <MiniBar done={1} total={3} />
+                <MiniAva txt="ПГ" bg="#8b5cf6" />
+              </div>
+            </div>
+          </div>
+
+          {/* Тост вспыхивает при «прилёте» таска */}
+          <div
+            className="mini-pop absolute flex items-center gap-[3px]"
+            style={{
+              right: "1.9%",
+              top: "8%",
+              animationDuration: "9s",
+              animationDelay: "0s",
+              borderRadius: "3px",
+              backgroundColor: "#101728",
+              color: "#eef1fb",
+              padding: "1.6% 2.8%",
+              boxShadow: "0 4px 10px -2px rgba(16,23,40,0.45)",
+              willChange: "transform, opacity",
+            }}
+          >
+            <i className="h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: INDIGO }} />
+            <span className="text-[2.5px] font-medium">Полина двигала таск → В работе</span>
+          </div>
+        </div>
+
+        {/* Правая панель */}
+        <aside
+          className="flex w-[25%] flex-none flex-col gap-[4%] px-[2%]"
+          style={{ borderLeft: `0.5px solid ${LINE}`, backgroundColor: "#f9fafd", paddingTop: "3%", paddingBottom: "3%" }}
+        >
+          <div
+            className="flex-none overflow-hidden"
+            style={{ border: `0.5px solid ${LINE}`, borderRadius: "3px", backgroundColor: "#fff" }}
+          >
+            <p
+              className="flex items-center justify-between px-[7%] py-[3.6%]"
+              style={{ borderBottom: `0.5px solid ${LINE}` }}
+            >
+              <span className="text-[2.9px] font-bold" style={{ color: INK }}>
+                Активность
+              </span>
+              <span className="flex items-center gap-[2px] font-mono text-[2px]" style={{ color: INK3 }}>
+                <i
+                  className="mini-blink block h-[2px] w-[2px] rounded-full"
+                  style={{ backgroundColor: "#22c55e" }}
+                />
+                ws · live
+              </span>
+            </p>
+            {feed.map((f, idx) => (
+              <p
+                key={idx}
+                className="flex items-start gap-[3px] px-[7%] py-[2.2%]"
+                style={idx < feed.length - 1 ? { borderBottom: `0.5px solid ${LINE}` } : undefined}
+              >
+                <span
+                  className="mt-[0.5px] grid h-[4px] w-[4px] flex-none place-items-center rounded-full text-[1.8px] font-bold text-white"
+                  style={{ backgroundColor: f.bg }}
+                >
+                  {f.ava}
+                </span>
+                <span className="flex-1 text-[2.5px] leading-[1.45]" style={{ color: INK2 }}>
+                  {f.text}
+                </span>
+              </p>
+            ))}
+          </div>
+
+          <div
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+            style={{ border: `0.5px solid ${LINE}`, borderRadius: "3px", backgroundColor: "#fff" }}
+          >
+            <p className="flex items-center justify-between px-[7%] py-[3.6%]" style={{ borderBottom: `0.5px solid ${LINE}` }}>
+              <span className="text-[2.9px] font-bold" style={{ color: INK }}>
+                Комментарии
+              </span>
+              <span className="text-[2.1px]" style={{ color: "#3d57d6" }}>
+                Полина печатает
+              </span>
+            </p>
+            <div className="flex flex-col gap-[2.4%] px-[7%]" style={{ paddingTop: "4%", paddingBottom: "4%" }}>
+              <div className="flex items-start gap-[3px]">
+                <span
+                  className="mt-[0.5px] grid h-[4.5px] w-[4.5px] flex-none place-items-center rounded-full text-[1.9px] font-bold text-white"
+                  style={{ backgroundColor: "#0ea5e9" }}
+                >
+                  АК
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[2px]" style={{ color: INK3 }}>
+                    Аня · <span className="font-mono">10:42</span>
+                  </p>
+                  <p
+                    className="mt-[1px] text-[2.5px] leading-[1.5]"
+                    style={{
+                      backgroundColor: "#f9fafd",
+                      border: `0.5px solid ${LINE}`,
+                      borderRadius: "2px 2px 2px 1px",
+                      padding: "2.5% 4%",
+                      color: INK,
+                    }}
+                  >
+                    Открою сплит-вёрстку вечером — посмотрите, кто успевает.
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-row-reverse items-start gap-[3px]">
+                <span
+                  className="mt-[0.5px] grid h-[4.5px] w-[4.5px] flex-none place-items-center rounded-full text-[1.9px] font-bold text-white"
+                  style={{ backgroundColor: INDIGO }}
+                >
+                  ТЫ
+                </span>
+                <div className="min-w-0">
+                  <p className="text-right text-[2px]" style={{ color: INK3 }}>
+                    Ты · <span className="font-mono">10:51</span>
+                  </p>
+                  <p
+                    className="mt-[1px] text-[2.5px] leading-[1.5]"
+                    style={{
+                      backgroundColor: "rgba(79,110,247,0.1)",
+                      border: "0.5px solid rgba(79,110,247,0.28)",
+                      borderRadius: "2px 2px 1px 2px",
+                      padding: "2.5% 4%",
+                      color: INK,
+                    }}
+                  >
+                    Успею к четвергу. Дедлайн держим.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
   "nova-coffee": NovaScene,
   "siberia-legal": LegalScene,
   "fitpulse-gym": GymScene,
+  "taskforge": TaskForgeScene,
 };
+
+/** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
+ *  без авто-скролла страницы */
+const APP_MODES = new Set(["taskforge"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {
@@ -1367,6 +1938,16 @@ export default function ProjectMiniature({ id, accentIndex }: { id: string; acce
   }
 
   const loop = LOOPS[id] ?? { dur: "10s", delay: "0s" };
+
+  // App-сцены (веб-приложения): интерфейс не скроллится — статичный кадр,
+  // жизнь идёт сценарными LOOP-ами внутри сцены (mini-fly-x, mini-pop)
+  if (APP_MODES.has(id)) {
+    return (
+      <div aria-hidden data-mini-scroll className="absolute inset-0 overflow-hidden">
+        <Scene />
+      </div>
+    );
+  }
 
   return (
     <div aria-hidden data-mini-scroll className="absolute inset-0 overflow-hidden">
