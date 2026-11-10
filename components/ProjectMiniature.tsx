@@ -5,7 +5,8 @@
 // Веб-приложения (APP_MODES) — статичный кадр интерфейса + сценарная
 // петля работы приложения (mini-fly-x: таск летит по канбану;
 // mini-draw: линия графика дорисовывается; mini-fly-y: строка заказа
-// влетает в ленту; mini-pop: тост) без скролла.
+// влетает в ленту; mini-scan: луч скана ISBN; mini-fly-shelf: обложка
+// влетает на полку; mini-pop: тост) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -2232,6 +2233,359 @@ function StockEyeScene() {
   );
 }
 
+/* BookShelfScene — app-режим: статичный кадр каталога библиотеки.
+   Петля: луч скана проезжает по ISBN-зоне (keyframes mini-scan,
+   фазы 14–26%), обложка «Граф Монте-Кристо» влетает на свободный
+   слот полки «Прочитано» (mini-fly-shelf, 28–36%), тост подтверждает
+   внесение (mini-pop) — без скролла страницы. */
+
+function BookShelfScene() {
+  const INK = "#ece3d0";
+  const INK2 = "#b9ad97";
+  const INK3 = "#8a957f";
+  const LINE = "rgba(236,227,208,0.13)";
+  const LINE2 = "rgba(236,227,208,0.24)";
+  const PANEL = "#163027";
+  const PANEL2 = "#132a22";
+  const COPPER = "#d08b5b";
+
+  const readingBooks = [
+    { t: "Мастер и Маргарита", c1: "#7a2f2f", c2: "#47191b" },
+    { t: "Остров сокровищ", c1: "#1f4459", c2: "#132b3a" },
+    { t: "Сто лет одиночества", c1: "#4f5c2f", c2: "#2f3a1c" },
+    { t: "Отцы и дети", c1: "#3a352f", c2: "#241f1a" },
+  ];
+  const readBooks = [
+    { t: "Преступление и наказание", c1: "#5c1f2f", c2: "#38121c" },
+    { t: "Война и мир", c1: "#22304f", c2: "#141c30" },
+    { t: "Три товарища", c1: "#1f4a3d", c2: "#12312a" },
+    { t: "Триумфальная арка", c1: "#8a4a2f", c2: "#572c1c" },
+    { t: "Мартин Иден", c1: "#2f3a5c", c2: "#1c2340" },
+    { t: "Собачье сердце", c1: "#2f5c5c", c2: "#1c3838" },
+  ];
+  const wishBooks = [
+    { t: "Улисс", c1: "#2f3a5c", c2: "#1c2340" },
+    { t: "Шум и ярость", c1: "#8a4a2f", c2: "#572c1c" },
+    { t: "Игра в бисер", c1: "#4f5c2f", c2: "#2f3a1c" },
+    { t: "Зима тревоги нашей", c1: "#7a2f2f", c2: "#47191b" },
+  ];
+  const flyBook = { t: "Граф Монте-Кристо", c1: "#7a2f2f", c2: "#47191b" };
+
+  const cover = (b: { t: string; c1: string; c2: string }, badge = false, extraClass = "") => (
+    <span
+      className={`relative flex flex-none flex-col overflow-hidden ${extraClass}`}
+      style={{
+        width: "9.5px",
+        aspectRatio: "2 / 3",
+        borderRadius: "0.5px 1px 1px 0.5px",
+        background: `linear-gradient(160deg, ${b.c1}, ${b.c2})`,
+        boxShadow:
+          "inset 1.2px 0 1.5px -1px rgba(0,0,0,0.55), inset -0.4px 0 0 rgba(255,255,255,0.08), 0 1px 2px -0.5px rgba(4,12,9,0.8)",
+        padding: "1px 1px 0.8px 1.7px",
+      }}
+    >
+      <i
+        className="absolute"
+        style={{ left: "1.1px", top: "0.8px", bottom: "0.8px", width: "0.4px", background: "rgba(236,227,208,0.4)" }}
+      />
+      <span
+        style={{
+          fontFamily: "Georgia, serif",
+          fontSize: "1.9px",
+          lineHeight: 1.22,
+          fontWeight: 700,
+          letterSpacing: "0.02em",
+          textTransform: "uppercase",
+          color: "rgba(246,240,226,0.95)",
+          textShadow: "0 0.5px 1px rgba(0,0,0,0.5)",
+          overflow: "hidden",
+          display: "-webkit-box",
+          WebkitLineClamp: 4,
+          WebkitBoxOrient: "vertical",
+        }}
+      >
+        {b.t}
+      </span>
+      {badge ? (
+        <span
+          className="absolute font-mono font-bold uppercase"
+          style={{
+            top: "0.6px",
+            right: "0.6px",
+            padding: "0.3px 1px",
+            borderRadius: "1px",
+            fontSize: "1.5px",
+            letterSpacing: "0.06em",
+            backgroundColor: "rgba(16,35,28,0.72)",
+            color: COPPER,
+            border: "0.4px solid rgba(208,139,91,0.55)",
+          }}
+        >
+          Читаю
+        </span>
+      ) : null}
+    </span>
+  );
+
+  const shelf = (title: string, note: string, books: { t: string; c1: string; c2: string }[], withBadge = false) => (
+    <section className="flex flex-none flex-col">
+      <div className="flex items-baseline justify-between px-[0.4%]" style={{ marginBottom: "1.4%" }}>
+        <span className="text-[2.6px] font-bold" style={{ color: INK }}>
+          {title}
+        </span>
+        <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+          {note}
+        </span>
+      </div>
+      <div className="flex items-end gap-[1.7%]">
+        {books.map((b) => cover(b, withBadge))}
+        {title === "Прочитано" ? (
+          /* свободный слот: сюда влетает отсканированная обложка */
+          <span
+            className="relative flex flex-none items-center justify-center"
+            style={{
+              width: "9.5px",
+              aspectRatio: "2 / 3",
+              borderRadius: "0.5px 1px 1px 0.5px",
+              border: `0.5px dashed rgba(236,227,208,0.3)`,
+              color: INK3,
+              fontFamily: "var(--font-mono)",
+              fontSize: "2.2px",
+            }}
+          >
+            +
+            <span
+              className="mini-fly-shelf absolute"
+              style={{ inset: 0, animationDuration: "9s", willChange: "transform, opacity" }}
+            >
+              {cover(flyBook)}
+            </span>
+          </span>
+        ) : null}
+      </div>
+      <i
+        style={{
+          display: "block",
+          height: "1.6px",
+          marginTop: "-0.6px",
+          borderRadius: "0.5px",
+          background: "linear-gradient(180deg,#6b4a2f,#4a3320)",
+          boxShadow: "0 1px 2px -0.5px rgba(0,0,0,0.7), inset 0 0.5px 0 rgba(236,227,208,0.18)",
+        }}
+      />
+    </section>
+  );
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#10231c", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#d08b5b,#a5653a)", color: "#241108" }}
+        >
+          BS
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          BOOKSHELF
+        </span>
+        <span style={{ color: "rgba(236,227,208,0.22)" }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          Коллекция М. Ветрова · <b className="font-mono font-bold" style={{ color: INK2 }}>1 043</b> тома
+        </span>
+
+        <span
+          className="ml-[2.5%] flex items-center gap-[2.5px] rounded-[2.5px] px-[3px] py-[0.5%]"
+          style={{ border: `0.5px solid ${LINE}`, backgroundColor: PANEL2, width: "18%" }}
+        >
+          <span style={{ color: INK3, fontSize: "2.6px" }}>⌕</span>
+          <span className="truncate text-[2.3px]" style={{ color: INK3 }}>
+            Книга или автор…
+          </span>
+          <span
+            className="ml-auto flex-none rounded-[1px] px-[1.5px] font-mono text-[1.9px]"
+            style={{ border: `0.5px solid ${LINE}`, color: INK3 }}
+          >
+            /
+          </span>
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[4px]">
+          <span
+            className="rounded-[2.5px] px-[3.5px] py-[1%] text-[2.6px] font-bold"
+            style={{
+              border: "0.5px solid rgba(208,139,91,0.5)",
+              backgroundColor: "rgba(208,139,91,0.14)",
+              color: COPPER,
+            }}
+          >
+            Скан ISBN
+          </span>
+          <span
+            className="grid h-[5.5px] w-[5.5px] place-items-center rounded-full text-[2px] font-bold"
+            style={{ backgroundColor: "#3d5a4c", border: `0.5px solid ${LINE2}` }}
+          >
+            МВ
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: полки + правая колонка */}
+      <div className="flex min-h-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-[2.8%] px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          {shelf("Читаю сейчас", "24 книги всего", readingBooks, true)}
+          {shelf("Прочитано", "1 013 томов · последние", readBooks)}
+          {shelf("Куплю", "6 в списке", wishBooks)}
+        </div>
+
+        {/* Rail: цель года + скан */}
+        <div
+          className="flex w-[31%] flex-none flex-col gap-[3.5%] px-[2%]"
+          style={{ borderLeft: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+        >
+          <section
+            className="flex flex-none flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+          >
+            <div
+              className="flex items-center justify-between px-[4.5%]"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+            >
+              <span className="text-[2.6px] font-bold">Цель года</span>
+              <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+                2026
+              </span>
+            </div>
+            <div className="flex items-center gap-[4px] px-[4.5%]" style={{ paddingTop: "2.4%", paddingBottom: "3%" }}>
+              <span className="relative grid flex-none place-items-center" style={{ width: "17px", height: "17px" }}>
+                <svg viewBox="0 0 64 64" className="h-full w-full" style={{ transform: "rotate(-90deg)" }}>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(236,227,208,0.1)" strokeWidth="6" />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke={COPPER}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    pathLength={100}
+                    strokeDasharray={100}
+                    strokeDashoffset="9.3"
+                  />
+                </svg>
+                <span className="absolute flex flex-col items-center">
+                  <b className="font-mono text-[4.4px] font-bold" style={{ color: INK }}>
+                    68
+                  </b>
+                  <i className="font-mono text-[1.8px] not-italic" style={{ color: INK3 }}>
+                    из 75
+                  </i>
+                </span>
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col gap-[1.6px]">
+                <span className="text-[2.1px]" style={{ color: INK2 }}>
+                  <b className="font-mono font-bold" style={{ color: INK }}>8 412</b> страниц за год
+                </span>
+                {[
+                  ["Ремарк", "100%", "23"],
+                  ["Кинг", "78%", "18"],
+                  ["Стругацкие", "61%", "14"],
+                ].map(([n, w, v]) => (
+                  <span key={n} className="flex items-center gap-[2.5px]">
+                    <span className="w-[26%] flex-none truncate text-[2px]" style={{ color: INK2 }}>
+                      {n}
+                    </span>
+                    <span className="h-[1.6px] flex-1 overflow-hidden rounded-[1px]" style={{ backgroundColor: "rgba(236,227,208,0.1)" }}>
+                      <i
+                        className="block h-full rounded-[1px]"
+                        style={{ width: w, background: "linear-gradient(90deg,#a5653a,#d08b5b)" }}
+                      />
+                    </span>
+                    <span className="w-[5px] flex-none text-right font-mono text-[1.9px]" style={{ color: INK3 }}>
+                      {v}
+                    </span>
+                  </span>
+                ))}
+              </span>
+            </div>
+          </section>
+
+          <section
+            className="flex flex-none flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+          >
+            <div
+              className="flex items-center justify-between px-[4.5%]"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+            >
+              <span className="text-[2.6px] font-bold">Скан ISBN</span>
+              <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+                ~3 сек на книгу
+              </span>
+            </div>
+            <div className="flex flex-col gap-[2px] px-[4.5%]" style={{ paddingTop: "2.6%", paddingBottom: "3%" }}>
+              <span
+                className="relative flex items-center overflow-hidden rounded-[2px] px-[2.5px]"
+                style={{ height: "6.5px", border: `0.5px solid ${LINE2}`, backgroundColor: PANEL2 }}
+              >
+                <span className="font-mono text-[2.4px]" style={{ color: INK2, letterSpacing: "0.04em" }}>
+                  978-5-17-113688-8
+                </span>
+                {/* луч скана проезжает по зоне (фазы 14–26% петли) */}
+                <i
+                  className="mini-scan absolute"
+                  style={{
+                    left: "2px",
+                    right: "2px",
+                    top: "0.5px",
+                    height: "0.9px",
+                    borderRadius: "1px",
+                    background: "linear-gradient(90deg, transparent, #d08b5b, transparent)",
+                    animationDuration: "9s",
+                    willChange: "transform, opacity",
+                  }}
+                />
+              </span>
+              <span
+                className="grid place-items-center rounded-[2px] font-mono text-[2.4px] font-bold"
+                style={{ height: "5.5px", background: "linear-gradient(135deg,#d08b5b,#a5653a)", color: "#241108" }}
+              >
+                Сканировать
+              </span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Тост вспыхивает после прилёта обложки на полку */}
+      <div
+        className="mini-pop absolute flex items-center gap-[3px]"
+        style={{
+          left: "2.5%",
+          bottom: "3.5%",
+          animationDuration: "9s",
+          borderRadius: "2.5px",
+          backgroundColor: "#0c1914",
+          border: `0.5px solid ${LINE2}`,
+          color: INK,
+          padding: "1.4% 2.6%",
+          boxShadow: "0 3px 8px -2px rgba(4,12,9,0.9)",
+          willChange: "transform, opacity",
+        }}
+      >
+        <i className="h-[2px] w-[2px] rounded-full" style={{ backgroundColor: COPPER }} />
+        <span className="text-[2.4px] font-medium">Внесена: «Граф Монте-Кристо» · Дюма</span>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -2240,11 +2594,12 @@ const SCENES: Record<string, ComponentType> = {
   "fitpulse-gym": GymScene,
   "taskforge": TaskForgeScene,
   "stockeye": StockEyeScene,
+  "bookshelf": BookShelfScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

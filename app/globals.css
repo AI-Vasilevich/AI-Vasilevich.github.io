@@ -167,7 +167,9 @@ body {
   .mini-fly-x,
   .mini-pop,
   .mini-draw,
-  .mini-fly-y {
+  .mini-fly-y,
+  .mini-scan,
+  .mini-fly-shelf {
     animation: none !important;
   }
 }
@@ -283,6 +285,37 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* mini-scan — луч сканирования проезжает по ISBN-зоне (BookShelf):
+   луч фиксированной высоты внутри overflow-hidden зоны, едет только
+   translateY — высоту зоны подгонять под шаг 560% высоты луча. */
+@keyframes mini-scan {
+  0%, 13% { transform: translateY(0); opacity: 0; }
+  14% { transform: translateY(0); opacity: 0.9; }
+  26% { transform: translateY(560%); opacity: 0.9; }
+  27%, 100% { transform: translateY(560%); opacity: 0; }
+}
+.mini-scan {
+  animation: mini-scan 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+/* mini-fly-shelf — обложка влетает на свободный слот полки (BookShelf):
+   привязана к слоту, стартует из-за края справа-снизу (от скан-панели),
+   садится в слот (0,0), висит, тает и сбрасывается невидимо. */
+@keyframes mini-fly-shelf {
+  0%, 27% { transform: translate(340%, 620%); opacity: 0; }
+  28% { transform: translate(340%, 620%); opacity: 1; }
+  36% { transform: translate(0, 0); opacity: 1; }
+  78% { transform: translate(0, 0); opacity: 1; }
+  86% { transform: translate(0, 0); opacity: 0; }
+  86.01% { transform: translate(340%, 620%); opacity: 0; }
+  100% { transform: translate(340%, 620%); opacity: 0; }
+}
+.mini-fly-shelf {
+  animation: mini-fly-shelf 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -290,7 +323,9 @@ body {
 [data-mini-scroll].is-visible .mini-fly-x,
 [data-mini-scroll].is-visible .mini-pop,
 [data-mini-scroll].is-visible .mini-draw,
-[data-mini-scroll].is-visible .mini-fly-y {
+[data-mini-scroll].is-visible .mini-fly-y,
+[data-mini-scroll].is-visible .mini-scan,
+[data-mini-scroll].is-visible .mini-fly-shelf {
   animation-play-state: running;
 }
 

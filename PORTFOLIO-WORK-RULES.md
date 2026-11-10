@@ -72,6 +72,22 @@
   перерисовкой графика и count-up KPI, live-лента заказов (строки
   влетают, сводки пересчитываются), экспорт «в Excel» с прогрессом
   в кнопке, hover-подсказки по точкам графика.
+- Демо BookShelf — `Works/BookShelf/` — источник; рабочая копия
+  `public/works/bookshelf/` (та же схема Copy-Item; UI без фото —
+  img/ не нужен). `demoUrl: /works/bookshelf/index.html`, `demoLabel`
+  и `demoBg: #10231c` в `data/projects.ts`. Миниатюра —
+  `BookShelfScene`, третий app-режим (в `APP_MODES`): статичный кадр
+  каталога + петля `mini-scan` (луч скана проезжает по ISBN-зоне),
+  `mini-fly-shelf` (обложка влетает на свободный слот полки) и общие
+  `mini-pop`/`mini-blink`. Палитра «читальный зал»: глубокий зелёный
+  #10231c + бумага #ece3d0 + медь #d08b5b, корешки книг — Georgia
+  serif — четвёртый тип UI (сайт → канбан → дашборд → каталог).
+  Услуга «Веб-приложения» закрыта полностью (3/3: TaskForge, StockEye,
+  BookShelf). Фишки уникальны: скан ISBN с локальной проверкой
+  чек-суммы ISBN-13 и отсечением дублей, полки с деревянными планками
+  и CSS-обложками (каждый корешок — свой градиент + serif), кольцо
+  цели года (pathLength=100 + count-up), подборки-фильтры, скрывающие
+  полки целиком, счётчик коллекции 1 043 → 1 044.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -132,17 +148,19 @@
 1. `npx tsc --noEmit` — чисто.
 2. HTTP: `/` → 200; `/projects/nova-coffee` → 200; `/projects/siberia-legal`
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
-   `/projects/stockeye` → 200;
+   `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
-   все `/works/<slug>` без `index.html` → 404.
+   `/works/bookshelf/index.html` → 200; все `/works/<slug>` без
+   `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
    ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
    для taskforge: «TASKFORGE», «Бэклог», «В работе», «Ревью», «2 в
    сети», «Оплата сплита»; для stockeye: «STOCKEYE», «Экспорт в
-   Excel», «Средний чек», «Категории»).
+   Excel», «Средний чек», «Категории»; для bookshelf: «BOOKSHELF»,
+   «Скан ISBN», «Цель года», `mini-scan`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -215,3 +233,14 @@
   литералами — в сцене нет JS. Кегль цифр KPI в дашборд-миниатюре
   крупнее обычного текста (4.5–5px против 2–3px панелей) — так кадр
   читается как дашборд, а не как таблица.
+- 2026-11-10: кейс 6 (BookShelf) — третий app-кейс, услуга webapps
+  закрыта (3/3). Фазовая связка петли: у каждой новой сцены свои
+  keyframes вместо реюза чужих — фазы mini-scan (луч 14–26%) и
+  mini-fly-shelf (обложка 28–36%) согласованы со сценарием «скан →
+  внесение», реюз mini-fly-y с его фазами (прилёт на 10%) разорвал бы
+  логику. Scan-луч — fixed-высоты элемент внутри overflow-hidden зоны,
+  едет только translateY (шаг в % от СВОЕЙ высоты луча — высоту зоны
+  менять согласованно с шагом keyframe). Летящая обложка привязана к
+  пустому слоту полки (absolute inset-0 внутри слота), а не к
+  координатам сцены — не зависит от размеров карточки; старт из-за
+  края (translate 340%/620%) имитирует полёт от скан-панели.

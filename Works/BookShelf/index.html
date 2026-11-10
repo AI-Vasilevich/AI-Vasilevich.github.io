@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookShelf — каталог библиотеки коллекционера</title>
+  <meta name="description" content="BookShelf: каталогизация библиотеки на 1000+ томов. Скан ISBN вносит книгу за 3 секунды — вместо учётной тетради." />
+  <meta name="theme-color" content="#10231c" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d08b5b'/%3E%3Cpath d='M9 24V8h5l2 3 2-3h5v16' stroke='%2310231c' stroke-width='2.4' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">BS</span>
+      <span class="brand-name">BOOKSHELF</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">Коллекция М. Ветрова · <b id="volCount">1 043</b> тома</span>
+    </div>
+
+    <label class="search" for="searchInput">
+      <span class="search-ico" aria-hidden="true">⌕</span>
+      <input id="searchInput" type="text" placeholder="Книга или автор…" autocomplete="off" />
+      <kbd>/</kbd>
+    </label>
+
+    <div class="topbar-actions">
+      <button class="btn-scan-sm" id="scanFocusBtn" type="button" title="Перейти к скану">Скан ISBN</button>
+      <span class="ava" title="Михаил Ветров">МВ</span>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <div class="shell">
+
+    <!-- Полки -->
+    <main class="library">
+      <header class="library-head">
+        <div>
+          <h1 class="library-title">Моя библиотека</h1>
+          <p class="library-meta mono">каталог пополняется сканом ISBN · синхронизация с телефоном</p>
+        </div>
+        <div class="filter-chips" id="filterChips" role="group" aria-label="Подборки">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" class="chip" data-filter="reading" aria-pressed="false">Читаю</button>
+          <button type="button" class="chip" data-filter="read" aria-pressed="false">Прочитано</button>
+          <button type="button" class="chip" data-filter="wish" aria-pressed="false">Куплю</button>
+        </div>
+      </header>
+
+      <div class="shelves" id="shelves">
+        <section class="shelf" data-shelf="reading">
+          <header class="shelf-head">
+            <h2>Читаю сейчас</h2>
+            <span class="mono">24 книги всего</span>
+          </header>
+          <div class="shelf-books" id="shelf-reading"></div>
+          <i class="shelf-board" aria-hidden="true"></i>
+        </section>
+
+        <section class="shelf" data-shelf="read">
+          <header class="shelf-head">
+            <h2>Прочитано</h2>
+            <span class="mono">1 013 томов · последние ниже</span>
+          </header>
+          <div class="shelf-books" id="shelf-read"></div>
+          <i class="shelf-board" aria-hidden="true"></i>
+        </section>
+
+        <section class="shelf" data-shelf="wish">
+          <header class="shelf-head">
+            <h2>Куплю</h2>
+            <span class="mono">6 в списке</span>
+          </header>
+          <div class="shelf-books" id="shelf-wish"></div>
+          <i class="shelf-board" aria-hidden="true"></i>
+        </section>
+
+        <div class="empty-note mono" id="emptyNote" hidden>По этому запросу книг нет</div>
+      </div>
+    </main>
+
+    <!-- Правая колонка: цель года + скан -->
+    <aside class="rail">
+      <section class="panel goal-panel">
+        <header class="panel-head">
+          <h2>Цель года</h2>
+          <span class="mono">2026</span>
+        </header>
+        <div class="goal-body">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Прогресс цели года">
+              <circle class="ring-track" cx="32" cy="32" r="26" />
+              <circle
+                class="ring-val"
+                id="ringVal"
+                cx="32" cy="32" r="26"
+                pathLength="100"
+                stroke-dasharray="100"
+                stroke-dashoffset="100"
+              />
+            </svg>
+            <span class="ring-text"><b id="ringNum">0</b><i>из 75</i></span>
+          </div>
+          <div class="goal-side">
+            <p class="goal-pages"><b class="mono">8 412</b> страниц за год</p>
+            <p class="side-label">топ авторов</p>
+            <ul class="top-authors">
+              <li><span>Ремарк</span><i style="--w:100%"></i><b class="mono">23</b></li>
+              <li><span>Кинг</span><i style="--w:78%"></i><b class="mono">18</b></li>
+              <li><span>Стругацкие</span><i style="--w:61%"></i><b class="mono">14</b></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel scan-panel" id="scanPanel">
+        <header class="panel-head">
+          <h2>Скан ISBN</h2>
+          <span class="mono">~3 сек на книгу</span>
+        </header>
+        <div class="scan-body">
+          <p class="scan-hint">Наведите камеру на корешок или введите код — книга встанет на полку сама.</p>
+          <div class="scan-zone" id="scanZone">
+            <input id="isbnInput" class="mono" value="978-5-17-113688-8" inputmode="numeric" aria-label="ISBN" />
+            <i class="scan-line" aria-hidden="true"></i>
+          </div>
+          <p class="scan-error mono" id="scanError" hidden>Чек-сумма не сходится — проверьте код</p>
+          <button class="btn-scan" id="scanBtn" type="button">Сканировать</button>
+          <p class="scan-foot mono">чек-сумма ISBN-13 проверяется локально · дубли отсекаются</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
