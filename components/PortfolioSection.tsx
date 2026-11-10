@@ -102,7 +102,7 @@ export default function PortfolioSection() {
           <div>
             <p className="section-label mb-6">04 / КЕЙСЫ</p>
             <h2 className="font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white">
-              Сделано <span className="text-gradient-gold">руками</span>
+              Примеры <span className="text-gradient-gold">решений</span>
             </h2>
           </div>
           <span className="font-mono text-[10px] tracking-[0.25em] text-white/30">
