@@ -349,79 +349,434 @@ function NovaScene() {
   );
 }
 
-/* ───────────── Siberia Legal — тёмный премиум ───────────── */
+/* ───────────── Siberia Legal — тёмный премиум юрфирмы ───────────── */
 
 function LegalScene() {
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-[#0c0c10] text-white/85">
+    <div className="flex h-full w-full flex-col justify-between bg-[#0e0d0b] text-[#efe9db]">
       {/* Навигация */}
       <div className="flex items-center justify-between px-[4%] pt-[3%]">
-        <span className="font-display text-[5.5px] font-extrabold tracking-[0.14em] text-white">SIBERIA LEGAL</span>
-        <div className="flex items-center gap-1.5 text-[4.5px] text-white/55">
-          <span>Услуги</span>
+        <span className="font-display text-[5.5px] font-bold tracking-[0.14em] text-white">
+          SIBERIA <i className="not-italic text-[#c9a35c]">LEGAL</i>
+        </span>
+        <div className="flex items-center gap-1.5 text-[4.5px] text-[#efe9db]/60">
+          <span>Практики</span>
           <span>Кейсы</span>
+          <span>О фирме</span>
           <span>Команда</span>
-          <span className="rounded-full bg-gold px-1.5 py-[2px] font-semibold text-ink">Консультация</span>
+          <span className="rounded-full bg-gradient-to-br from-[#e2c286] to-[#9a7748] px-1.5 py-[2px] font-semibold text-[#16120a]">
+            Консультация
+          </span>
         </div>
       </div>
 
-      {/* Хиро + цифры */}
-      <div className="px-[4%]">
-        <p className="font-mono text-[4px] uppercase tracking-[0.25em] text-gold/80">
-          юридическая фирма · с 2014 года
-        </p>
-        <h2 className="mt-1 max-w-[88%] font-display text-[10px] font-black uppercase leading-[1.15] text-white">
-          Юридическая защита вашего бизнеса
-        </h2>
-        <p className="mt-1 text-[4.5px] text-white/55">
-          Корпоративное право · Налоговые споры · Абонентское обслуживание
-        </p>
-        <div className="mt-2 flex gap-3">
-          {["12 лет практики", "300+ выигранных дел", "98% споров — в нашу пользу"].map((s) => (
-            <span key={s} className="font-mono text-[4px] text-white/70">
-              <span className="mr-0.5 text-gold">◆</span>
-              {s}
+      {/* Хиро: реплика реального первого экрана — заголовок с золотым курсивом, кнопки, чипы и карточка Фемиды */}
+      <div className="flex items-center justify-between gap-[3%] px-[4%]">
+        <div className="min-w-0 flex-1">
+          <p className="font-mono text-[4px] uppercase tracking-[0.3em] text-[#c9a35c]">
+            юридическая фирма · новосибирск
+          </p>
+          <h2 className="mt-1 font-display text-[9.5px] font-bold leading-[1.08] text-white">
+            Спор выигрывают <i className="text-[#e2c286]">заранее</i>,
+            <br />
+            мы включаемся до него
+          </h2>
+          <p className="mt-[3px] max-w-[46ch] text-[4px] leading-[1.6] text-[#efe9db]/60">
+            Арбитраж, корпоративные конфликты, банкротство и налоги. 300+ выигранных
+            дел за 15 лет — и ни одного потерянного срока.
+          </p>
+          <div className="mt-[5px] flex gap-1.5">
+            <span className="rounded-full bg-gradient-to-br from-[#e2c286] to-[#9a7748] px-2 py-[3px] font-mono text-[4px] font-semibold tracking-[0.08em] text-[#16120a]">
+              Бесплатная консультация
+            </span>
+            <span className="rounded-full border border-[#efe9db]/25 px-2 py-[3px] font-mono text-[4px] tracking-[0.08em] text-white/85">
+              Смотреть кейсы
+            </span>
+          </div>
+          <div className="mt-[5px] flex flex-wrap gap-1">
+            <span className="flex items-center gap-[3px] rounded-full border border-[#efe9db]/12 bg-white/[0.03] px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/60">
+              <i className="mini-blink block h-[4px] w-[4px] rounded-full bg-[#7fae8a]" />
+              принимаем дела до 18:00
+            </span>
+            <span className="rounded-full border border-[#efe9db]/12 bg-white/[0.03] px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/60">
+              разбор дела — 1 рабочий день
+            </span>
+            <span className="rounded-full border border-[#efe9db]/12 bg-white/[0.03] px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/60">
+              Новосибирск · Москва
+            </span>
+          </div>
+        </div>
+
+        {/* Фото Фемиды: та же бронза, что в реальном демо */}
+        <div className="relative w-[30%] shrink-0">
+          <div className="overflow-hidden rounded-md border border-[#c9a35c]/40 shadow-[0_8px_18px_rgba(0,0,0,0.7)]">
+            <img
+              src="/works/siberia-legal/img/hero.jpg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-14 w-full object-cover brightness-[0.85]"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#0e0d0b]/85 via-transparent to-transparent" />
+          </div>
+          <span className="absolute left-[-6%] top-[8%] whitespace-nowrap rounded-full border border-[#c9a35c]/40 bg-[#0e0d0b]/90 px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/80 shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+            <b className="text-[#e2c286]">300+</b> выигранных дел
+          </span>
+          <span className="absolute bottom-[10%] right-[-4%] whitespace-nowrap rounded-full border border-[#c9a35c]/40 bg-[#0e0d0b]/90 px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/80 shadow-[0_2px_6px_rgba(0,0,0,0.6)]">
+            15 лет · практика в СФРА
+          </span>
+        </div>
+      </div>
+
+      {/* Бегущая строка: практики */}
+      <div className="overflow-hidden border-y border-[#efe9db]/12 bg-white/[0.025] py-[3px]">
+        <div className="flex w-max">
+          {["арбитраж", "корпоративные споры", "банкротство", "налоги", "недвижимость", "абонентское обслуживание"].map((t, i) => (
+            <span
+              key={`${i}-${t}`}
+              className="whitespace-nowrap font-display text-[4.5px] font-semibold uppercase tracking-[0.12em] text-[#efe9db]/55"
+            >
+              {t}
+              <i className="px-[5px] not-italic text-[#c9a35c]">§</i>
+            </span>
+          ))}
+          {["арбитраж", "корпоративные споры", "банкротство", "налоги", "недвижимость", "абонентское обслуживание"].map((t, i) => (
+            <span
+              key={`b-${i}-${t}`}
+              className="whitespace-nowrap font-display text-[4.5px] font-semibold uppercase tracking-[0.12em] text-[#efe9db]/55"
+            >
+              {t}
+              <i className="px-[5px] not-italic text-[#c9a35c]">§</i>
             </span>
           ))}
         </div>
       </div>
 
-      {/* Кейсы с суммами */}
-      <div className="px-[4%]">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-[7px] font-bold text-white">Свежие кейсы</h3>
-          <span className="text-[4.5px] text-gold/80">все кейсы →</span>
+      {/* Практики: фильтры + шесть карточек с ценами */}
+      <div className="mx-[4%]">
+        <div className="flex items-end justify-between gap-[3%]">
+          <div>
+            <p className="font-mono text-[3.5px] font-medium uppercase tracking-[0.32em] text-[#c9a35c]">
+              — практики и ставки
+            </p>
+            <h3 className="mt-[2px] font-display text-[7px] font-bold leading-[1.12] text-white">
+              Шесть направлений, <i className="text-[#e2c286]">один стандарт</i>
+            </h3>
+          </div>
+          <div className="flex gap-1">
+            <span className="rounded-full bg-[#efe9db] px-1.5 py-[2px] font-mono text-[3.5px] font-semibold text-[#16120a]">
+              Все · 6
+            </span>
+            <span className="rounded-full border border-[#efe9db]/25 px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/70">
+              Суды · 2
+            </span>
+            <span className="rounded-full border border-[#efe9db]/25 px-1.5 py-[2px] font-mono text-[3.5px] text-[#efe9db]/70">
+              Бизнес · 3
+            </span>
+          </div>
         </div>
-        <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+
+        <div className="mt-1 grid grid-cols-3 gap-1">
           {[
-            { t: "Взыскание 12,4 млн ₽ с подрядчика", c: "хозяйственный спор" },
-            { t: "Доначисления налоговой сняты полностью", c: "налоги" },
-            { t: "Возвращён отказной вычет на 4,8 млн ₽", c: "налоги" },
-            { t: "Компании возвращена доля через суд", c: "корпоративное право" },
+            { n: "01", g: "⇄", t: "Корпоративные споры", d: "Конфликты учредителей, выход из состава, оспаривание сделок — аккуратно и без огласки.", p: "от 60 000 ₽" },
+            { n: "02", g: "⚖", t: "Арбитраж и суды", d: "Взыскание долгов, договорные споры. Средний срок дела — на месяц быстрее рынка.", p: "от 90 000 ₽" },
+            { n: "03", g: "◱", t: "Банкротство и долги", d: "Субсидиарная ответственность, защита имущества. Тактику — до заявления кредиторов.", p: "от 45 000 ₽" },
+            { n: "04", g: "₽", t: "Налоговые споры", d: "Доначисления, разрывы НДС, запросы инспекции. Позиция — так, чтобы штраф не рос.", p: "от 70 000 ₽" },
+            { n: "05", g: "◈", t: "Недвижимость и земля", d: "Сделки, споры аренды, регистрация. Проверяем историю объекта на 10 лет назад.", p: "от 35 000 ₽" },
+            { n: "06", g: "⟫", t: "Абонентское обслуживание", d: "Внешний юридический отдел: договоры, претензии, консультации — фикс в месяц.", p: "от 30 000 ₽/мес", gold: true },
+          ].map((p) => (
+            <div
+              key={p.n}
+              className={`flex flex-col rounded-md border bg-gradient-to-b from-[#15130f] to-[#100e0b]/60 px-1.5 py-1 shadow-[0_2px_8px_rgba(0,0,0,0.5)] ${
+                p.gold ? "border-[#c9a35c]/40" : "border-[#efe9db]/12"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[3.5px] tracking-[0.1em] text-[#c9a35c]">{p.n}</span>
+                <span className="text-[7px] leading-none text-[#9a7748]">{p.g}</span>
+              </div>
+              <span className="mt-[3px] font-display text-[4.5px] font-bold leading-[1.15] text-white">{p.t}</span>
+              <span className="mt-[2px] text-[3.5px] leading-[1.5] text-[#efe9db]/60">{p.d}</span>
+              <span className="mt-auto flex items-center justify-between border-t border-[#efe9db]/12 pt-[3px]">
+                <span className="font-mono text-[4px] font-bold text-[#e2c286]">{p.p}</span>
+                <span className="text-[3.5px] font-semibold text-[#efe9db]/70">
+                  Обсудить <i className="not-italic text-[#c9a35c]">→</i>
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-1.5 text-center font-mono text-[3.5px] leading-[1.5] text-[#efe9db]/40">
+          Точная смета — после брифа в течение рабочего дня. Затраты фиксируем в договоре:
+          <b className="text-white/85"> без «допов» посреди дела</b>.
+        </p>
+      </div>
+
+      {/* Кейсы: суммы, за которые фирма отвечает */}
+      <div className="mx-[4%]">
+        <div className="flex items-end justify-between gap-[3%]">
+          <div>
+            <p className="font-mono text-[3.5px] font-medium uppercase tracking-[0.32em] text-[#c9a35c]">
+              — кейсы
+            </p>
+            <h3 className="mt-[2px] font-display text-[7px] font-bold leading-[1.12] text-white">
+              Суммы, за которые <i className="text-[#e2c286]">мы отвечаем</i>
+            </h3>
+          </div>
+          <span className="max-w-[30%] text-right font-mono text-[3.5px] leading-[1.5] text-[#efe9db]/40">
+            опубликованы с согласия доверителей · названия изменены
+          </span>
+        </div>
+
+        <div className="mt-1 flex flex-col gap-1">
+          {[
+            {
+              img: "/works/siberia-legal/img/case-1.jpg",
+              num: "Дело № А45-11842/2025",
+              term: "9 месяцев",
+              t: "Взыскание долга по строительному подряду",
+              d: "Доказали факт выполненных работ через экспертизы и переписку.",
+              a: "18,4 млн ₽",
+              al: "взыскано с подрядчика",
+              e: "+ 2,1 млн ₽ процентов",
+            },
+            {
+              img: "/works/siberia-legal/img/case-2.jpg",
+              num: "Корпоративный конфликт",
+              term: "6 месяцев",
+              t: "Выход учредителя без потери бизнеса",
+              d: "Согласовали выход с выплатой рассрочкой, блокировка снята.",
+              a: "4,7 млн ₽",
+              al: "выплата за долю",
+              e: "работа без остановки",
+            },
+            {
+              img: "/works/siberia-legal/img/case-3.jpg",
+              num: "Договорная работа",
+              term: "до суда",
+              t: "Спор по договору поставки оборудования",
+              d: "Счёт подписан не уполномоченным лицом — мировая за 9 дней.",
+              a: "0 ₽",
+              al: "платить не пришлось",
+              e: "экономия судебной стадии",
+            },
           ].map((k) => (
-            <div key={k.t} className="rounded-md border border-white/10 bg-white/[0.03] p-2">
-              <span className="mb-1 block h-[2px] w-6 rounded-full bg-gold" />
-              <p className="text-[4.5px] font-semibold leading-[1.5] text-white/90">{k.t}</p>
-              <p className="mt-1 text-[4px] text-white/40">{k.c}</p>
+            <div
+              key={k.num}
+              className="flex items-center gap-2 rounded-md border border-[#efe9db]/12 bg-gradient-to-r from-[#15130f] to-[#100e0b]/70 px-1.5 py-[2px]"
+            >
+              <div className="relative h-7 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[#efe9db]/10 bg-[#1c1915]">
+                <img src={k.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover brightness-[0.85]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[3.5px] uppercase tracking-[0.14em] text-[#c9a35c]">{k.num}</span>
+                  <span className="rounded-full border border-[#efe9db]/12 px-1 py-[1px] font-mono text-[3px] text-[#efe9db]/45">{k.term}</span>
+                </div>
+                <p className="mt-[1px] font-display text-[4.5px] font-bold leading-[1.15] text-white">{k.t}</p>
+                <p className="mt-[1px] text-[3.5px] leading-[1.45] text-[#efe9db]/55">{k.d}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="whitespace-nowrap font-display text-[6.5px] font-bold leading-none text-[#e2c286]">{k.a}</p>
+                <p className="mt-[2px] font-mono text-[3px] text-[#efe9db]/50">{k.al}</p>
+                <p className="mt-[1px] font-mono text-[3px] text-[#efe9db]/35">{k.e}</p>
+              </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Форма консультации */}
-      <div className="mx-[4%] rounded-md border border-white/10 bg-white/[0.04] p-2.5">
-        <p className="text-[5px] font-semibold text-white/90">Бесплатная консультация — 30 минут</p>
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="block h-4 flex-1 rounded-full border border-white/15 bg-black/40" />
-          <span className="rounded-full bg-gold px-2 py-[3px] text-[4.5px] font-bold text-ink">Записаться</span>
+      {/* О фирме: текст-манифест + статуэтка + счётчики */}
+      <div className="mx-[4%] grid grid-cols-[1.25fr_1fr] items-start gap-[4%]">
+        <div>
+          <p className="font-mono text-[3.5px] font-medium uppercase tracking-[0.32em] text-[#c9a35c]">
+            — о фирме
+          </p>
+          <h3 className="mt-[2px] font-display text-[6.5px] font-bold leading-[1.18] text-white">
+            Право — это работа с деталями.{" "}Мы работаем с <i className="text-[#e2c286]">деталями</i>.
+          </h3>
+          <p className="mt-[3px] text-[3.5px] leading-[1.6] text-[#efe9db]/65">
+            Siberia Legal — юридическая фирма для владельцев бизнеса. У каждого дела есть один партнёр, который отвечает клиенту лично.
+          </p>
+          <p className="mt-[3px] text-[3.5px] leading-[1.6] text-[#efe9db]/65">
+            Позиция строится до суда: первый раздел любого досье — список решений, которые сделают спор дешевле.
+          </p>
+          <div className="mt-1.5 grid grid-cols-2 gap-1">
+            {[
+              { v: "300", s: "+", l: "выигранных дел" },
+              { v: "15", s: "", l: "лет практики" },
+              { v: "18", s: " млрд", l: "активов под защитой" },
+              { v: "92", s: "%", l: "клиентов возвращаются" },
+            ].map((st) => (
+              <div
+                key={st.l}
+                className="flex flex-col rounded-[4px] border border-[#efe9db]/12 bg-white/[0.02] px-1.5 py-[3px]"
+              >
+                <span className="whitespace-nowrap font-display text-[6.5px] font-bold leading-none text-white">
+                  {st.v}
+                  <i className="not-italic text-[3.5px] text-[#c9a35c]">{st.s}</i>
+                </span>
+                <span className="mt-[2px] font-mono text-[3px] uppercase tracking-[0.12em] text-[#efe9db]/40">
+                  {st.l}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
-        <p className="mt-1 text-[4px] text-white/35">Отвечаем в течение часа · без спама</p>
+        <figure className="relative mt-[1px] self-stretch">
+          <div className="overflow-hidden rounded-md border border-[#c9a35c]/40">
+            <img
+              src="/works/siberia-legal/img/office.jpg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-[46px] w-full object-cover brightness-[0.85]"
+            />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#0e0d0b]/85 via-transparent to-transparent" />
+            <figcaption className="absolute bottom-[3px] left-[5px] right-[5px] font-mono text-[3px] leading-[1.4] text-[#efe9db]/70">
+              Фемида на столе партнёра — присутствует на каждом первом совещании
+            </figcaption>
+          </div>
+        </figure>
       </div>
 
-      {/* Футер */}
-      <div className="flex items-center justify-between border-t border-white/10 px-[4%] py-[2.5%] text-[4px] text-white/35">
-        <span className="text-[4.5px] text-white/70">© 2026 Siberia Legal</span>
-        <span>Корпоративные споры · арбитраж · сделки</span>
+      {/* Команда: фото партнёра + монограммы */}
+      <div className="mx-[4%]">
+        <div className="flex items-end justify-between gap-[3%]">
+          <div>
+            <p className="font-mono text-[3.5px] font-medium uppercase tracking-[0.32em] text-[#c9a35c]">
+              — команда
+            </p>
+            <h3 className="mt-[2px] font-display text-[6.5px] font-bold leading-[1.12] text-white">
+              Три имени, <i className="text-[#e2c286]">которые пишут ответы</i>
+            </h3>
+          </div>
+          <span className="max-w-[32%] text-right font-mono text-[3.5px] leading-[1.5] text-[#efe9db]/40">
+            партнёр ведёт дело от первого письма до исполнения решения
+          </span>
+        </div>
+
+        <div className="mt-1.5 grid grid-cols-[1.35fr_1fr_1fr] gap-1.5">
+          {/* Партнёр с фото */}
+          <div className="flex overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
+            <img
+              src="/works/siberia-legal/img/team-1.jpg"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-[44px] w-[42%] shrink-0 object-cover object-top brightness-[0.88]"
+            />
+            <div className="min-w-0 flex-1 px-1.5 py-1">
+              <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-[#c9a35c]">управляющий партнёр</p>
+              <p className="mt-[1px] font-display text-[5px] font-bold leading-[1.1] text-white">Сергей Минаков</p>
+              <p className="mt-[1px] text-[3.5px] leading-[1.4] text-[#efe9db]/60">Арбитраж и корпоративные споры · к.ю.н.</p>
+              <p className="mt-[3px] font-mono text-[3px] leading-[1.5] text-[#efe9db]/50">
+                <b className="text-[#e2c286]">212</b> судебных дел лично
+              </p>
+              <span className="mt-auto block pt-[3px] font-mono text-[3.5px] font-semibold text-[#efe9db]/70">
+                Написать Сергею <i className="not-italic text-[#c9a35c]">→</i>
+              </span>
+            </div>
+          </div>
+
+          {/* Анна Ковалёва — монограмма */}
+          <div className="relative flex flex-col overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
+            <div className="grid h-[22px] place-items-center border-b border-[#efe9db]/12 bg-[radial-gradient(60%_80%_at_68%_22%,rgba(201,163,92,0.16),transparent_70%)]">
+              <span className="font-display text-[8px] font-bold italic tracking-[0.04em] text-[#9a7748]">АК</span>
+            </div>
+            <div className="px-1.5 py-1">
+              <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-[#c9a35c]">партнёр</p>
+              <p className="mt-[1px] font-display text-[5px] font-bold leading-[1.1] text-white">Анна Ковалёва</p>
+              <p className="mt-[1px] text-[3.5px] leading-[1.4] text-[#efe9db]/60">Налоговые споры и банкротство</p>
+              <p className="mt-[2px] font-mono text-[3px] leading-[1.5] text-[#efe9db]/50">
+                <b className="text-[#e2c286]">64</b> дела против инспекций
+              </p>
+              <span className="mt-auto block pt-[3px] font-mono text-[3.5px] font-semibold text-[#efe9db]/70">
+                Написать Анне <i className="not-italic text-[#c9a35c]">→</i>
+              </span>
+            </div>
+          </div>
+
+          {/* Дмитрий Ершов — монограмма */}
+          <div className="relative flex flex-col overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
+            <div className="grid h-[22px] place-items-center border-b border-[#efe9db]/12 bg-[radial-gradient(60%_80%_at_30%_74%,rgba(154,119,72,0.18),transparent_70%)]">
+              <span className="font-display text-[8px] font-bold italic tracking-[0.04em] text-[#9a7748]">ДЕ</span>
+            </div>
+            <div className="px-1.5 py-1">
+              <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-[#c9a35c]">старший юрист</p>
+              <p className="mt-[1px] font-display text-[5px] font-bold leading-[1.1] text-white">Дмитрий Ершов</p>
+              <p className="mt-[1px] text-[3.5px] leading-[1.4] text-[#efe9db]/60">Недвижимость, сделки и аренда</p>
+              <p className="mt-[2px] font-mono text-[3px] leading-[1.5] text-[#efe9db]/50">
+                <b className="text-[#e2c286]">140+</b> проверенных объектов
+              </p>
+              <span className="mt-auto block pt-[3px] font-mono text-[3.5px] font-semibold text-[#efe9db]/70">
+                Написать Дмитрию <i className="not-italic text-[#c9a35c]">→</i>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* CTA: тёмная плита золотом и «зернами» */}
+      <div className="relative mx-[4%] overflow-hidden rounded-lg border border-[#c9a35c]/35 bg-[radial-gradient(48%_62%_at_16%_8%,rgba(201,163,92,0.24),transparent_68%),radial-gradient(52%_66%_at_86%_96%,rgba(154,119,72,0.3),transparent_72%)] bg-[#17140f] px-[6%] py-[4%] text-center shadow-[0_10px_30px_rgba(0,0,0,0.9)]">
+        <span className="absolute left-[6%] top-[16%] block h-2 w-[4px] rotate-[-24deg] rounded-full bg-gradient-to-b from-[#c9a35c]/60 to-[#9a7748]/30" />
+        <span className="absolute bottom-[16%] right-[7%] block h-2 w-[4px] rotate-[28deg] rounded-full bg-gradient-to-b from-[#c9a35c]/60 to-[#9a7748]/30" />
+        <p className="font-mono text-[3.5px] font-medium uppercase tracking-[0.32em] text-[#c9a35c]">
+          проконсультируем бесплатно
+        </p>
+        <h3 className="mt-[2px] font-display text-[7px] font-bold leading-[1.1] text-white">
+          Опишите дело — <i className="text-[#e2c286]">ответим за один день</i>
+        </h3>
+        <p className="mt-[2px] text-[3.5px] leading-[1.5] text-[#efe9db]/60">
+          Риски, сроки, стратегия разом. Без юристов-стажёров и «приезжайте, всё расскажем при встрече».
+        </p>
+        <div className="mt-[6px] flex justify-center gap-1.5">
+          <span className="rounded-full bg-gradient-to-br from-[#e2c286] to-[#9a7748] px-2 py-[3px] font-mono text-[4px] font-bold text-[#16120a]">
+            Записаться на консультацию
+          </span>
+          <span className="rounded-full border border-[#efe9db]/25 px-2 py-[3px] font-mono text-[4px] text-white/85">
+            +7 (383) 220-14-08
+          </span>
+        </div>
+        <p className="mt-[5px] font-mono text-[3px] tracking-[0.06em] text-[#efe9db]/40">
+          <i className="not-italic text-[#c9a35c]">✦</i> 30 минут · телефон или офис
+          <i className="not-italic text-[#c9a35c]">&nbsp;✦</i> уведомление в Telegram мгновенно
+        </p>
+      </div>
+
+      {/* Футер: тёмный подвал с брендом, разделами и контактами */}
+      <div className="border-t border-[#efe9db]/12 bg-[#0b0a08] px-[4%] pb-[2%] pt-[3%] text-[#efe9db]">
+        <div className="grid grid-cols-[1.2fr_auto_1fr] items-start gap-[5%]">
+          <div>
+            <p className="font-display text-[5.5px] font-bold tracking-[0.12em]">
+              SIBERIA <i className="not-italic text-[#c9a35c]">LEGAL</i>
+            </p>
+            <p className="mt-[2px] max-w-[30ch] text-[3.5px] leading-[1.6] text-[#efe9db]/55">
+              Юридическая фирма для владельцев бизнеса. Позиция — до суда, ответ — по существу.
+            </p>
+          </div>
+          <div className="flex flex-col gap-[3px] font-mono text-[3.5px] tracking-[0.1em] text-[#efe9db]/60">
+            <span>Практики</span>
+            <span>Кейсы</span>
+            <span>О фирме</span>
+            <span>Команда</span>
+          </div>
+          <div className="justify-self-end text-right">
+            <p className="font-mono text-[4.5px] font-bold text-white/90">+7 (383) 220-14-08</p>
+            <p className="mt-[1px] font-mono text-[3.5px] text-[#efe9db]/60">inbox@siberialegal.ru</p>
+            <p className="mt-[1px] font-mono text-[3px] text-[#efe9db]/45">Новосибирск, Красный проспект, 76 · офис 504</p>
+            <span className="mt-[3px] flex justify-end gap-1">
+              <span className="grid h-2 w-2 place-items-center rounded-full border border-[#efe9db]/25 font-mono text-[2.5px] font-bold text-[#efe9db]/75">TG</span>
+              <span className="grid h-2 w-2 place-items-center rounded-full border border-[#efe9db]/25 font-mono text-[2.5px] font-bold text-[#efe9db]/75">VK</span>
+            </span>
+          </div>
+        </div>
+        <div className="mt-2 flex items-center justify-between border-t border-[#efe9db]/8 pt-[4px] font-mono text-[3px] text-[#efe9db]/35">
+          <span>© 2026 Siberia Legal · практика — с 2011 года</span>
+          <span>
+            О кейсах <i className="px-[4px] not-italic text-[#efe9db]/20">·</i> Реквизиты
+          </span>
+        </div>
       </div>
     </div>
   );

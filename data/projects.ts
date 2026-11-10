@@ -14,6 +14,10 @@ export interface Project {
   accentIndex: number;
   /** Путь к демо, встраиваемому в окно кейса (iframe); НЕ используется для навигации */
   demoUrl?: string;
+  /** Подпись адресной строки в хроме окна кейса */
+  demoLabel?: string;
+  /** Цвет фона окна кейса за iframe (виден на время загрузки демо) */
+  demoBg?: string;
   /** Полный текст кейса для отдельной страницы */
   fullDescription?: string;
   /** Заказчик */
@@ -35,6 +39,8 @@ export const PROJECTS: Project[] = [
     serviceId: "sites",
     title: "NOVA Coffee",
     demoUrl: "/works/nova-coffee/index.html",
+    demoLabel: "nova-coffee · витрина кофейни · прокручивается внутри окна",
+    demoBg: "#f7f1e8",
     summary:
       "Сети кофеен нужен был единый витринный сайт → сделал лендинг с онлайн-меню, картой точек и бронью столиков; заявки пошли с органики.",
     tags: ["Next.js", "GSAP", "Tailwind", "Maps API"],
@@ -59,6 +65,9 @@ export const PROJECTS: Project[] = [
     id: "siberia-legal",
     serviceId: "sites",
     title: "Siberia Legal",
+    demoUrl: "/works/siberia-legal/index.html",
+    demoLabel: "siberia-legal · юридическая фирма · прокручивается внутри окна",
+    demoBg: "#0e0d0b",
     summary:
       "Юридической фирме нужно было выглядеть дорого в глазах клиентов → тёмный премиальный сайт с кейсами, командой и формой консультации.",
     tags: ["Next.js", "Framer Motion", "TypeScript"],

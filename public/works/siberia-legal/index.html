@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siberia Legal — юридическая фирма в Новосибирске</title>
+  <meta name="description" content="Премиальная юридическая практика: арбитраж, корпоративные споры, банкротство, налоги. 300+ выигранных дел за 15 лет. Бесплатная консультация — разбор дела в течение одного рабочего дня." />
+  <meta name="theme-color" content="#0e0d0b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e0d0b'/%3E%3Cpath d='M16 6v18M8 24h16M9 10h14l-4 7h-6zM6 13.5l4 5m0 0a3 3 0 1 0 0.4 0M23 13.5l-4 5m0 0a3 3 0 1 0 0.4 0' stroke='%23c9a35c' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Зерно плёнки поверх всего -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Прогресс прокрутки -->
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+  <!-- Кастомный курсор (только desktop) -->
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor-dot"></span>
+    <span class="cursor-ring"></span>
+  </div>
+
+  <!-- ───────────── Прелоадер: весы наливаются золотом ───────────── -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <svg class="preloader-scales" viewBox="0 0 72 64" width="72" height="64" aria-hidden="true">
+        <defs>
+          <clipPath id="bowlClipLeft"><path d="M8 30a12 7 0 0 0 24 0z" /></clipPath>
+          <clipPath id="bowlClipRight"><path d="M40 30a12 7 0 0 0 24 0z" /></clipPath>
+        </defs>
+        <g stroke="#efe9db" stroke-width="2.4" stroke-linecap="round" fill="none">
+          <line x1="36" y1="8" x2="36" y2="50" />
+          <line x1="10" y1="18" x2="62" y2="18" />
+          <line x1="10" y1="18" x2="20" y2="30" />
+          <line x1="62" y1="18" x2="52" y2="30" />
+          <path d="M8 30a12 7 0 0 0 24 0" />
+          <path d="M40 30a12 7 0 0 0 24 0" />
+          <line x1="26" y1="50" x2="46" y2="50" />
+        </g>
+        <rect id="scalesFillL" class="scales-fill" x="6" y="46" width="28" height="12" fill="#c9a35c" clip-path="url(#bowlClipLeft)" />
+        <rect id="scalesFillR" class="scales-fill" x="38" y="46" width="28" height="12" fill="#9a7748" clip-path="url(#bowlClipRight)" />
+        <circle cx="36" cy="8" r="2.6" fill="#c9a35c" />
+      </svg>
+      <div class="preloader-quote">
+        <span id="preloadCount" class="preloader-count">0</span><span class="preloader-pct">%</span>
+      </div>
+      <p class="preloader-label">СОБИРАЕМ ДЕЛО…</p>
+      <div class="preloader-bar"><i id="preloadBar"></i></div>
+    </div>
+    <div class="preloader-curtain" aria-hidden="true"></div>
+  </div>
+
+  <!-- ───────────── Шапка ───────────── -->
+  <header class="nav" id="nav">
+    <a href="#top" class="nav-logo" aria-label="Siberia Legal — наверх">
+      SIBERIA&nbsp;<em>LEGAL</em>
+    </a>
+
+    <nav class="nav-links" aria-label="Основная навигация">
+      <a href="#practices" data-nav-link>Практики</a>
+      <a href="#cases" data-nav-link>Кейсы</a>
+      <a href="#about" data-nav-link>О фирме</a>
+      <a href="#team" data-nav-link>Команда</a>
+    </nav>
+
+    <button class="btn btn-gold btn-sm nav-cta" type="button" data-open-consult>
+      Консультация
+    </button>
+
+    <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
+      <span></span><span></span>
+    </button>
+  </header>
+
+  <!-- Мобильное меню -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav class="mobile-menu-links" aria-label="Мобильная навигация">
+      <a href="#practices" data-mobile-link><span>01</span> Практики</a>
+      <a href="#cases" data-mobile-link><span>02</span> Кейсы</a>
+      <a href="#about" data-mobile-link><span>03</span> О фирме</a>
+      <a href="#team" data-mobile-link><span>04</span> Команда</a>
+    </nav>
+    <button class="btn btn-gold mobile-menu-cta" type="button" data-open-consult data-mobile-link-btn>
+      Бесплатная консультация
+    </button>
+    <p class="mobile-menu-meta">разбор дела — за один рабочий день · всегда бесплатно</p>
+  </div>
+
+  <main id="top">
+
+    <!-- ═════════════ HERO ═════════════ -->
+    <section class="hero container" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="section-label hero-label reveal-fade">юридическая фирма · новосибирск</p>
+
+        <h1 class="hero-title" id="heroTitle" aria-label="Спор выигрывают заранее — мы включаемся до него">
+          Спор выигрывают <em>заранее</em>,<br />мы&nbsp;включаемся&nbsp;до&nbsp;него
+        </h1>
+
+        <p class="hero-sub reveal-fade">
+          Арбитраж, корпоративные конфликты, банкротство и налоги.
+          300+ выигранных дел за 15 лет — и ни одного потерянного срока.
+        </p>
+
+        <div class="hero-actions reveal-fade">
+          <button class="btn btn-gold" type="button" data-open-consult>Бесплатная консультация</button>
+          <a class="btn btn-outline" href="#cases">Смотреть кейсы</a>
+        </div>
+
+        <ul class="hero-chips reveal-fade" aria-label="Мелкая сводка">
+          <li><span class="chip"><i class="dot dot-live" data-open-badge></i><span data-open-text>принимаем дела до 18:00</span></span></li>
+          <li><span class="chip">разбор дела — 1 рабочий день</span></li>
+          <li><span class="chip">Новосибирск · Москва</span></li>
+        </ul>
+      </div>
+
+      <div class="hero-scene" aria-hidden="true">
+        <div class="hero-glow" data-parallax="0.14"></div>
+
+        <!-- Justitia: фото Wikimedia Commons (Bronze, Frankfurt) -->
+        <figure class="hero-photo" data-parallax="0.3">
+          <img src="img/hero.jpg" alt="Бронзовая статуя Фемиды с весами" loading="eager" decoding="async" />
+          <span class="hero-photo-tint"></span>
+        </figure>
+
+        <span class="hero-tag hero-tag-1"><b>300+</b> выигранных дел</span>
+        <span class="hero-tag hero-tag-2">15 лет · практика в СФРА</span>
+      </div>
+
+      <a class="scroll-hint" href="#practices" aria-label="Пролистать к практикам">
+        <span>листай</span><i></i>
+      </a>
+    </section>
+
+    <!-- ═════════════ Бегущая строка ═════════════ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>арбитраж&nbsp;<i>§</i>&nbsp;корпоративные споры&nbsp;<i>§</i>&nbsp;банкротство&nbsp;<i>§</i>&nbsp;налоги&nbsp;<i>§</i>&nbsp;недвижимость&nbsp;<i>§</i>&nbsp;абонентское обслуживание юридического отдела&nbsp;<i>§</i>&nbsp;</span>
+        <span>арбитраж&nbsp;<i>§</i>&nbsp;корпоративные споры&nbsp;<i>§</i>&nbsp;банкротство&nbsp;<i>§</i>&nbsp;налоги&nbsp;<i>§</i>&nbsp;недвижимость&nbsp;<i>§</i>&nbsp;абонентское обслуживание юридического отдела&nbsp;<i>§</i>&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- ═════════════ ПРАКТИКИ ═════════════ -->
+    <section class="practices section container" id="practices" aria-labelledby="practicesTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— практики и ставки</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="practicesTitle">Шесть направлений, <span class="hl">один стандарт</span></h2>
+          <div class="practice-filters" role="group" aria-label="Фильтр практик">
+            <button class="filter-chip is-active" type="button" data-filter="all">Все · 6</button>
+            <button class="filter-chip" type="button" data-filter="court">Суды · 2</button>
+            <button class="filter-chip" type="button" data-filter="business">Бизнес · 3</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="practice-grid" id="practiceGrid" aria-live="polite">
+
+        <article class="p-card" data-cat="business" data-tilt style="--d:0">
+          <header class="p-head">
+            <span class="p-num">01</span>
+            <span class="p-glyph" aria-hidden="true">⇄</span>
+          </header>
+          <h3 class="p-name">Корпоративные споры</h3>
+          <p class="p-desc">Конфликты учредителей, выход из состава, оспаривание сделок — аккуратно и без огласки.</p>
+          <div class="p-foot">
+            <span class="p-price">от 60 000 ₽</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Корпоративные споры — от 60 000 ₽">Обсудить <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="p-card" data-cat="court" data-tilt style="--d:1">
+          <header class="p-head">
+            <span class="p-num">02</span>
+            <span class="p-glyph" aria-hidden="true">⚖</span>
+          </header>
+          <h3 class="p-name">Арбитраж и суды</h3>
+          <p class="p-desc">Взыскание долгов, договорные споры, банкротные иски. Средний срок дела — на месяц быстрее рынка.</p>
+          <div class="p-foot">
+            <span class="p-price">от 90 000 ₽</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Арбитраж и суды — от 90 000 ₽">Обсудить <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="p-card" data-cat="business" data-tilt style="--d:2">
+          <header class="p-head">
+            <span class="p-num">03</span>
+            <span class="p-glyph" aria-hidden="true">◱</span>
+          </header>
+          <h3 class="p-name">Банкротство и долги</h3>
+          <p class="p-desc">Субсидиарная ответственность, оспаривание сделок должника, защита личного имущества. Выбираем тактику — до заявления кредиторов.</p>
+          <div class="p-foot">
+            <span class="p-price">от 45 000 ₽</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Банкротство и долги — от 45 000 ₽">Обсудить <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="p-card" data-cat="court" data-tilt style="--d:3">
+          <header class="p-head">
+            <span class="p-num">04</span>
+            <span class="p-glyph" aria-hidden="true">₽</span>
+          </header>
+          <h3 class="p-name">Налоговые споры</h3>
+          <p class="p-desc">Доначисления, разрывы НДС, запросы инспекции. Выстраиваем позицию так, чтобы штраф не рос во время проверки.</p>
+          <div class="p-foot">
+            <span class="p-price">от 70 000 ₽</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Налоговые споры — от 70 000 ₽">Обсудить <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="p-card" data-cat="business" data-tilt style="--d:4">
+          <header class="p-head">
+            <span class="p-num">05</span>
+            <span class="p-glyph" aria-hidden="true">◈</span>
+          </header>
+          <h3 class="p-name">Недвижимость и земля</h3>
+          <p class="p-desc">Сделки с коммерческими объектами, споры аренды, регистрация. Проверяем историю объекта на 10 лет назад.</p>
+          <div class="p-foot">
+            <span class="p-price">от 35 000 ₽</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Недвижимость и земля — от 35 000 ₽">Обсудить <i>→</i></button>
+          </div>
+        </article>
+
+        <article class="p-card p-card-accent" data-tilt style="--d:5">
+          <header class="p-head">
+            <span class="p-num">06</span>
+            <span class="p-glyph" aria-hidden="true">⟫</span>
+          </header>
+          <h3 class="p-name">Абонентское обслуживание</h3>
+          <p class="p-desc">Внешний юридический отдел: договоры, претензии, устные консультации команды — за фиксированную сумму в месяц.</p>
+          <div class="p-foot">
+            <span class="p-price">от 30 000 ₽/мес</span>
+            <button class="btn-consult" type="button" data-open-consult data-note="Абонентское обслуживание — от 30 000 ₽/мес">Обсудить <i>→</i></button>
+          </div>
+        </article>
+      </div>
+
+      <p class="practice-note reveal-fade">
+        Точная смета — после брифа в течение рабочего дня. Затраты фиксируем в договоре: без «допов» посреди дела.
+      </p>
+    </section>
+
+    <!-- ═════════════ КЕЙСЫ ═════════════ -->
+    <section class="cases section" id="cases" aria-labelledby="casesTitle">
+      <div class="container">
+        <div class="section-head reveal-fade">
+          <p class="section-label">— кейсы</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="casesTitle">Суммы, за которые <span class="hl">мы отвечаем</span></h2>
+            <p class="section-side">Опубликованы с согласия доверителей · названия изменены</p>
+          </div>
+        </div>
+
+        <!-- Фотографии кейсов: Wikimedia Commons (свободные лицензии). Классы vis-* — тёмная подложка до загрузки -->
+        <div class="case-list">
+
+          <article class="case-card reveal-fade" style="--d:0">
+            <figure class="case-visual vis-court">
+              <img src="img/case-1.jpg" alt="Зал заседаний с тёмными деревянными скамьями" loading="lazy" decoding="async" />
+            </figure>
+            <div class="case-body">
+              <header class="case-head">
+                <span class="case-num">Дело № А45-11842/2025</span>
+                <span class="case-term">9 месяцев</span>
+              </header>
+              <h3 class="case-name">Взыскание долга по строительному подряду</h3>
+              <p class="case-desc">Заказчик не платил два года, ссылаясь на «отсутствие бюджета». Доказали факт выполненных работ через встречные экспертизы и переписку — и получили проценты сверху.</p>
+              <footer class="case-foot">
+                <span class="case-amount"><b>18,4 млн ₽</b> взыскано с подрядчика</span>
+                <span class="case-extra">+ 2,1 млн ₽ процентов</span>
+              </footer>
+            </div>
+          </article>
+
+          <article class="case-card case-card-right reveal-fade" style="--d:1">
+            <figure class="case-visual vis-hand">
+              <img src="img/case-2.jpg" alt="Рукопожатие партнёров после сделки" loading="lazy" decoding="async" />
+            </figure>
+            <div class="case-body">
+              <header class="case-head">
+                <span class="case-num">Корпоративный конфликт</span>
+                <span class="case-term">6 месяцев</span>
+              </header>
+              <h3 class="case-name">Выход учредителя без потери бизнеса</h3>
+              <p class="case-desc">Младший партнёр требовал долю «по кадастру» и блокировал счета. Согласовали выход с выплатой рассрочкой — компания продолжила работу без остановки.</p>
+              <footer class="case-foot">
+                <span class="case-amount"><b>4,7 млн ₽</b> — выплата за долю</span>
+                <span class="case-extra">блокировка снята за 11 дней</span>
+              </footer>
+            </div>
+          </article>
+
+          <article class="case-card reveal-fade" style="--d:2">
+            <figure class="case-visual vis-contract">
+              <img src="img/case-3.jpg" alt="Ручка поверх подписанного контракта" loading="lazy" decoding="async" />
+            </figure>
+            <div class="case-body">
+              <header class="case-head">
+                <span class="case-num">Договорная работа</span>
+                <span class="case-term">до суда</span>
+              </header>
+              <h3 class="case-name">Спор по договору поставки оборудования</h3>
+              <p class="case-desc">Претензия на 32 млн ₽. Разобрали условия поставки и доказали: счёт подписан не уполномоченным лицом — согласовали мировую за девять дней.</p>
+              <footer class="case-foot">
+                <span class="case-amount"><b>0 ₽</b> — платить не пришлось</span>
+                <span class="case-extra">экономия на судебной стадии</span>
+              </footer>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ О ФИРМЕ ═════════════ -->
+    <section class="about section" id="about" aria-labelledby="aboutTitle">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <p class="section-label reveal-fade">— о фирме</p>
+          <h2 class="section-title reveal-fade" id="aboutTitle" data-reveal-words>
+            Право — это работа с деталями. <em class="hl">Мы работаем с деталями.</em>
+          </h2>
+          <p class="about-text reveal-fade">
+            Siberia Legal — юридическая фирма для владельцев бизнеса и руководителей.
+            Мы против корпоративной бюрократии: у каждого дела
+            есть один партнёр, который отвечает клиенту лично.
+          </p>
+          <p class="about-text reveal-fade">
+            Позиция строится до суда: первый раздел любого досье — список решений,
+            которые сделают спор дешевле. Если дело стоит дороже результата — говорим об этом честно.
+          </p>
+        </div>
+
+        <div class="about-visual">
+          <!-- Статуэтка Фемиды: фото Wikimedia Commons -->
+          <figure class="about-photo reveal-fade">
+            <img src="img/office.jpg" alt="Бронзовая статуэтка Фемиды на фоне зала" loading="lazy" decoding="async" />
+            <figcaption>Фемида на столе партнёра — присутствует на каждом первом совещании</figcaption>
+          </figure>
+
+          <div class="about-stats" role="list">
+            <div class="stat" role="listitem" style="--d:0">
+              <p class="stat-value"><span data-count="300">0</span><em>+</em></p>
+              <p class="stat-label">выигранных дел</p>
+            </div>
+            <div class="stat" role="listitem" style="--d:1">
+              <p class="stat-value"><span data-count="15">0</span></p>
+              <p class="stat-label">лет практики</p>
+            </div>
+            <div class="stat" role="listitem" style="--d:2">
+              <p class="stat-value"><span data-count="18">0</span> млрд <i>₽</i></p>
+              <p class="stat-label">активов под защитой</p>
+            </div>
+            <div class="stat" role="listitem" style="--d:3">
+              <p class="stat-value"><span data-count="92">0</span><em>%</em></p>
+              <p class="stat-label">клиентов возвращаются</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════ КОМАНДА ═════════════ -->
+    <section class="team section container" id="team" aria-labelledby="teamTitle">
+      <div class="section-head reveal-fade">
+        <p class="section-label">— команда</p>
+        <div class="section-head-row">
+          <h2 class="section-title" id="teamTitle">Три имени, <span class="hl">которые пишут ответы</span></h2>
+          <p class="section-side">Партнёр ведёт дело от первого письма до исполнения решения</p>
+        </div>
+      </div>
+
+      <div class="team-grid">
+
+        <article class="t-card t-card-photo reveal-fade" style="--d:0">
+          <figure class="t-photo">
+            <img src="img/team-1.jpg" alt="Управляющий партнёр фирмы у фасада здания" loading="lazy" decoding="async" />
+          </figure>
+          <div class="t-body">
+            <p class="t-role">управляющий партнёр</p>
+            <h3 class="t-name">Сергей Минаков</h3>
+            <p class="t-spec">Арбитражные и корпоративные споры · к.ю.н.</p>
+            <ul class="t-facts">
+              <li><b>212</b> судебных дел лично</li>
+              <li><b>9</b> лет в статусе арбитражного управляющего</li>
+            </ul>
+            <button class="btn-line" type="button" data-open-consult data-note="Запрос на консультацию: Сергей Минаков">Написать Сергею</button>
+          </div>
+        </article>
+
+        <article class="t-card reveal-fade" style="--d:1">
+          <div class="t-mono" aria-hidden="true"><span>АК</span></div>
+          <div class="t-body">
+            <p class="t-role">партнёр</p>
+            <h3 class="t-name">Анна Ковалёва</h3>
+            <p class="t-spec">Налоговые споры и банкротство</p>
+            <ul class="t-facts">
+              <li><b>64</b> дела против инспекций</li>
+              <li><b>0</b> проигранных субсидиарок</li>
+            </ul>
+            <button class="btn-line" type="button" data-open-consult data-note="Запрос на консультацию: Анна Ковалёва">Написать Анне</button>
+          </div>
+        </article>
+
+        <article class="t-card reveal-fade" style="--d:2">
+          <div class="t-mono t-mono-alt" aria-hidden="true"><span>ДЕ</span></div>
+          <div class="t-body">
+            <p class="t-role">старший юрист</p>
+            <h3 class="t-name">Дмитрий Ершов</h3>
+            <p class="t-spec">Недвижимость, сделки и аренда</p>
+            <ul class="t-facts">
+              <li><b>140+</b> проверенных объектов</li>
+              <li><b>10 лет</b> — глубина проверки истории объекта</li>
+            </ul>
+            <button class="btn-line" type="button" data-open-consult data-note="Запрос на консультацию: Дмитрий Ершов">Написать Дмитрию</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════════ CTA ═════════════ -->
+    <section class="cta container" id="contacts" aria-labelledby="ctaTitle">
+      <div class="cta-inner reveal-fade">
+        <p class="section-label cta-label">— проконсультируем бесплатно</p>
+        <h2 class="cta-title" id="ctaTitle">Опишите дело — <em class="hl">ответим за один день</em></h2>
+        <p class="cta-sub">
+          Разбор ситуации по существу: риски, сроки, стратегия. Без юристов-стажёров
+          и без «приезжайте, всё расскажем при встрече».
+        </p>
+        <div class="cta-actions">
+          <button class="btn btn-gold btn-lg" type="button" data-open-consult>Записаться на консультацию</button>
+          <a class="btn btn-outline btn-lg" href="tel:+73832201408">+7 (383) 220-14-08</a>
+        </div>
+        <ul class="cta-notes" aria-label="Как проходит консультация">
+          <li><i>✦</i> 30 минут · телефон или офис</li>
+          <li><i>✦</i> уведомление улетает в Telegram мгновенно</li>
+          <li><i>✦</i> формат любой: звонок, Telegram или заезд в офис</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═════════════ ФУТЕР ═════════════ -->
+  <footer class="footer" id="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <p class="footer-logo">SIBERIA <em>LEGAL</em></p>
+          <p class="footer-tagline">Юридическая фирма для владельцев бизнеса. Позиция — до суда, ответ — по существу.</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Навигация в подвале">
+          <p class="footer-col-label">разделы</p>
+          <a href="#practices">Практики</a>
+          <a href="#cases">Кейсы</a>
+          <a href="#about">О фирме</a>
+          <a href="#team">Команда</a>
+        </nav>
+
+        <div class="footer-contacts">
+          <p class="footer-col-label">контакты</p>
+          <a href="tel:+73832201408" class="footer-phone">+7 (383) 220-14-08</a>
+          <a href="mailto:inbox@siberialegal.ru">inbox@siberialegal.ru</a>
+          <p>Новосибирск, Красный проспект, 76 · офис 504</p>
+          <div class="footer-social" aria-label="Соцсети">
+            <a href="https://t.me/siberialegal" target="_blank" rel="noreferrer" class="soc-circ">TG</a>
+            <a href="https://vk.com/siberialegal" target="_blank" rel="noreferrer" class="soc-circ">VK</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Siberia Legal · практика — с 2011 года</span>
+        <span>
+          О кейсах <i>·</i> Реквизиты <i>·</i> Персональные данные
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═════════════ Модалка консультации ═════════════ -->
+  <div class="modal" id="consultModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-backdrop" data-close-consult></div>
+
+    <div class="modal-card">
+      <button class="modal-close" type="button" data-close-consult aria-label="Закрыть окно">×</button>
+
+      <!-- Вид формы -->
+      <div id="consultFormView">
+        <p class="section-label modal-label">— бесплатная консультация</p>
+        <h3 class="modal-title" id="modalTitle">Опишите ситуацию —&#8202;ответим за рабочий день</h3>
+
+        <form id="consultForm" novalidate>
+          <div class="field">
+            <label for="cName">Как к вам обращаться</label>
+            <input id="cName" name="name" type="text" placeholder="Иван Петров" autocomplete="name" />
+            <p class="field-error">Напишите, как к вам обращаться</p>
+          </div>
+
+          <div class="field">
+            <label for="cPhone">Телефон или Telegram</label>
+            <input id="cPhone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" />
+            <p class="field-error">Нужен телефон формата +7…</p>
+          </div>
+
+          <div class="field field-topic">
+            <label>Что произошло</label>
+            <div class="topic-chips" role="group" aria-label="Тематика обращения">
+              <label class="topic-chip"><input type="radio" name="topic" value="Арбитраж и суды" /> Арбитраж и суды</label>
+              <label class="topic-chip"><input type="radio" name="topic" value="Корпоративные споры" /> Корпоративные споры</label>
+              <label class="topic-chip"><input type="radio" name="topic" value="Банкротство" /> Банкротство</label>
+              <label class="topic-chip"><input type="radio" name="topic" value="Налоги" /> Налоги</label>
+              <label class="topic-chip"><input type="radio" name="topic" value="Недвижимость" /> Недвижимость</label>
+              <label class="topic-chip"><input type="radio" name="topic" value="Другое" /> Другое</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cNote">Суть вопроса (2–3 предложения)</label>
+            <textarea id="cNote" name="note" rows="3" placeholder="Например: контрагент не платит по счёту за поставку, суммы 1,2 млн ₽, срок оплаты был 18 сентября…"></textarea>
+          </div>
+
+          <button class="btn btn-gold btn-lg modal-submit" type="submit">Отправить заявку <i>→</i></button>
+          <p class="modal-privacy">
+            Заявка прилетает в Telegram мгновенно. Ответ — на упомянутую почту и телефон
+            в течение рабочего дня. Ваш контакт не хранится в открытых сервисах.
+          </p>
+        </form>
+      </div>
+
+      <!-- Экран успеха -->
+      <div id="consultSuccess" hidden>
+        <div class="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64">
+            <circle class="sm-ring" cx="32" cy="32" r="29" fill="none" stroke="#c9a35c" stroke-width="2.5" />
+            <path class="sm-check" d="M20 33l8 8 16-18" fill="none" stroke="#efe9db" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <h3 class="modal-title center">Заявка улетела в Telegram</h3>
+        <p class="success-line">Исполнительный партнёр получил уведомление. Ответ будет на вашей связи — обычно в течение пары часов, крайний срок — конец рабочего дня.</p>
+
+        <div class="success-summary">
+          <p><span>кто писал</span><b id="sumName">—</b></p>
+          <p><span>как связаться</span><b id="sumPhone">—</b></p>
+          <p><span>тематика</span><b id="sumTopic">—</b></p>
+          <p id="sumNoteWrap"><span>суть</span><b id="sumNote">—</b></p>
+        </div>
+
+        <p class="success-code">номер заявки: <b id="successCode">SL-0000</b></p>
+
+        <button class="btn btn-outline btn-lg modal-again" type="button" id="resetConsult">Отправить ещё одну</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

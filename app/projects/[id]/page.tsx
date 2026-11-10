@@ -77,7 +77,7 @@ export default function ProjectPage() {
             </span>
             {/* Декоративная адресная строка: демо открывается только в окне кейса */}
             <span className="mx-auto truncate rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-white/40 sm:px-4">
-              nova-coffee · витрина кофейни · прокручивается внутри окна
+              {project.demoLabel ?? project.id}
             </span>
             {/* распорка для центровки адреса между точками-кнопками */}
             <span className="w-4 shrink-0 sm:w-12" aria-hidden />
@@ -85,7 +85,10 @@ export default function ProjectPage() {
           {/* Само демо — работающий сайт, не скриншот.
               На мобильных окно портретное: сайт кофейни там отдаёт свой
               мобильный layout, и кегль остаётся читаемым. */}
-          <div className="relative aspect-[10/13] sm:aspect-[16/10] bg-[#f7f1e8]">
+          <div
+            className="relative aspect-[10/13] sm:aspect-[16/10]"
+            style={{ backgroundColor: project.demoBg ?? "#0d0d0f" }}
+          >
             <iframe
               src={project.demoUrl}
               title={`Живое демо сайта ${project.title}`}
