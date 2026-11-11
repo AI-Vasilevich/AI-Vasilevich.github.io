@@ -8,7 +8,8 @@
 // влетает в ленту; mini-scan: луч скана ISBN; mini-fly-shelf: обложка
 // влетает на полку; mini-pop: тост; mini-stage-1..4: лампы этапов
 // пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram;
-// mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect) без скролла.
+// mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect;
+// mini-src-1..3: обход источников; mini-price: вспышка дельты) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -3106,6 +3107,225 @@ function PipeConnectScene() {
   );
 }
 
+/* DataHarvestScene — app-режим: статичный кадр радара мониторинга.
+   Петля: краулер обходит источники — ячейки радара вспыхивают
+   цепочкой (mini-src-1..3), затем в таблице цен вспыхивает дельта
+   (mini-price — лаймовая подложка под ячейкой) — без скролла. */
+
+function DataHarvestScene() {
+  const INK = "#eef2ee";
+  const INK2 = "#a8b3a8";
+  const INK3 = "#6b776b";
+  const LINE = "rgba(238,242,238,0.12)";
+  const PANEL = "#161b18";
+  const PANEL2 = "#121715";
+  const LIME = "#c8f542";
+
+  const srcCells = [
+    { abbr: "ТП", name: "ТехноПарк", url: "technopark.ru", k: "1" },
+    { abbr: "ГЗ", name: "Гизмо", url: "gizmo.ru", k: "2" },
+    { abbr: "ЦТ", name: "ЦенаТочка", url: "cenatocka.ru", k: "3" },
+  ];
+
+  const rows = [
+    { name: "Ноутбук 15,6″ «Лен-5»", ours: "52 990 ₽", comp: "ТехноПарк", price: "51 290 ₽", pos: "#2", flash: true },
+    { name: "Смартфон X12 128 ГБ", ours: "24 490 ₽", comp: "Гизмо", price: "24 990 ₽", pos: "#3", flash: false },
+    { name: "Наушники ANC Pro", ours: "7 990 ₽", comp: "ЦенаТочка", price: "7 690 ₽", pos: "#4", flash: false },
+    { name: "Монитор 27″ 165 Гц", ours: "18 990 ₽", comp: "Электрум", price: "18 490 ₽", pos: "#2", flash: false },
+  ];
+
+  const srcCell = (s: { abbr: string; name: string; url: string; k: string }) => (
+    <div
+      className="relative flex flex-none flex-col gap-[0.6px] overflow-hidden rounded-[2.5px] px-[4%]"
+      style={{
+        paddingTop: "2.4%",
+        paddingBottom: "2.4%",
+        border: `0.5px solid ${LINE}`,
+        backgroundColor: PANEL,
+        boxShadow: "0 2px 6px -2px rgba(3,5,4,0.85)",
+      }}
+    >
+      <span
+        className="grid h-[5.5px] w-[5.5px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.2px] font-bold"
+        style={{ backgroundColor: "rgba(200,245,66,0.12)", border: "0.5px solid rgba(200,245,66,0.5)", color: LIME }}
+      >
+        {s.abbr}
+      </span>
+      <span className="text-[2.3px] font-bold" style={{ color: INK }}>
+        {s.name}
+      </span>
+      <span className="font-mono text-[1.8px]" style={{ color: INK3 }}>
+        {s.url}
+      </span>
+      <span className="font-mono text-[1.8px]" style={{ color: INK2 }}>
+        ✓ собирается
+      </span>
+      {/* лампа-шляпка: тает, открывая «живой» обход (только opacity) */}
+      <i
+        className={`mini-src-${s.k} absolute inset-0`}
+        style={{ backgroundColor: PANEL, animationDuration: "9s", willChange: "opacity" }}
+      />
+    </div>
+  );
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#0e1112", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#c8f542,#a5d62e)", color: "#101408" }}
+        >
+          DH
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          DATAHARVEST
+        </span>
+        <span style={{ color: "rgba(238,242,238,0.22)" }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          «Прайс-Радар» · 6 источников
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] py-[0.5%] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(200,245,66,0.35)", backgroundColor: "rgba(200,245,66,0.12)", color: LIME }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: LIME }} />
+            краулер · 24/7
+          </span>
+          <span
+            className="rounded-[2.5px] px-[3.5px] py-[1%] text-[2.6px] font-bold"
+            style={{
+              background: "linear-gradient(135deg,#c8f542,#a5d62e)",
+              color: "#101408",
+              boxShadow: "0 1.5px 3px -1px rgba(200,245,66,0.5)",
+            }}
+          >
+            Собрать сейчас
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: радар + таблица */}
+      <div className="flex min-h-0 flex-1">
+        <div
+          className="flex min-h-0 w-[30%] flex-none flex-col gap-[2.5%] px-[2.2%]"
+          style={{ borderRight: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+        >
+          <div className="flex flex-none items-baseline justify-between px-[0.5%]">
+            <span className="text-[2.6px] font-bold">Источники</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+              цикл #47
+            </span>
+          </div>
+          {srcCells.map((s) => srcCell(s))}
+          <p
+            className="mt-auto flex-none rounded-[2px] px-[2.4%] py-[1.8%] font-mono text-[1.9px]"
+            style={{ border: `0.5px dashed rgba(238,242,238,0.22)`, color: INK2 }}
+          >
+            прокси-пул 12 · 0 блокировок
+          </p>
+        </div>
+
+        {/* Таблица цен */}
+        <div className="flex min-w-0 flex-1 flex-col px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          <div className="flex flex-none items-baseline justify-between" style={{ marginBottom: "2%" }}>
+            <span className="text-[2.9px] font-bold">Мониторинг цен</span>
+            <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+              обновлено 14:32
+            </span>
+          </div>
+
+          <section
+            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+          >
+            <div
+              className="flex flex-none items-center gap-[3px] px-[4%] font-mono text-[1.8px] uppercase"
+              style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%", letterSpacing: "0.12em", color: INK3 }}
+            >
+              <span className="flex-1">товар</span>
+              <span className="w-[16%] flex-none text-right">наша</span>
+              <span className="w-[20%] flex-none">мин. конкурент</span>
+              <span className="w-[16%] flex-none text-right">цена</span>
+              <span className="w-[8%] flex-none text-right">поз.</span>
+            </div>
+            {rows.map((r) => (
+              <div
+                key={r.name}
+                className="flex flex-none items-center gap-[3px] px-[4%]"
+                style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2.1%", paddingBottom: "2.1%" }}
+              >
+                <span className="min-w-0 flex-1 truncate text-[2.2px] font-semibold" style={{ color: INK }}>
+                  {r.name}
+                </span>
+                <span className="w-[16%] flex-none text-right font-mono text-[2.1px]" style={{ color: INK2 }}>
+                  {r.ours}
+                </span>
+                <span className="w-[20%] flex-none truncate text-[2.1px]" style={{ color: INK2 }}>
+                  {r.comp}
+                </span>
+                <span className="relative w-[16%] flex-none text-right font-mono text-[2.1px]" style={{ color: INK }}>
+                  {r.price}
+                  {r.flash ? (
+                    /* дельта вспыхивает после обхода (фазы 30–40%) */
+                    <i
+                      className="mini-price absolute inset-0"
+                      style={{
+                        backgroundColor: "rgba(200,245,66,0.22)",
+                        boxShadow: "inset 0 0 0 0.5px rgba(200,245,66,0.5)",
+                        animationDuration: "9s",
+                        willChange: "opacity",
+                      }}
+                    />
+                  ) : null}
+                </span>
+                <span className="w-[8%] flex-none text-right font-mono text-[2.1px] font-bold" style={{ color: LIME }}>
+                  {r.pos}
+                </span>
+              </div>
+            ))}
+          </section>
+
+          {/* сводка */}
+          <div className="grid flex-none grid-cols-3 gap-[2%]" style={{ marginTop: "2.4%" }}>
+            {[
+              ["1 412", "цен за сутки"],
+              ["6", "источников"],
+              ["0", "блокировок"],
+            ].map(([v, l]) => (
+              <div
+                key={l}
+                className="flex flex-col rounded-[2.5px] px-[3.4%]"
+                style={{
+                  paddingTop: "1.9%",
+                  paddingBottom: "2.2%",
+                  border: `0.5px solid ${LINE}`,
+                  backgroundColor: PANEL,
+                }}
+              >
+                <b className="font-mono text-[3px] font-bold" style={{ color: LIME }}>
+                  {v}
+                </b>
+                <span className="text-[1.9px]" style={{ color: INK3 }}>
+                  {l}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -3117,11 +3337,12 @@ const SCENES: Record<string, ComponentType> = {
   "bookshelf": BookShelfScene,
   "garageflow": GarageFlowScene,
   "pipe-connect": PipeConnectScene,
+  "data-harvest": DataHarvestScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

@@ -116,6 +116,21 @@
   переписка в карточке сделки, ответ менеджера из CRM улетает в чат
   (розовые ✓✓), журнал вебхуков ✓-цепочкой, пул из 3 демо-клиентов
   по кругу, счётчик лидов.
+- Демо DataHarvest — `Works/DataHarvest/` — источник; рабочая копия
+  `public/works/data-harvest/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/data-harvest/index.html`, `demoLabel` и
+  `demoBg: #0e1112` в `data/projects.ts`. Миниатюра —
+  `DataHarvestScene`, шестой app-режим (в `APP_MODES`): радар
+  источников + живая таблица цен; петля `mini-src-1..3` (ячейки
+  вспыхивают цепочкой обхода, инверсия как у ламп GarageFlow) и
+  `mini-price` (лаймовая вспышка дельты в таблице). Палитра
+  «сканер»: графитово-чёрный #0e1112 + кислотный лайм #c8f542 —
+  седьмой тип UI (…→ сплит чат/сделка → радар мониторинга).
+  Услуга «Автоматизация процессов» закрыта полностью (3/3: GarageFlow,
+  PipeConnect, DataHarvest). Фишки уникальны: обход шести источников
+  с ротацией прокси и сценарной капчей Cloudflare («решена»), живые
+  дельты в таблице (flash-down/flash-up), пересчёт нашей позиции,
+  ручной цикл + автопетля 20 с, KPI-строка мониторинга.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -178,12 +193,14 @@
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
    `/projects/garageflow` → 200; `/projects/pipe-connect` → 200;
+   `/projects/data-harvest` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
    `/works/bookshelf/index.html` → 200; `/works/garageflow/index.html`
-   → 200; `/works/pipe-connect/index.html` → 200; все `/works/<slug>`
-   без `index.html` → 404.
+   → 200; `/works/pipe-connect/index.html` → 200;
+   `/works/data-harvest/index.html` → 200; все `/works/<slug>` без
+   `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
    ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
@@ -193,7 +210,8 @@
    «Скан ISBN», «Цель года», `mini-scan`; для garageflow:
    «GARAGEFLOW», «Лог прогона», «Сводка за вчера», `mini-stage-1`;
    для pipe-connect: «PIPECONNECT», «воронка «Оптовые продажи»»,
-   `mini-deal`, `mini-reply`).
+   `mini-deal`, `mini-reply`; для data-harvest: «DATAHARVEST»,
+   «Мониторинг цен», `mini-src-1`, `mini-price`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -298,3 +316,12 @@
   один раз и висит — петля «история появляется и тает», а не «лампы
   дышат». Правило кегля: пузырь чата и карточка сделки — разный
   кегль (2.2 и 2.2/1.9 mono), иначе сплит читается как одна колонка.
+- 2026-11-11: кейс 9 (DataHarvest) — третий bizops-кейс, услуга
+  автоматизации закрыта (3/3). Сцена с N однотипными ячейками:
+  вспышки разводятся по keyframes (mini-src-1..3: обход 2–8% →
+  12–18% → 22–28%), а цепочка затухания каскадом (88–100%) делает
+  сброс цикла незаметным. Вспышка дельты цены — подложка-слой поверх
+  ячейки с анимацией opacity (mini-price), не сдвиг текста: текст
+  статичен, «обновление» читается подсветкой. Опасность рядом типов:
+  радар-таблица ≠ дашборд StockEye — KPI здесь строка-футер (3 числа),
+  не карточки, а главная зона — обход источников, не графики.

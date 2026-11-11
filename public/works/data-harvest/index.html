@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataHarvest — мониторинг цен конкурентов 24/7</title>
+  <meta name="description" content="DataHarvest: краулер обходит шесть источников каждые 15 минут через прокси-пул, цены и позиции конкурентов — в живой таблице. 1 412 цен за сутки, ноль блокировок." />
+  <meta name="theme-color" content="#0e1112" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c8f542'/%3E%3Ccircle cx='16' cy='16' r='8' stroke='%230e1112' stroke-width='2.4' fill='none'/%3E%3Cpath d='M16 16l6-6' stroke='%230e1112' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%230e1112'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">DH</span>
+      <span class="brand-name">DATAHARVEST</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">«Прайс-Радар» · 6 источников</span>
+    </div>
+
+    <div class="topbar-status">
+      <span class="status-pill"><i class="dot dot-live"></i>краулер: 24/7 · прокси-пул 12</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="mono">собрано сегодня: <b id="harvestCount">1 412</b> цен</span>
+      <button class="btn-harvest" id="harvestBtn" type="button">Собрать сейчас</button>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <div class="shell">
+
+    <!-- Радар источников -->
+    <aside class="radar-side">
+      <header class="block-head">
+        <div>
+          <h2>Источники</h2>
+          <p class="mono">GitHub Actions · каждые 15 минут</p>
+        </div>
+        <span class="mono" id="cycleLabel">цикл #47</span>
+      </header>
+
+      <div class="radar" id="radar">
+        <div class="src" data-src="0">
+          <span class="src-lamp"><i class="mono">ТП</i></span>
+          <p class="src-name">ТехноПарк</p>
+          <p class="src-url mono">technopark.ru</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+        <div class="src" data-src="1">
+          <span class="src-lamp"><i class="mono">ГЗ</i></span>
+          <p class="src-name">Гизмо</p>
+          <p class="src-url mono">gizmo.ru</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+        <div class="src" data-src="2">
+          <span class="src-lamp"><i class="mono">ЦТ</i></span>
+          <p class="src-name">ЦенаТочка</p>
+          <p class="src-url mono">cenatocka.ru</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+        <div class="src" data-src="3">
+          <span class="src-lamp"><i class="mono">ЭЛ</i></span>
+          <p class="src-name">Электрум</p>
+          <p class="src-url mono">electrum.shop</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+        <div class="src" data-src="4">
+          <span class="src-lamp"><i class="mono">МБ</i></span>
+          <p class="src-name">МегаБай</p>
+          <p class="src-url mono">megabuy.net</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+        <div class="src" data-src="5">
+          <span class="src-lamp"><i class="mono">СМ</i></span>
+          <p class="src-name">СкиллМарт</p>
+          <p class="src-url mono">skillmart.io</p>
+          <p class="src-status mono" data-status>—</p>
+        </div>
+      </div>
+
+      <p class="crawl-status mono" id="crawlStatus">ожидание запуска…</p>
+    </aside>
+
+    <!-- Таблица цен + сводка -->
+    <main class="table-side">
+      <header class="block-head">
+        <div>
+          <h1>Мониторинг цен</h1>
+          <p class="mono">наша позиция — место по цене среди 7 продавцов</p>
+        </div>
+        <span class="mono" id="updatedMark">обновлено 14:32</span>
+      </header>
+
+      <section class="table-wrap">
+        <table class="prices" id="priceTable">
+          <thead>
+            <tr>
+              <th>товар</th>
+              <th class="num">наша цена</th>
+              <th>мин. конкурент</th>
+              <th class="num">цена конкурента</th>
+              <th class="num">позиция</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-src="0">
+              <td>Ноутбук 15,6″ «Лен-5»</td>
+              <td class="num">52 990 ₽</td>
+              <td class="comp" data-comp>ТехноПарк</td>
+              <td class="num" data-price>51 490 ₽</td>
+              <td class="num" data-pos>#2 из 7</td>
+            </tr>
+            <tr data-src="1">
+              <td>Смартфон X12 128 ГБ</td>
+              <td class="num">24 490 ₽</td>
+              <td class="comp" data-comp>Гизмо</td>
+              <td class="num" data-price>24 990 ₽</td>
+              <td class="num" data-pos>#3 из 7</td>
+            </tr>
+            <tr data-src="2">
+              <td>Наушники ANC Pro</td>
+              <td class="num">7 990 ₽</td>
+              <td class="comp" data-comp>ЦенаТочка</td>
+              <td class="num" data-price>7 690 ₽</td>
+              <td class="num" data-pos>#4 из 7</td>
+            </tr>
+            <tr data-src="3">
+              <td>Монитор 27″ 165 Гц</td>
+              <td class="num">18 990 ₽</td>
+              <td class="comp" data-comp>Электрум</td>
+              <td class="num" data-price>18 490 ₽</td>
+              <td class="num" data-pos>#2 из 7</td>
+            </tr>
+            <tr data-src="4">
+              <td>Роутер Wi-Fi 6</td>
+              <td class="num">5 490 ₽</td>
+              <td class="comp" data-comp>МегаБай</td>
+              <td class="num" data-price>5 290 ₽</td>
+              <td class="num" data-pos>#3 из 7</td>
+            </tr>
+            <tr data-src="5">
+              <td>SSD 1 ТБ NVMe</td>
+              <td class="num">6 890 ₽</td>
+              <td class="comp" data-comp>СкиллМарт</td>
+              <td class="num" data-price>6 690 ₽</td>
+              <td class="num" data-pos>#2 из 7</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="summary">
+        <div class="kpi"><b class="mono" id="kpiTotal">1 412</b><span>цен за сутки</span></div>
+        <div class="kpi"><b class="mono">6</b><span>источников</span></div>
+        <div class="kpi"><b class="mono" id="kpiBlocks">0</b><span>блокировок за месяц</span></div>
+        <div class="kpi"><b class="mono">≤ 15 мин</b><span>запаздывание</span></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

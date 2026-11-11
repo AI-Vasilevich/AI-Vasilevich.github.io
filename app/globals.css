@@ -178,7 +178,11 @@ body {
   .mini-msg,
   .mini-bubble,
   .mini-deal,
-  .mini-reply {
+  .mini-reply,
+  .mini-src-1,
+  .mini-src-2,
+  .mini-src-3,
+  .mini-price {
     animation: none !important;
   }
 }
@@ -421,6 +425,42 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* Радар DataHarvest: краулер обходит источники цепочкой — ячейка
+   «загорается» инверсией (тусклая шляпка тает поверх лайм-подложки,
+   только opacity), фазы разведены по keyframes: обход 2–8% → 12–18%
+   → 22–28%, затухание каскадом 88–100%. */
+@keyframes mini-src-1 {
+  0%, 2% { opacity: 1; }
+  6%, 88% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+@keyframes mini-src-2 {
+  0%, 12% { opacity: 1; }
+  16%, 90% { opacity: 0; }
+  96%, 100% { opacity: 1; }
+}
+@keyframes mini-src-3 {
+  0%, 22% { opacity: 1; }
+  26%, 92% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.mini-src-1 { animation: mini-src-1 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-src-2 { animation: mini-src-2 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-src-3 { animation: mini-src-3 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+/* mini-price — вспышка дельты в таблице цен (DataHarvest): лаймовая
+   подложка под ячейкой цены нарастает после обхода (30–40%), тает
+   80–88% — вместо сдвига текста (текст статичен). */
+@keyframes mini-price {
+  0%, 29% { opacity: 0; }
+  32%, 40% { opacity: 1; }
+  80% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+.mini-price {
+  animation: mini-price 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -439,7 +479,11 @@ body {
 [data-mini-scroll].is-visible .mini-msg,
 [data-mini-scroll].is-visible .mini-bubble,
 [data-mini-scroll].is-visible .mini-deal,
-[data-mini-scroll].is-visible .mini-reply {
+[data-mini-scroll].is-visible .mini-reply,
+[data-mini-scroll].is-visible .mini-src-1,
+[data-mini-scroll].is-visible .mini-src-2,
+[data-mini-scroll].is-visible .mini-src-3,
+[data-mini-scroll].is-visible .mini-price {
   animation-play-state: running;
 }
 
