@@ -1,0 +1,880 @@
+/* ═══════════════════════════════════════════════════════════════
+   BeautyDesk — бот-запись для салона (телефон + календарь)
+   Палитра «пудра и роза»: светлый тёплый #faf4f1 + роза #d4737f —
+   единственный тёплый светлый кейс в портфолио (1–9 — тёмные или
+   холодные). Телефон в тёмном корпусе на пудровом фоне, розовые
+   пузыри клиента, календарь мастеров справа.
+   Шрифты: Inter (UI), JetBrains Mono (цифры, статусы).
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #faf4f1;
+  --panel: #ffffff;
+  --screen: #fdf7f4;
+  --bezel: #2b2225;
+  --ink: #43302f;
+  --ink-2: #8a6f6d;
+  --ink-3: #bda49f;
+  --line: rgba(67, 48, 47, 0.1);
+  --line-strong: rgba(67, 48, 47, 0.2);
+  --rose: #d4737f;
+  --rose-deep: #b9545f;
+  --rose-soft: rgba(212, 115, 127, 0.12);
+  --rose-grad: linear-gradient(135deg, #e08a94, #d4737f 55%, #c05f6d);
+  --busy-bg: #f3e6e1;
+  --live: #d4737f;
+
+  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --shadow-md: 0 10px 26px -14px rgba(67, 48, 47, 0.35);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─────────────────── Сброс ─────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background:
+    radial-gradient(720px 340px at 88% -10%, rgba(212, 115, 127, 0.09), transparent 62%),
+    radial-gradient(520px 300px at 2% 110%, rgba(212, 115, 127, 0.06), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot-live {
+  background: var(--live);
+  animation: dot-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  50% { box-shadow: 0 0 0 4px rgba(212, 115, 127, 0.2); }
+}
+
+/* ─────────────────── Топбар ─────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 56px;
+  padding-inline: 18px 20px;
+  background: rgba(255, 255, 255, 0.8);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--rose-grad);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.brand-name {
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.06em;
+}
+
+.brand-sep {
+  color: var(--line-strong);
+  font-style: normal;
+}
+
+.brand-salon {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.topbar-status {
+  margin-left: clamp(8px, 3vw, 36px);
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 115, 127, 0.4);
+  background: var(--rose-soft);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rose-deep);
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.topbar-actions .mono b {
+  color: var(--rose-deep);
+  font-weight: 700;
+}
+
+.btn-auto {
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: var(--rose-grad);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(212, 115, 127, 0.7);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s, opacity 0.25s;
+}
+
+.btn-auto:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -12px rgba(212, 115, 127, 0.8);
+}
+
+.btn-auto.is-running {
+  opacity: 0.85;
+}
+
+/* ─────────────────── Каркас ─────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  height: calc(100% - 56px);
+}
+
+.block-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.block-head h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ─────────────────── Телефон ─────────────────── */
+.phone-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 16px;
+}
+
+.phone {
+  width: min(372px, 100%);
+  height: 100%;
+  max-height: 690px;
+  border-radius: 36px;
+  background: var(--bezel);
+  padding: 11px;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.06),
+    0 30px 60px -24px rgba(67, 48, 47, 0.5);
+  flex: none;
+}
+
+.screen {
+  height: 100%;
+  border-radius: 26px;
+  background: var(--screen);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.p-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 18px 4px;
+  font-size: 9.5px;
+  color: var(--ink-2);
+}
+
+.p-notch {
+  width: 74px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bezel);
+}
+
+/* шапка чата */
+.tg-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 9px;
+  background: rgba(255, 255, 255, 0.9);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.tg-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--rose-grad);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  flex: none;
+}
+
+.tg-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tg-who b {
+  font-size: 13.5px;
+}
+
+.tg-who .mono {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--rose-deep);
+}
+
+.tg-who .dot {
+  width: 6px;
+  height: 6px;
+}
+
+.tg-actions {
+  margin-left: auto;
+  font-size: 15px;
+  color: var(--ink-3);
+}
+
+/* чат */
+.chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 12px 14px;
+  background:
+    radial-gradient(220px 140px at 20% 12%, rgba(212, 115, 127, 0.05), transparent 70%),
+    radial-gradient(260px 160px at 85% 88%, rgba(212, 115, 127, 0.05), transparent 70%),
+    var(--screen);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(67, 48, 47, 0.18) transparent;
+}
+
+.day-divider {
+  align-self: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--line);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.msg {
+  max-width: 84%;
+  padding: 8px 11px 7px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  box-shadow: var(--shadow-md);
+  animation: msg-in 0.45s var(--ease);
+}
+
+.msg p + p {
+  margin-top: 4px;
+}
+
+.msg-bot {
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.msg-user {
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  background: var(--rose-grad);
+  color: #fff;
+  font-weight: 600;
+}
+
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(9px); }
+}
+
+.msg .meta {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.msg-user .meta {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* инлайн-клавиатура */
+.tg-kb {
+  align-self: flex-start;
+  max-width: 88%;
+  display: grid;
+  gap: 5px;
+  margin-top: -1px;
+  animation: msg-in 0.45s var(--ease);
+}
+
+.tg-kb.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tg-kb.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.tg-kb-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid rgba(212, 115, 127, 0.5);
+  color: var(--rose-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 2px 8px -4px rgba(212, 115, 127, 0.5);
+  transition: transform 0.18s var(--ease), background-color 0.18s, color 0.18s;
+}
+
+.tg-kb-btn small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.tg-kb-btn:hover {
+  transform: translateY(-1px);
+  background: var(--rose-soft);
+}
+
+.tg-kb-btn.is-tapped {
+  animation: kb-tap 0.5s var(--ease);
+}
+
+@keyframes kb-tap {
+  35% { transform: scale(0.94); background: var(--rose-soft); }
+}
+
+/* карточка подтверждения */
+.card-booking {
+  align-self: flex-start;
+  width: 86%;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid rgba(212, 115, 127, 0.45);
+  box-shadow: 0 14px 30px -16px rgba(212, 115, 127, 0.55);
+  overflow: hidden;
+  animation: msg-in 0.45s var(--ease);
+}
+
+.card-booking header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: var(--rose-soft);
+  border-bottom: 1px solid rgba(212, 115, 127, 0.3);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--rose-deep);
+}
+
+.card-booking .rows {
+  padding: 8px 12px 9px;
+  display: grid;
+  gap: 3px;
+}
+
+.card-booking .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 11.5px;
+}
+
+.card-booking .row span {
+  color: var(--ink-2);
+}
+
+.card-booking .row b {
+  font-weight: 700;
+  text-align: right;
+}
+
+.card-sync {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--screen);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--rose-deep);
+}
+
+/* инпут */
+.tg-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 10px 12px;
+  padding: 9px 13px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--ink-3);
+  flex: none;
+}
+
+.tg-input i {
+  font-style: normal;
+  font-size: 13px;
+}
+
+/* ─────────────────── Календарь ─────────────────── */
+.cal-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 18px 14px;
+  border-left: 1px solid var(--line);
+}
+
+.day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+  flex: none;
+}
+
+.day-tabs button {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: color 0.25s, border-color 0.25s, background-color 0.25s;
+}
+
+.day-tabs button:hover {
+  color: var(--rose-deep);
+  border-color: rgba(212, 115, 127, 0.5);
+}
+
+.day-tabs button.is-active {
+  background: var(--rose-grad);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(212, 115, 127, 0.8);
+}
+
+/* сетка: колонка времени + 3 мастера */
+.cal-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 44px repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.cal-grid .hcell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  background: var(--screen);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.cal-grid .hcell i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--rose-soft);
+  border: 1px solid rgba(212, 115, 127, 0.4);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--rose-deep);
+}
+
+.cal-grid .tcell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--screen);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-2);
+}
+
+.cal-grid .cell {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.cal-grid .row-last,
+.cal-grid .row-last.tcell {
+  border-bottom: 0;
+}
+
+.chip {
+  position: absolute;
+  inset: 4px 5px;
+  border-radius: 7px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 2px 7px;
+  overflow: hidden;
+}
+
+.chip b {
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+}
+
+.chip.is-busy {
+  background: var(--busy-bg);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+}
+
+.chip.is-ours {
+  background: var(--rose-soft);
+  border: 1px solid rgba(212, 115, 127, 0.55);
+  color: var(--rose-deep);
+  animation: chip-land 0.5s var(--ease);
+}
+
+@keyframes chip-land {
+  from { opacity: 0; transform: translateY(-6px) scale(0.92); }
+}
+
+.cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  flex: none;
+}
+
+.cal-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.lg-busy { background: var(--busy-bg); border: 1px solid var(--line-strong); }
+.lg-ours { background: var(--rose-soft); border: 1px solid rgba(212, 115, 127, 0.55); }
+
+/* KPI-строка салона */
+.salon-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 11px;
+  flex: none;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi b {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--rose-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi span {
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+/* ─────────────────── Тосты ─────────────────── */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 240px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bezel);
+  border: 1px solid rgba(212, 115, 127, 0.4);
+  color: #fdf7f4;
+  font-size: 12.5px;
+  box-shadow: 0 16px 40px -12px rgba(67, 48, 47, 0.55);
+  animation: toast-in 0.4s var(--ease);
+}
+
+.toast i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rose);
+  flex: none;
+}
+
+.toast.out {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s, transform 0.35s;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* летящий клон записи */
+.fly-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.fly-chip {
+  position: absolute;
+  border-radius: 7px;
+  background: var(--rose-grad);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  padding: 4px 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 14px 30px -10px rgba(212, 115, 127, 0.85);
+  transition: transform 0.75s var(--ease), opacity 0.75s var(--ease);
+  will-change: transform, opacity;
+}
+
+/* ─────────────────── Адаптив ─────────────────── */
+@media (max-width: 1060px) {
+  .shell {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  body {
+    overflow: auto;
+  }
+
+  .shell {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .phone-side {
+    padding: 14px;
+  }
+
+  .phone {
+    max-height: none;
+    height: 620px;
+  }
+
+  .cal-side {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .cal-grid {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .brand-salon,
+  .topbar-actions .mono {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .salon-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar-status {
+    display: none;
+  }
+}
+
+/* ─────────────────── Reduced motion ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+
+  .dot-live,
+  .tg-kb-btn.is-tapped,
+  .msg,
+  .tg-kb,
+  .card-booking,
+  .chip.is-ours {
+    animation: none;
+  }
+
+  .fly-chip {
+    transition: none;
+  }
+}

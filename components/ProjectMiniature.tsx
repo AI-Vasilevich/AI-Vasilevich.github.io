@@ -9,7 +9,8 @@
 // влетает на полку; mini-pop: тост; mini-stage-1..4: лампы этапов
 // пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram;
 // mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect;
-// mini-src-1..3: обход источников; mini-price: вспышка дельты) без скролла.
+// mini-src-1..3: обход источников; mini-price: вспышка дельты;
+// mini-tap/mini-msg2/mini-event: wizard записи BeautyDesk) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -3326,6 +3327,366 @@ function DataHarvestScene() {
   );
 }
 
+/* BeautyDeskScene — app-режим: статичный кадр бота-записи.
+   Петля: на инлайн-кнопке услуги вспыхивает «нажатие» (mini-tap),
+   ответ клиента появляется в чате и карточка «Запись № 218»
+   (mini-msg2), затем событие приземляется в календаре мастера
+   (mini-event) — без скролла. */
+
+function BeautyDeskScene() {
+  const BG = "#faf4f1";
+  const PANEL = "#ffffff";
+  const SCREEN = "#fdf7f4";
+  const BEZEL = "#2b2225";
+  const INK = "#43302f";
+  const INK2 = "#8a6f6d";
+  const INK3 = "#bda49f";
+  const LINE = "rgba(67,48,47,0.10)";
+  const LINE2 = "rgba(67,48,47,0.20)";
+  const ROSE = "#d4737f";
+  const ROSE_D = "#b9545f";
+  const ROSE_SOFT = "rgba(212,115,127,0.12)";
+  const BUSY = "#f3e6e1";
+
+  const services = [
+    { label: "Стрижка + укладка", sub: "1 800 ₽ · 1,5 ч" },
+    { label: "Окрашивание", sub: "4 500 ₽ · 2,5 ч" },
+    { label: "Маникюр", sub: "2 200 ₽ · 1 ч" },
+    { label: "Уход SPA", sub: "2 800 ₽ · 1,5 ч" },
+  ];
+
+  const lanes = ["Анна", "Мария", "Ольга"];
+
+  /* [мастер, слот, подпись] — предзаполненное расписание */
+  const busyCells: Array<[number, number, string]> = [
+    [0, 0, "Окрашивание"],
+    [1, 2, "Стрижка"],
+    [2, 3, "Маникюр"],
+  ];
+
+  const slotRows = ["10:00", "11:30", "13:00", "14:30"];
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: BG, color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: "rgba(255,255,255,0.8)", paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#e08a94,#d4737f 55%,#c05f6d)", color: "#fff" }}
+        >
+          BD
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]">BEAUTYDESK</span>
+        <span style={{ color: LINE2 }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK2 }}>
+          студия «Локон» · 3 мастера
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(212,115,127,0.4)", backgroundColor: ROSE_SOFT, color: ROSE_D, paddingTop: "0.6%", paddingBottom: "0.6%" }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: ROSE }} />
+            бот онлайн · 24/7
+          </span>
+          <span
+            className="rounded-[2.5px] px-[3.5px] text-[2.6px] font-bold"
+            style={{
+              background: "linear-gradient(135deg,#e08a94,#d4737f 55%,#c05f6d)",
+              color: "#fff",
+              paddingTop: "1%",
+              paddingBottom: "1%",
+              boxShadow: "0 1.5px 3px -1px rgba(212,115,127,0.6)",
+            }}
+          >
+            Авто-демо
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: телефон + календарь */}
+      <div className="flex min-h-0 flex-1">
+        {/* Телефон */}
+        <div className="flex min-h-0 w-[43%] flex-none items-center justify-center" style={{ padding: "2%" }}>
+          <div
+            className="flex h-full w-full flex-col overflow-hidden rounded-[9px]"
+            style={{ backgroundColor: BEZEL, padding: "2.2%", boxShadow: "0 6px 14px -6px rgba(67,48,47,0.5)" }}
+          >
+            <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[6px]" style={{ backgroundColor: SCREEN }}>
+              {/* статус-бар + шапка чата */}
+              <div className="flex flex-none items-center justify-between px-[6%] font-mono text-[1.7px]" style={{ paddingTop: "2.4%", color: INK2 }}>
+                <span>9:41</span>
+                <span>Telegram · LTE</span>
+              </div>
+              <div
+                className="flex flex-none items-center gap-[3px] px-[4%]"
+                style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: "rgba(255,255,255,0.9)", paddingTop: "2.2%", paddingBottom: "2.2%" }}
+              >
+                <span
+                  className="grid h-[7px] w-[7px] flex-none place-items-center rounded-full text-[2.2px] font-extrabold"
+                  style={{ background: "linear-gradient(135deg,#e08a94,#d4737f 55%,#c05f6d)", color: "#fff" }}
+                >
+                  BD
+                </span>
+                <div className="flex min-w-0 flex-col">
+                  <b className="text-[2.6px]">BeautyDesk</b>
+                  <span className="flex items-center gap-[1.5px] font-mono text-[1.8px]" style={{ color: ROSE_D }}>
+                    <i className="mini-blink block h-[1.6px] w-[1.6px] rounded-full" style={{ backgroundColor: ROSE }} />
+                    бот
+                  </span>
+                </div>
+              </div>
+
+              {/* чат */}
+              <div className="flex min-h-0 flex-1 flex-col gap-[2.4%] px-[4%]" style={{ paddingTop: "2.6%", paddingBottom: "2.6%" }}>
+                <span
+                  className="flex-none self-center rounded-full px-[4%] font-mono text-[1.6px] uppercase"
+                  style={{ border: `0.5px solid ${LINE}`, backgroundColor: "rgba(255,255,255,0.85)", letterSpacing: "0.08em", color: INK2, paddingTop: "0.8%", paddingBottom: "0.8%" }}
+                >
+                  сегодня
+                </span>
+
+                {/* бот: приветствие */}
+                <div
+                  className="flex-none self-start rounded-[4px] px-[3%] rounded-bl-[1.5px]"
+                  style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%", boxShadow: "0 1.5px 4px -2px rgba(67,48,47,0.3)" }}
+                >
+                  <p className="text-[2.1px] leading-[1.45]">
+                    Здравствуйте! Это бот студии <b>«Локон»</b> —<br />
+                    запишу к мастеру за минуту, выберите услугу:
+                  </p>
+                </div>
+
+                {/* инлайн-кнопки: услуга → тап на «Окрашивании» */}
+                <div className="grid flex-none grid-cols-2 gap-[2%]">
+                  {services.map((s, i) => (
+                    <span
+                      key={s.label}
+                      className={`relative grid place-items-center rounded-[3px] px-[2%] text-center ${i === 1 ? "mini-tap" : ""}`}
+                      style={{
+                        backgroundColor: PANEL,
+                        border: "0.5px solid rgba(212,115,127,0.5)",
+                        paddingTop: "2.2%",
+                        paddingBottom: "2.2%",
+                        boxShadow: "0 1px 3px -1px rgba(212,115,127,0.5)",
+                      }}
+                    >
+                      <b className="text-[1.95px] font-bold" style={{ color: ROSE_D }}>
+                        {s.label}
+                      </b>
+                      <span className="font-mono text-[1.5px]" style={{ color: INK2 }}>
+                        {s.sub}
+                      </span>
+                      {i === 1 ? (
+                        /* кольцо нажатия (фазы 0–16%) */
+                        <i
+                          className="absolute inset-0 rounded-[3px]"
+                          style={{
+                            border: "0.8px solid rgba(212,115,127,0.9)",
+                            backgroundColor: ROSE_SOFT,
+                            animationDuration: "9s",
+                            willChange: "opacity",
+                          }}
+                        />
+                      ) : null}
+                    </span>
+                  ))}
+                </div>
+
+                {/* ответ клиента + карточка записи (появляются, mini-msg2) */}
+                <div
+                  className="mini-msg2 flex-none self-end rounded-[4px] rounded-br-[1.5px] px-[3%]"
+                  style={{
+                    background: "linear-gradient(135deg,#e08a94,#d4737f 55%,#c05f6d)",
+                    color: "#fff",
+                    paddingTop: "2%",
+                    paddingBottom: "2%",
+                    animationDuration: "9s",
+                    willChange: "transform, opacity",
+                  }}
+                >
+                  <b className="text-[2.1px]">Окрашивание</b>
+                </div>
+
+                <div
+                  className="mini-msg2 flex-none w-[92%] self-start overflow-hidden rounded-[4px]"
+                  style={{
+                    backgroundColor: PANEL,
+                    border: "0.5px solid rgba(212,115,127,0.45)",
+                    boxShadow: "0 2px 5px -2px rgba(212,115,127,0.55)",
+                    animationDuration: "9s",
+                    willChange: "transform, opacity",
+                  }}
+                >
+                  <div
+                    className="flex items-center gap-[2px] px-[3%] text-[2.2px] font-extrabold"
+                    style={{ backgroundColor: ROSE_SOFT, borderBottom: "0.5px solid rgba(212,115,127,0.3)", color: ROSE_D, paddingTop: "2%", paddingBottom: "2%" }}
+                  >
+                    ✓ Запись № 218
+                  </div>
+                  <div className="flex flex-col gap-[0.8%] px-[3%]" style={{ paddingTop: "2%", paddingBottom: "2%" }}>
+                    {[
+                      ["услуга", "Окрашивание · 4 500 ₽"],
+                      ["мастер", "Анна · топ-стилист"],
+                      ["когда", "сегодня, 11 ноября · 13:00"],
+                    ].map(([k, v]) => (
+                      <div key={k} className="flex items-center justify-between gap-[6px] text-[1.9px]">
+                        <span style={{ color: INK2 }}>{k}</span>
+                        <b className="text-right">{v}</b>
+                      </div>
+                    ))}
+                  </div>
+                  <div
+                    className="px-[3%] font-mono text-[1.6px]"
+                    style={{ borderTop: `0.5px solid ${LINE}`, backgroundColor: SCREEN, color: ROSE_D, paddingTop: "1.6%", paddingBottom: "1.6%" }}
+                  >
+                    ✓ событие создано в Google Calendar
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Календарь мастеров */}
+        <div className="flex min-w-0 flex-1 flex-col px-[2.2%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          <div className="flex flex-none items-baseline justify-between">
+            <span className="text-[2.9px] font-bold">Расписание мастеров</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK2 }}>
+              свободных окон: 8
+            </span>
+          </div>
+          <span className="flex-none font-mono text-[1.8px]" style={{ color: INK3 }}>
+            Google Calendar · синхронизация ✓
+          </span>
+
+          {/* табы дней */}
+          <div className="flex flex-none items-center gap-[2%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+            {["Сегодня · 11.11", "Завтра · 12.11", "Пт · 13.11"].map((t, i) => (
+              <span
+                key={t}
+                className="rounded-full px-[3.4%] text-[1.9px] font-semibold"
+                style={
+                  i === 0
+                    ? {
+                        background: "linear-gradient(135deg,#e08a94,#d4737f 55%,#c05f6d)",
+                        color: "#fff",
+                        paddingTop: "1.4%",
+                        paddingBottom: "1.4%",
+                        boxShadow: "0 1.5px 3px -1px rgba(212,115,127,0.7)",
+                      }
+                    : { backgroundColor: PANEL, border: `0.5px solid ${LINE2}`, color: INK2, paddingTop: "1.4%", paddingBottom: "1.4%" }
+                }
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+
+          {/* сетка: время + 3 мастера */}
+          <section
+            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[3px]"
+            style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}`, boxShadow: "0 2px 6px -3px rgba(67,48,47,0.3)" }}
+          >
+            <div
+              className="flex flex-none items-center px-[2.6%] font-mono text-[1.7px] uppercase"
+              style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: SCREEN, paddingTop: "2%", paddingBottom: "2%", letterSpacing: "0.1em", color: INK2 }}
+            >
+              <span className="w-[14%] flex-none">время</span>
+              {lanes.map((n) => (
+                <span key={n} className="flex flex-1 items-center justify-center gap-[2px]">
+                  <i
+                    className="grid h-[3.6px] w-[3.6px] flex-none place-items-center rounded-full text-[1.7px] font-bold not-italic"
+                    style={{ backgroundColor: ROSE_SOFT, border: "0.5px solid rgba(212,115,127,0.4)", color: ROSE_D }}
+                  >
+                    {n[0]}
+                  </i>
+                  {n}
+                </span>
+              ))}
+            </div>
+
+            {slotRows.map((t, s) => (
+              <div
+                key={t}
+                className="flex flex-1 items-stretch"
+                style={{ borderBottom: s === slotRows.length - 1 ? "none" : `0.5px solid ${LINE}` }}
+              >
+                <span
+                  className="flex w-[14%] flex-none items-center justify-end px-[2.6%] font-mono text-[1.7px]"
+                  style={{ backgroundColor: SCREEN, color: INK2, borderRight: `0.5px solid ${LINE}` }}
+                >
+                  {t}
+                </span>
+                {lanes.map((n, m) => {
+                  const busy = busyCells.find(([bm, bs]) => bm === m && bs === s);
+                  return (
+                    <div
+                      key={n}
+                      className="relative min-w-0 flex-1"
+                      style={{ borderLeft: `0.5px solid ${LINE}` }}
+                    >
+                      {busy ? (
+                        <div
+                          className="absolute inset-0 flex flex-col justify-center gap-[0.6px] overflow-hidden rounded-[2px] px-[7%]"
+                          style={{ inset: "7% 4%", backgroundColor: BUSY, border: `0.5px solid ${LINE}` }}
+                        >
+                          <b className="truncate text-[1.85px] font-semibold" style={{ color: INK2 }}>
+                            {busy[2]}
+                          </b>
+                          <span className="font-mono text-[1.5px]" style={{ color: INK3 }}>
+                            занято
+                          </span>
+                        </div>
+                      ) : null}
+                      {m === 0 && s === 1 ? (
+                        /* наша запись — приземляется после wizard (mini-event) */
+                        <div
+                          className="mini-event absolute flex flex-col justify-center gap-[0.6px] overflow-hidden rounded-[2px] px-[7%]"
+                          style={{
+                            inset: "7% 4%",
+                            backgroundColor: ROSE_SOFT,
+                            border: "0.5px solid rgba(212,115,127,0.55)",
+                            animationDuration: "9s",
+                            willChange: "transform, opacity",
+                          }}
+                        >
+                          <b className="truncate text-[1.85px] font-bold" style={{ color: ROSE_D }}>
+                            Окрашивание
+                          </b>
+                          <span className="font-mono text-[1.5px]" style={{ color: ROSE_D }}>
+                            № 218
+                          </span>
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </section>
+
+          {/* легенда */}
+          <div className="flex flex-none items-center gap-[5px] font-mono text-[1.8px]" style={{ paddingTop: "2.2%", color: INK2 }}>
+            <i className="block h-[2.6px] w-[2.6px] rounded-[1px] not-italic" style={{ backgroundColor: BUSY, border: `0.5px solid ${LINE2}` }} />
+            занято
+            <span>·</span>
+            <i className="block h-[2.6px] w-[2.6px] rounded-[1px] not-italic" style={{ backgroundColor: ROSE_SOFT, border: "0.5px solid rgba(212,115,127,0.55)" }} />
+            запись из бота
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -3338,11 +3699,12 @@ const SCENES: Record<string, ComponentType> = {
   "garageflow": GarageFlowScene,
   "pipe-connect": PipeConnectScene,
   "data-harvest": DataHarvestScene,
+  "beautydesk-bot": BeautyDeskScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest", "beautydesk-bot"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

@@ -131,6 +131,21 @@
   с ротацией прокси и сценарной капчей Cloudflare («решена»), живые
   дельты в таблице (flash-down/flash-up), пересчёт нашей позиции,
   ручной цикл + автопетля 20 с, KPI-строка мониторинга.
+- Демо BeautyDesk — `Works/BeautyDesk/` — источник; рабочая копия
+  `public/works/beautydesk-bot/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/beautydesk-bot/index.html`, `demoLabel` и
+  `demoBg: #faf4f1` в `data/projects.ts`. Миниатюра —
+  `BeautyDeskScene`, седьмой app-режим (в `APP_MODES`): телефон-чат
+  с wizard + календарь мастеров; петля `mini-tap` (кольцо нажатия
+  на инлайн-кнопке) → `mini-msg2` (ответ клиента + карточка
+  «Запись № 218») → `mini-event` (событие приземляется в календаре).
+  Палитра «пудра и роза»: светлый тёплый #faf4f1 + роза #d4737f —
+  восьмой тип UI (…→ радар мониторинга → телефон-wizard).
+  Фишки уникальны: реально кликабельный wizard записи (услуга →
+  мастер → день → слот → карточка), событие физически летит из чата
+  в ячейку календаря (клон + transform), календарь с занятостью и
+  подсчётом окон, авто-демо с возвратом ручного клика, сквозная
+  нумерация записей, edge-сценарий «всё занято».
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -193,13 +208,14 @@
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
    `/projects/garageflow` → 200; `/projects/pipe-connect` → 200;
-   `/projects/data-harvest` → 200;
+   `/projects/data-harvest` → 200; `/projects/beautydesk-bot` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
    `/works/bookshelf/index.html` → 200; `/works/garageflow/index.html`
    → 200; `/works/pipe-connect/index.html` → 200;
-   `/works/data-harvest/index.html` → 200; все `/works/<slug>` без
+   `/works/data-harvest/index.html` → 200;
+   `/works/beautydesk-bot/index.html` → 200; все `/works/<slug>` без
    `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
@@ -211,7 +227,9 @@
    «GARAGEFLOW», «Лог прогона», «Сводка за вчера», `mini-stage-1`;
    для pipe-connect: «PIPECONNECT», «воронка «Оптовые продажи»»,
    `mini-deal`, `mini-reply`; для data-harvest: «DATAHARVEST»,
-   «Мониторинг цен», `mini-src-1`, `mini-price`).
+   «Мониторинг цен», `mini-src-1`, `mini-price`; для beautydesk-bot:
+   «BEAUTYDESK», «Расписание мастеров», `mini-tap`, `mini-msg2`,
+   `mini-event`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -325,3 +343,15 @@
   статичен, «обновление» читается подсветкой. Опасность рядом типов:
   радар-таблица ≠ дашборд StockEye — KPI здесь строка-футер (3 числа),
   не карточки, а главная зона — обход источников, не графики.
+- 2026-11-11: кейс 10 (BeautyDesk) — первый bots-кейс, телефон-wizard:
+  интерактивный демо-скрипт и статичная сцена описывают ОДИН сценарий
+  двумя слоями. В демо полёт записи — клон чипа с measured-координатами
+  (getBoundingClientRect источника и цели), в сцене — честный
+  translateY-чип на месте приземления (mini-event): координатная
+  математика в миниатюре не нужна, «полёт» читается от появления
+  чипа в ячейке + выезда карточки в чате. Фазы согласованы с
+  клавиатурой: тап по кнопке (0–16%) раньше ответа клиента (16–28%),
+  тот раньше чипа в календаре (36–46%) — петля «нажал → подтвердилось
+  → событие в календаре». Программные клики авто-демо должны глушить
+  стоп-флаг ручного клика (suppressStop), иначе автопилот убивает
+  сам себя на первом же нажатии.

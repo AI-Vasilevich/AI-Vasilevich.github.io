@@ -182,7 +182,10 @@ body {
   .mini-src-1,
   .mini-src-2,
   .mini-src-3,
-  .mini-price {
+  .mini-price,
+  .mini-tap,
+  .mini-msg2,
+  .mini-event {
     animation: none !important;
   }
 }
@@ -461,6 +464,42 @@ body {
   animation-play-state: paused;
   will-change: opacity;
 }
+/* Wizard BeautyDesk: mini-tap — «нажатие» инлайн-кнопки услуги
+   (кольцо поверх кнопки вспыхивает в начале цикла), mini-msg2 —
+   ответ клиента и карточка «Запись № 218» выезжают в чат,
+   mini-event — событие приземляется в календаре мастера.
+   Фазы: тап 0–16% → чат 16–28% → календарь 36–46%,
+   сброс каскадом 88–100%. */
+@keyframes mini-tap {
+  0%, 3% { opacity: 0; }
+  7%, 14% { opacity: 1; }
+  22%, 100% { opacity: 0; }
+}
+.mini-tap {
+  animation: mini-tap 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: opacity;
+}
+@keyframes mini-msg2 {
+  0%, 16% { opacity: 0; transform: translateY(6px); }
+  28%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(4px); }
+}
+.mini-msg2 {
+  animation: mini-msg2 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-event {
+  0%, 36% { opacity: 0; transform: translateY(-5px); }
+  46%, 86% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(-3px); }
+}
+.mini-event {
+  animation: mini-event 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -483,7 +522,10 @@ body {
 [data-mini-scroll].is-visible .mini-src-1,
 [data-mini-scroll].is-visible .mini-src-2,
 [data-mini-scroll].is-visible .mini-src-3,
-[data-mini-scroll].is-visible .mini-price {
+[data-mini-scroll].is-visible .mini-price,
+[data-mini-scroll].is-visible .mini-tap,
+[data-mini-scroll].is-visible .mini-msg2,
+[data-mini-scroll].is-visible .mini-event {
   animation-play-state: running;
 }
 
