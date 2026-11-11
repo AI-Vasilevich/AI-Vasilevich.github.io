@@ -1,0 +1,721 @@
+/* ═══════════════════════════════════════════════════════════════
+   PipeConnect — шлюз CRM ↔ мессенджеры (живой интерфейс)
+   Палитра «полночь + лаванда»: тёмный чернильно-фиолетовый #14122b
+   + панели #1c1937 + лаванда #a78bfa + розовый доставки #f472b6.
+   Уникален для кейсов 1–8: полночный фиолетовый нигде не встречался.
+   Шрифты: Inter (UI), JetBrains Mono (метки, журнал).
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg: #14122b;
+  --panel: #1c1937;
+  --panel-2: #171430;
+  --chat-bg: #120f24;
+  --bubble-in: #241f42;
+  --bubble-out: #2c2454;
+  --ink: #f2f1f7;
+  --ink-2: #b8b4cc;
+  --ink-3: #7d7899;
+  --line: rgba(242, 241, 247, 0.12);
+  --line-strong: rgba(242, 241, 247, 0.22);
+  --lav: #a78bfa;
+  --lav-deep: #8b6cf0;
+  --lav-soft: rgba(167, 139, 250, 0.14);
+  --pink: #f472b6;
+  --live: #4ade80;
+  --red: #f87171;
+
+  --font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --shadow-md: 0 8px 24px -10px rgba(6, 4, 16, 0.85);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ─────────────────── Сброс ─────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  background:
+    radial-gradient(760px 360px at 88% -6%, rgba(167, 139, 250, 0.09), transparent 60%),
+    radial-gradient(600px 320px at -2% 110%, rgba(244, 114, 182, 0.05), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lav);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot-live {
+  background: var(--live);
+  animation: dot-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  50% { box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.16); }
+}
+
+/* ─────────────────── Топбар ─────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 56px;
+  padding-inline: 18px 20px;
+  background: rgba(23, 20, 48, 0.85);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+  position: relative;
+  z-index: 40;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #a78bfa, #8b6cf0);
+  color: #17122e;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.brand-name {
+  font-weight: 800;
+  font-size: 14.5px;
+  letter-spacing: 0.06em;
+}
+
+.brand-sep {
+  color: var(--line-strong);
+  font-style: normal;
+}
+
+.brand-workspace {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.topbar-status {
+  margin-left: clamp(8px, 3vw, 36px);
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.08);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--live);
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.lead-count b {
+  color: var(--lav);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-msg {
+  padding: 8px 14px;
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, #a78bfa, #8b6cf0);
+  color: #17122e;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px -12px rgba(167, 139, 250, 0.7);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s, opacity 0.25s;
+}
+
+.btn-msg:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px -12px rgba(167, 139, 250, 0.8);
+}
+
+.btn-msg:disabled {
+  opacity: 0.65;
+  cursor: default;
+  transform: none;
+}
+
+/* ─────────────────── Каркас ─────────────────── */
+.shell {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  height: calc(100% - 56px);
+}
+
+/* ─────────────────── WhatsApp-чат ─────────────────── */
+.chat-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--chat-bg);
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(28, 25, 55, 0.7);
+}
+
+.chat-ava {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f472b6, #a78bfa);
+  color: #17122e;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.chat-who {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chat-name .mono {
+  font-weight: 400;
+}
+
+.chat-sub {
+  font-size: 10px;
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 14px 10px;
+  background:
+    radial-gradient(320px 160px at 20% 0%, rgba(167, 139, 250, 0.05), transparent 70%),
+    var(--chat-bg);
+}
+
+.day-mark {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(28, 25, 55, 0.85);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-3);
+}
+
+.bubble {
+  position: relative;
+  max-width: 88%;
+  padding: 7px 11px 6px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  box-shadow: 0 4px 12px -6px rgba(6, 4, 16, 0.8);
+}
+
+.bubble.in {
+  align-self: flex-start;
+  background: var(--bubble-in);
+  border: 1px solid var(--line);
+  border-top-left-radius: 3px;
+}
+
+.bubble.out {
+  align-self: flex-end;
+  background: var(--bubble-out);
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-top-right-radius: 3px;
+}
+
+.bubble .ticks {
+  display: block;
+  text-align: right;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  color: var(--ink-3);
+}
+
+.bubble .ticks.out-t {
+  color: var(--pink);
+}
+
+.bubble.born {
+  animation: bubble-born 0.5s var(--ease);
+}
+
+@keyframes bubble-born {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+
+.chat-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px 14px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.chat-input i {
+  color: var(--lav);
+  font-style: normal;
+  font-size: 13px;
+}
+
+/* ─────────────────── CRM ─────────────────── */
+.crm-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px 18px 14px;
+  background: var(--panel-2);
+}
+
+.crm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.crm-head h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.crm-head .mono {
+  margin-top: 2px;
+}
+
+/* воронка */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  flex: none;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.col-head h2 {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.col-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 10px 11px;
+  min-height: 118px;
+}
+
+.deal {
+  padding: 8px 11px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.deal-name {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.deal-name .mono {
+  font-weight: 400;
+  font-size: 9.5px;
+}
+
+.deal-sum {
+  margin-top: 2px;
+  font-size: 10.5px;
+}
+
+.deal.born {
+  animation: deal-born 0.6s var(--ease);
+}
+
+@keyframes deal-born {
+  from { opacity: 0; transform: translateY(-12px) scale(0.95); }
+}
+
+.deal .badge-auto {
+  float: right;
+}
+
+/* бейдж автолида */
+.badge-auto {
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--lav-soft);
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  color: var(--lav);
+}
+
+/* карточка сделки */
+.deal-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.panel-title h2 {
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 12px;
+  padding: 11px 14px 13px;
+}
+
+.panel-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 7px;
+}
+
+.sync-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feed-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--ink-2);
+  padding: 6px 9px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.feed-line i {
+  font-style: normal;
+  color: var(--live);
+  font-weight: 700;
+}
+
+.feed-line.ok {
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+.feed-line.born {
+  animation: feed-born 0.4s var(--ease);
+}
+
+@keyframes feed-born {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.typing {
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--lav);
+}
+
+.tdots i {
+  animation: tdot 1.2s ease-in-out infinite;
+}
+
+.tdots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.tdots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes tdot {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+.deal-info {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.deal-info li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.deal-info li:last-child {
+  border-bottom: 0;
+}
+
+.deal-info span {
+  color: var(--ink-3);
+}
+
+.deal-info b {
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* ─────────────────── Тосты ─────────────────── */
+.toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 240px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: #100d20;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 12.5px;
+  box-shadow: 0 16px 40px -12px rgba(6, 4, 16, 0.9);
+  animation: toast-in 0.4s var(--ease);
+}
+
+.toast i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lav);
+  flex: none;
+}
+
+.toast.out {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s, transform 0.35s;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* ─────────────────── Адаптив ─────────────────── */
+@media (max-width: 1060px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-side {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .board {
+    grid-template-columns: 1fr;
+  }
+
+  .col-body {
+    min-height: 0;
+  }
+
+  .panel-body {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-workspace,
+  .lead-count {
+    display: none;
+  }
+}
+
+/* ─────────────────── Reduced motion ─────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+
+  .dot-live,
+  .bubble.born,
+  .deal.born,
+  .feed-line.born,
+  .tdots i {
+    animation: none;
+  }
+}

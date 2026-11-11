@@ -7,7 +7,8 @@
 // mini-draw: линия графика дорисовывается; mini-fly-y: строка заказа
 // влетает в ленту; mini-scan: луч скана ISBN; mini-fly-shelf: обложка
 // влетает на полку; mini-pop: тост; mini-stage-1..4: лампы этапов
-// пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram) без скролла.
+// пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram;
+// mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -2855,6 +2856,256 @@ function GarageFlowScene() {
   );
 }
 
+/* PipeConnectScene — app-режим: статичный кадр шлюза CRM ↔ мессенджеры.
+   Петля-сценарий: клиент пишет в WhatsApp (mini-bubble), сообщение
+   само становится сделкой в воронке (mini-deal, бейдж «автолид»),
+   ответ менеджера из CRM улетает в тот же чат (mini-reply) — без
+   скролла страницы. */
+
+function PipeConnectScene() {
+  const INK = "#f2f1f7";
+  const INK2 = "#b8b4cc";
+  const INK3 = "#7d7899";
+  const LINE = "rgba(242,241,247,0.12)";
+  const PANEL = "#1c1937";
+  const PANEL2 = "#171430";
+  const CHAT_BG = "#120f24";
+  const BUBBLE_IN = "#241f42";
+  const BUBBLE_OUT = "#2c2454";
+  const LAV = "#a78bfa";
+  const PINK = "#f472b6";
+  const LIVE = "#4ade80";
+
+  const bubble = (text: string, out = false, extraClass = "") => (
+    <div
+      className={`relative self-${out ? "end" : "start"} max-w-[88%] ${extraClass}`}
+      style={{
+        padding: "2% 3%",
+        borderRadius: "2.5px",
+        borderTopLeftRadius: out ? undefined : "0.5px",
+        borderTopRightRadius: out ? "0.5px" : undefined,
+        alignSelf: out ? "flex-end" : "flex-start",
+        backgroundColor: out ? BUBBLE_OUT : BUBBLE_IN,
+        border: out ? `0.5px solid rgba(167,139,250,0.3)` : `0.5px solid ${LINE}`,
+      }}
+    >
+      <span className="block text-[2.2px] leading-[1.45]" style={{ color: INK }}>
+        {text}
+      </span>
+      <i
+        className="absolute right-[4%] font-mono not-italic text-[1.7px]"
+        style={{ bottom: "2%", color: out ? PINK : INK3 }}
+      >
+        {out ? "✓✓" : ""}
+      </i>
+    </div>
+  );
+
+  const dealCard = (name: string, sum: string, auto = false, extraClass = "") => (
+    <article
+      className={`relative ${extraClass}`}
+      style={{
+        padding: "2% 3%",
+        borderRadius: "2px",
+        border: `0.5px solid ${LINE}`,
+        backgroundColor: PANEL2,
+      }}
+    >
+      {auto ? (
+        <span
+          className="absolute font-mono font-bold uppercase"
+          style={{
+            top: "4%",
+            right: "4%",
+            padding: "0.3px 1.5px",
+            borderRadius: "1px",
+            fontSize: "1.5px",
+            letterSpacing: "0.08em",
+            backgroundColor: "rgba(167,139,250,0.14)",
+            border: "0.4px solid rgba(167,139,250,0.5)",
+            color: LAV,
+          }}
+        >
+          автолид
+        </span>
+      ) : null}
+      <p className="text-[2.2px] font-semibold" style={{ color: INK }}>
+        {name} <span className="font-mono text-[1.8px]" style={{ color: INK3 }}>· WhatsApp</span>
+      </p>
+      <p className="font-mono text-[1.9px]" style={{ color: INK2, marginTop: "0.8px" }}>
+        {sum}
+      </p>
+    </article>
+  );
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: "#14122b", color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#a78bfa,#8b6cf0)", color: "#17122e" }}
+        >
+          PC
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]" style={{ color: INK }}>
+          PIPECONNECT
+        </span>
+        <span style={{ color: "rgba(242,241,247,0.22)" }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          «Тандем-Опт» · отдел продаж
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] py-[0.5%] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(74,222,128,0.35)", backgroundColor: "rgba(74,222,128,0.08)", color: LIVE }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: LIVE }} />
+            вебхуки: 2
+          </span>
+          <span className="font-mono text-[2.2px]" style={{ color: INK3 }}>
+            лидов: <b className="font-bold" style={{ color: LAV }}>12</b>
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: чат + CRM */}
+      <div className="flex min-h-0 flex-1">
+        {/* WhatsApp-чат */}
+        <div
+          className="flex min-h-0 w-[36%] flex-none flex-col"
+          style={{ borderRight: `0.5px solid ${LINE}`, backgroundColor: CHAT_BG }}
+        >
+          <div
+            className="flex flex-none items-center gap-[3px] px-[3%]"
+            style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+          >
+            <span
+              className="grid h-[6px] w-[6px] flex-none place-items-center rounded-full text-[2px] font-bold"
+              style={{ background: "linear-gradient(135deg,#f472b6,#a78bfa)", color: "#17122e" }}
+            >
+              АЛ
+            </span>
+            <span className="text-[2.4px] font-bold">Алина</span>
+            <span className="font-mono text-[1.8px]" style={{ color: INK3 }}>
+              · онлайн
+            </span>
+          </div>
+          <div className="relative flex min-h-0 flex-1 flex-col gap-[3px] px-[4%]" style={{ paddingTop: "3%", paddingBottom: "3%" }}>
+            {bubble("Добрый день! Вы работаете с юрлицами?")}
+            {bubble("Здравствуйте! Да — счёт и закрывающие без проблем.", true)}
+            {/* клиент пишет (фазы 3–9%) */}
+            <div className="mini-bubble flex-none" style={{ willChange: "transform, opacity", animationDuration: "9s" }}>
+              {bubble("Нужны 3 ноутбука для офиса · скидка на объём?")}
+            </div>
+            {/* ответ менеджера из CRM улетает в чат (фазы 25–31%) */}
+            <div className="mini-reply flex-none" style={{ willChange: "transform, opacity", animationDuration: "9s" }}>
+              {bubble("Да — 8% от трёх штук. Подобрать модели?", true)}
+            </div>
+          </div>
+        </div>
+
+        {/* CRM: воронка */}
+        <div className="flex min-w-0 flex-1 flex-col px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          <div className="flex flex-none items-baseline justify-between" style={{ marginBottom: "2%" }}>
+            <span className="text-[2.9px] font-bold">amoCRM · воронка «Оптовые продажи»</span>
+            <span className="font-mono text-[2px]" style={{ color: INK3 }}>
+              синхронизировано 09:41
+            </span>
+          </div>
+          <div className="grid min-h-0 flex-1 grid-cols-3 gap-[2%]">
+            <section
+              className="flex flex-col overflow-hidden rounded-[3px]"
+              style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+            >
+              <div
+                className="flex flex-none items-center justify-between px-[4%]"
+                style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%" }}
+              >
+                <span className="text-[2.3px] font-bold">Новые</span>
+                <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+                  3
+                </span>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col gap-[2px] px-[4%]" style={{ paddingTop: "2.2%", paddingBottom: "3%" }}>
+                {/* сделка создаётся сама из сообщения (фазы 13–19%) */}
+                <div className="mini-deal flex-none" style={{ willChange: "transform, opacity", animationDuration: "9s" }}>
+                  {dealCard("Алина", "214 500 ₽ · ноутбуки × 3", true)}
+                </div>
+                {dealCard("Пётр", "84 000 ₽ · запчасти Hyundai")}
+                {dealCard("Дарья", "41 500 ₽ · кофе-машина × 2")}
+              </div>
+            </section>
+
+            <section
+              className="flex flex-col overflow-hidden rounded-[3px]"
+              style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+            >
+              <div
+                className="flex flex-none items-center justify-between px-[4%]"
+                style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%" }}
+              >
+                <span className="text-[2.3px] font-bold">В работе</span>
+                <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+                  1
+                </span>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col gap-[2px] px-[4%]" style={{ paddingTop: "2.2%", paddingBottom: "3%" }}>
+                {dealCard("Сергей", "128 900 ₽ · стеллажи складские")}
+              </div>
+            </section>
+
+            <section
+              className="flex flex-col overflow-hidden rounded-[3px]"
+              style={{ backgroundColor: PANEL, border: `0.5px solid ${LINE}` }}
+            >
+              <div
+                className="flex flex-none items-center justify-between px-[4%]"
+                style={{ borderBottom: `0.5px solid ${LINE}`, paddingTop: "2%", paddingBottom: "2%" }}
+              >
+                <span className="text-[2.3px] font-bold">Счёт отправлен</span>
+                <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+                  1
+                </span>
+              </div>
+              <div className="flex min-h-0 flex-1 flex-col gap-[2px] px-[4%]" style={{ paddingTop: "2.2%", paddingBottom: "3%" }}>
+                {dealCard("Игорь", "56 300 ₽ · ИБП и батареи")}
+              </div>
+            </section>
+          </div>
+
+          {/* журнал синхронизации */}
+          <div className="flex flex-none items-center gap-[4px]" style={{ marginTop: "2.4%" }}>
+            {["message.received", "deal.created · 1,2 с", "reply.sent"].map((e, i) => (
+              <span
+                key={e}
+                className="flex items-center gap-[2px] rounded-[2px] px-[2.4%] py-[0.8%] font-mono text-[1.9px]"
+                style={{
+                  border: i === 0 ? "0.5px solid rgba(74,222,128,0.3)" : `0.5px solid ${LINE}`,
+                  backgroundColor: PANEL,
+                  color: INK2,
+                }}
+              >
+                <i className="not-italic font-bold" style={{ color: LIVE }}>
+                  ✓
+                </i>
+                {e}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -2865,11 +3116,12 @@ const SCENES: Record<string, ComponentType> = {
   "stockeye": StockEyeScene,
   "bookshelf": BookShelfScene,
   "garageflow": GarageFlowScene,
+  "pipe-connect": PipeConnectScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

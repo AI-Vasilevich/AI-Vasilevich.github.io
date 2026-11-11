@@ -102,6 +102,20 @@
   с таймером и счётчиком, автопрогон каждые 14 с с обратным отсчётом,
   телефон с Telegram-чатом (сводка прилетает после финальной стадии),
   таблица филиалов с «вниманием» по отстающему.
+- Демо PipeConnect — `Works/PipeConnect/` — источник; рабочая копия
+  `public/works/pipe-connect/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/pipe-connect/index.html`, `demoLabel` и
+  `demoBg: #14122b` в `data/projects.ts`. Миниатюра —
+  `PipeConnectScene`, пятый app-режим (в `APP_MODES`): сплит
+  «чат ↔ сделка» с петлёй-сценарием `mini-bubble` (клиент пишет) →
+  `mini-deal` (сделка из сообщения) → `mini-reply` (ответ из CRM
+  в чат) — фазы согласованы с логикой шлюза. Палитра «полночь +
+  лаванда»: чернильно-фиолетовый #14122b + лаванда #a78bfa + розовый
+  доставки #f472b6 — шестой тип UI (…→ пульт пайплайна → сплит
+  чат/сделка). Фишки уникальны: автолид за 1,2 с с бейджем,
+  переписка в карточке сделки, ответ менеджера из CRM улетает в чат
+  (розовые ✓✓), журнал вебхуков ✓-цепочкой, пул из 3 демо-клиентов
+  по кругу, счётчик лидов.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -163,12 +177,13 @@
 2. HTTP: `/` → 200; `/projects/nova-coffee` → 200; `/projects/siberia-legal`
    → 200; `/projects/fitpulse-gym` → 200; `/projects/taskforge` → 200;
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
-   `/projects/garageflow` → 200;
+   `/projects/garageflow` → 200; `/projects/pipe-connect` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
    `/works/bookshelf/index.html` → 200; `/works/garageflow/index.html`
-   → 200; все `/works/<slug>` без `index.html` → 404.
+   → 200; `/works/pipe-connect/index.html` → 200; все `/works/<slug>`
+   без `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
    ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
@@ -176,7 +191,9 @@
    сети», «Оплата сплита»; для stockeye: «STOCKEYE», «Экспорт в
    Excel», «Средний чек», «Категории»; для bookshelf: «BOOKSHELF»,
    «Скан ISBN», «Цель года», `mini-scan`; для garageflow:
-   «GARAGEFLOW», «Конвейер отчёта», «Сводка за вчера», `mini-stage-1`).
+   «GARAGEFLOW», «Лог прогона», «Сводка за вчера», `mini-stage-1`;
+   для pipe-connect: «PIPECONNECT», «воронка «Оптовые продажи»»,
+   `mini-deal`, `mini-reply`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -271,3 +288,13 @@
   opacity, glow статичен. «Боевые» таймстампы лога (09:00:xx) не
   связаны с реальным темпом прогона демо — это две разные шкалы,
   смешивать нельзя.
+- 2026-11-10: кейс 8 (PipeConnect) — второй bizops-кейс, сплит
+  «чат ↔ сделка»: обе стороны шлюза на одном экране (WhatsApp слева,
+  воронка справа). Петля-сценарий из трёх звеньев: фазы keyframes
+  (bubble 3–9% → deal 13–19% → reply 25–31%) задают ПОРЯДОК истории —
+  «клиент написал → вебхук создал сделку → менеджер ответил»; менять
+  одну фазу нельзя без пересмотра соседних. Инверсная лампа (кейс 7)
+  не потребовалась: здесь вспышки не нужны, каждый элемент влетает
+  один раз и висит — петля «история появляется и тает», а не «лампы
+  дышат». Правило кегля: пузырь чата и карточка сделки — разный
+  кегль (2.2 и 2.2/1.9 mono), иначе сплит читается как одна колонка.

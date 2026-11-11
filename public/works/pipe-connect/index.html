@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PipeConnect — интеграция CRM с мессенджерами</title>
+  <meta name="description" content="PipeConnect: сообщение клиента само становится сделкой в amoCRM за 1,2 секунды, переписка синхронизируется в карточку — потерянные заявки исчезли." />
+  <meta name="theme-color" content="#14122b" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a78bfa'/%3E%3Cpath d='M9 12h11a3 3 0 0 1 0 6H12' stroke='%2314122b' stroke-width='2.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M14 15l-3 3 3 3' stroke='%2314122b' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ───────────── Топбар ───────────── -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">PC</span>
+      <span class="brand-name">PIPECONNECT</span>
+      <i class="brand-sep">/</i>
+      <span class="brand-workspace">«Тандем-Опт» · отдел продаж</span>
+    </div>
+
+    <div class="topbar-status">
+      <span class="status-pill"><i class="dot dot-live"></i>вебхуки: 2 подключены</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="lead-count mono">лидов сегодня: <b id="leadCount">12</b></span>
+      <button class="btn-msg" id="msgBtn" type="button">Клиент пишет</button>
+    </div>
+  </header>
+
+  <!-- ───────────── Рабочая зона ───────────── -->
+  <div class="shell">
+
+    <!-- WhatsApp-чат -->
+    <section class="chat-side">
+      <header class="chat-head">
+        <span class="chat-ava">АЛ</span>
+        <div class="chat-who">
+          <p class="chat-name">Алина <i class="mono">· WhatsApp</i></p>
+          <p class="chat-sub mono">клиент · +7 913 002-14-88</p>
+        </div>
+        <span class="mono">онлайн</span>
+      </header>
+
+      <div class="chat" id="chatBox">
+        <p class="day-mark"><span>сегодня</span></p>
+
+        <div class="bubble in old">
+          Добрый день! Вы работаете с юрлицами?
+          <i class="ticks">✓✓ <b>10:42</b></i>
+        </div>
+        <div class="bubble out old">
+          Здравствуйте, Алина! Да, счёт и закрывающие — без проблем.
+          <i class="ticks out-t">✓✓ <b>10:43</b></i>
+        </div>
+
+        <!-- динамика: сообщение клиента + ответ менеджера -->
+      </div>
+
+      <footer class="chat-input">
+        <span>Сообщение…</span>
+        <i aria-hidden="true">➤</i>
+      </footer>
+    </section>
+
+    <!-- CRM -->
+    <main class="crm-side">
+      <header class="crm-head">
+        <div>
+          <h1>amoCRM · воронка «Оптовые продажи»</h1>
+          <p class="mono">шлюз синхронизирует чаты и сделки в обе стороны</p>
+        </div>
+        <span class="mono" id="syncMark">синхронизировано 09:41</span>
+      </header>
+
+      <div class="board">
+        <div class="col" data-col="new">
+          <header class="col-head"><h2>Новые</h2><span class="mono" id="newCount">2</span></header>
+          <div class="col-body" id="colNew">
+            <article class="deal">
+              <p class="deal-name">Пётр <i class="mono">· WhatsApp</i></p>
+              <p class="deal-sum mono">84 000 ₽ · запчасти Hyundai</p>
+            </article>
+            <article class="deal">
+              <p class="deal-name">Дарья <i class="mono">· Telegram</i></p>
+              <p class="deal-sum mono">41 500 ₽ · кофе-машина × 2</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="col" data-col="work">
+          <header class="col-head"><h2>В работе</h2><span class="mono">1</span></header>
+          <div class="col-body">
+            <article class="deal">
+              <p class="deal-name">Сергей <i class="mono">· сайт</i></p>
+              <p class="deal-sum mono">128 900 ₽ · стеллажи складские</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="col" data-col="invoice">
+          <header class="col-head"><h2>Счёт отправлен</h2><span class="mono">1</span></header>
+          <div class="col-body">
+            <article class="deal">
+              <p class="deal-name">Игорь <i class="mono">· WhatsApp</i></p>
+              <p class="deal-sum mono">56 300 ₽ · ИБП и батареи</p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Карточка сделки -->
+      <section class="deal-panel" id="dealPanel">
+        <header class="panel-head">
+          <div class="panel-title">
+            <h2 id="dealTitle">Сделка: Пётр · запчасти Hyundai</h2>
+            <span class="badge-auto" id="dealBadge">автолид</span>
+          </div>
+          <span class="mono">источник: WhatsApp</span>
+        </header>
+
+        <div class="panel-body">
+          <div class="panel-col chat-col">
+            <p class="side-label">переписка в сделке</p>
+            <div class="sync-feed" id="syncFeed">
+              <p class="feed-line ok mono"><i>✓</i> message.received → contact + deal</p>
+              <p class="feed-line mono" id="feedSync" hidden><i>✓</i> переписка прикреплена к сделке</p>
+              <p class="feed-line mono" id="feedReply" hidden><i>✓</i> reply.sent → доставлено в чат</p>
+            </div>
+            <div class="typing mono" id="typing" hidden>менеджер печатает<span class="tdots"><i>.</i><i>.</i><i>.</i></span></div>
+          </div>
+
+          <div class="panel-col info-col">
+            <p class="side-label">карточка</p>
+            <ul class="deal-info">
+              <li><span>телефон</span><b>+7 913 002-14-88</b></li>
+              <li><span>канал</span><b>WhatsApp → шлюз</b></li>
+              <li><span>создана</span><b>автоматически · 1,2 с</b></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Тосты -->
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -175,7 +175,10 @@ body {
   .mini-stage-3,
   .mini-stage-4,
   .mini-log,
-  .mini-msg {
+  .mini-msg,
+  .mini-bubble,
+  .mini-deal,
+  .mini-reply {
     animation: none !important;
   }
 }
@@ -379,6 +382,45 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* Сценарий PipeConnect «сообщение → сделка → ответ»: фазы следуют
+   логике шлюза — клиент пишет (3–9%), вебхук создаёт сделку (13–19%),
+   ответ менеджера улетает в чат (25–31%). */
+@keyframes mini-bubble {
+  0%, 2% { transform: translateY(60%) scale(0.94); opacity: 0; }
+  3%, 9% { transform: translateY(0) scale(1); opacity: 1; }
+  82% { transform: translateY(0) scale(1); opacity: 1; }
+  88% { transform: translateY(20%) scale(0.97); opacity: 0; }
+  88.01%, 100% { transform: translateY(60%) scale(0.94); opacity: 0; }
+}
+.mini-bubble {
+  animation: mini-bubble 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-deal {
+  0%, 12% { transform: translateY(-160%); opacity: 0; }
+  13%, 19% { transform: translateY(0); opacity: 1; }
+  84% { transform: translateY(0); opacity: 1; }
+  90% { transform: translateY(0); opacity: 0; }
+  90.01%, 100% { transform: translateY(-160%); opacity: 0; }
+}
+.mini-deal {
+  animation: mini-deal 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-reply {
+  0%, 24% { transform: translateY(60%) scale(0.94); opacity: 0; }
+  25%, 31% { transform: translateY(0) scale(1); opacity: 1; }
+  86% { transform: translateY(0) scale(1); opacity: 1; }
+  92% { transform: translateY(20%) scale(0.97); opacity: 0; }
+  92.01%, 100% { transform: translateY(60%) scale(0.94); opacity: 0; }
+}
+.mini-reply {
+  animation: mini-reply 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -394,7 +436,10 @@ body {
 [data-mini-scroll].is-visible .mini-stage-3,
 [data-mini-scroll].is-visible .mini-stage-4,
 [data-mini-scroll].is-visible .mini-log,
-[data-mini-scroll].is-visible .mini-msg {
+[data-mini-scroll].is-visible .mini-msg,
+[data-mini-scroll].is-visible .mini-bubble,
+[data-mini-scroll].is-visible .mini-deal,
+[data-mini-scroll].is-visible .mini-reply {
   animation-play-state: running;
 }
 
