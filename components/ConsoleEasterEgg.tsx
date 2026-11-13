@@ -3,6 +3,7 @@
 // Пасхалка: консоль браузера для тех, кто открывает DevTools.
 
 import { useEffect } from "react";
+import { CONTACTS } from "@/config/contacts";
 
 export default function ConsoleEasterEgg() {
   useEffect(() => {
@@ -16,11 +17,11 @@ export default function ConsoleEasterEgg() {
       "   ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝     ╚═╝   \n" +
       "   БАЗА + ИИ = РЕЗУЛЬТАТ\n" +
       "   Даниил Тимошин — вайбкодер\n" +
-      "   TG: @PLACEHOLDER · MAX: PLACEHOLDER\n";
+      `   TG: ${CONTACTS.telegram.handle} · MAX: ${CONTACTS.max.handle}\n`;
 
     console.log(art, "color:#c8ccd4; font-family:monospace; font-size:12px; line-height:1.2;");
     console.log(
-      "%cЕсли ты открыл консоль — значит, интересно, как это устроено. Я тоже так делаю. Напиши, обсудим стек. → @PLACEHOLDER",
+      `%cЕсли ты открыл консоль — значит, интересно, как это устроено. Я тоже так делаю. Напиши, обсудим стек. → ${CONTACTS.telegram.handle}`,
       "background:#050505; color:#f4f1ea; border:1px solid #c8ccd4; padding:8px 12px; font-size:12px;"
     );
   }, []);

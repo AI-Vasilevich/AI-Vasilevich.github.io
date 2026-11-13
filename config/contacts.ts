@@ -1,20 +1,20 @@
-// TODO: ЗАМЕНИ ПЛЕЙСХОЛДЕРЫ НА РЕАЛЬНЫЕ КОНТАКТЫ — только этот файл, дальше они подтянутся по всему сайту.
+// Контакты — единственное место правки, дальше они подтягиваются по всему сайту.
 
 export const CONTACTS = {
   telegram: {
     label: "Telegram",
-    handle: "@PLACEHOLDER",
-    url: "https://t.me/PLACEHOLDER",
+    handle: "@Player_42NK",
+    url: "https://t.me/Player_42NK",
   },
   max: {
     label: "MAX",
-    handle: "PLACEHOLDER",
-    url: "https://max.ru/PLACEHOLDER",
+    handle: "@Player_42NK",
+    url: "https://max.ru/u/f9LHodD0cOIBHZnJs1_y_YeHvo6xsSSpZ0gmbbQobQUsXBWdLb5rkonkbI4",
   },
   phone: {
     label: "Телефон",
-    handle: "+7 (___) ___-__-__",
-    url: "tel:+70000000000",
+    handle: "+7 (905) 958-87-46",
+    url: "tel:+79059588746",
   },
 } as const;
 

@@ -1,6 +1,6 @@
 "use client";
 
-// 09 / ФУТЕР — гигантский призыв, магнитная кнопка, контакты-плейсхолдеры.
+// 09 / ФУТЕР — гигантский призыв, магнитная кнопка, контакт-пилюли.
 // Реальные контакты редактируются в config/contacts.ts (одном месте).
 
 import { useEffect, useRef, useState } from "react";
@@ -113,7 +113,7 @@ export default function FooterSection() {
         </div>
 
         <motion.p data-footer-fade className="mt-8 text-center font-mono text-[10px] tracking-[0.25em] text-white/25">
-          ⌁ ЭТО ПЛЕЙСХОЛДЕРЫ. РЕАЛЬНЫЕ КОНТАКТЫ — В config/contacts.ts
+          ⌁ ПИШИТЕ НАПРЯМУЮ — ОТВЕЧАЮ ЛИЧНО, БЕЗ МЕНЕДЖЕРОВ И БОТОВ
         </motion.p>
       </div>
 

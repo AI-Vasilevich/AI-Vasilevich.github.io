@@ -159,7 +159,7 @@ export default function Navbar() {
                 </motion.button>
               ))}
               <motion.p variants={itemVariants} className="mt-10 font-mono text-[11px] tracking-[0.2em] text-white/40">
-                {CONTACTS.telegram.handle} · {CONTACTS.max.handle}
+                {CONTACTS.telegram.handle} · {CONTACTS.phone.handle}
               </motion.p>
             </motion.nav>
           </motion.div>
