@@ -1,6 +1,7 @@
 "use client";
 
-// Кастомный курсор: белая точка + золотое кольцо с инерцией.
+// Кастомный курсор: белые точка и кольцо с mix-blend-difference —
+// сами инвертируются на «бумажных» мирах (фотонегатив).
 // Хук usePointerFine() выставляется после монтирования → эффект
 // перезапускается с deps [fine], когда флаг меняется; к тому моменту
 // DOM уже отрисован, рефки валидны (та же схема, что у AmbientGlow).
@@ -92,13 +93,13 @@ export default function Cursor() {
         ref={dotRef}
         aria-hidden
         className="pointer-events-none fixed left-0 top-0 h-2.5 w-2.5 rounded-full bg-white"
-        style={{ marginLeft: -5, marginTop: -5, opacity: 0, zIndex: 9999 }}
+        style={{ marginLeft: -5, marginTop: -5, opacity: 0, zIndex: 9999, mixBlendMode: "difference" }}
       />
       <div
         ref={ringRef}
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 h-11 w-11 rounded-full border border-gold bg-gold/10"
-        style={{ marginLeft: -22, marginTop: -22, opacity: 0, zIndex: 9999 }}
+        className="pointer-events-none fixed left-0 top-0 h-11 w-11 rounded-full border border-white"
+        style={{ marginLeft: -22, marginTop: -22, opacity: 0, zIndex: 9999, mixBlendMode: "difference" }}
       />
     </>
   );

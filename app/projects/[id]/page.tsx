@@ -1,7 +1,8 @@
 "use client";
 
 // Страница отдельного кейса: полноценный лендинг с задачей, решением,
-// метриками, стек технологий и миниатюрой сайта.
+// метриками, стек технологий и миниатюрой сайта. Оболочка — общие
+// утилиты цветовой реформы (btn-cta, chrome-метки); сам кейс — своя палитра.
 
 import { useParams } from "next/navigation";
 import { gsap } from "@/lib/gsap";
@@ -30,7 +31,7 @@ export default function ProjectPage() {
       {/* Заголовок кейса */}
       <div className="mb-16 flex items-end justify-between gap-6 md:flex-row md:items-start">
         <div className="max-w-2xl">
-          <p className="font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-gold">
+          <p className="font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-chrome">
             04 / КЕЙСЫ
           </p>
           <h1 className="mt-2 font-display text-[clamp(2.2rem,6vw,4rem)] font-black uppercase leading-[1.05] text-white">
@@ -52,7 +53,7 @@ export default function ProjectPage() {
               href={CONTACTS.telegram.url}
               target="_blank"
               rel="noreferrer"
-              className="btn-gold"
+              className="btn-cta"
             >
               ОБСУДИТЬ ПРОЕКТ <span aria-hidden>→</span>
             </a>
@@ -103,7 +104,7 @@ export default function ProjectPage() {
             <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-          <div className="absolute bottom-5 left-5 font-mono text-[9px] tracking-[0.25em] text-gold/80 uppercase">
+          <div className="absolute bottom-5 left-5 font-mono text-[9px] tracking-[0.25em] text-chrome/80 uppercase">
             {service?.title.toUpperCase()}
           </div>
         </div>
@@ -116,7 +117,7 @@ export default function ProjectPage() {
             key={m.label}
             className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 shadow-xl"
           >
-            <p className="font-mono text-[10px] sm:text-xs font-medium tracking-[0.3em] text-gold/80 uppercase">
+            <p className="font-mono text-[10px] sm:text-xs font-medium tracking-[0.3em] text-chrome/75 uppercase">
               {m.label}
             </p>
             <p className="mt-1 font-display text-[clamp(1.8rem,4vw,3rem)] font-black text-white">
@@ -128,14 +129,14 @@ export default function ProjectPage() {
 
       {/* Стек технологий */}
       <div className="mt-16 border-t border-white/10 pt-10">
-        <p className="font-mono text-[11px] font-medium tracking-[0.35em] text-gold/80">
+        <p className="font-mono text-[11px] font-medium tracking-[0.35em] text-chrome/75">
           Стек технологий
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {(project.stack ?? []).map((t) => (
             <span
               key={t}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-[0.15em] text-white/60 hover:border-gold/40 transition-colors"
+              className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[10px] tracking-[0.15em] text-white/60 hover:border-white/40 transition-colors"
             >
               {t}
             </span>
@@ -156,8 +157,8 @@ export default function ProjectPage() {
       </div>
 
       {/* Итог */}
-      <div className="mt-20 rounded-2xl border border-gold/20 bg-[#f7e394]/05 p-10 lg:p-14 shadow-xl">
-        <p className="font-mono text-[11px] font-medium tracking-[0.3em] text-gold/80 uppercase">
+      <div className="mt-20 rounded-2xl border border-white/15 bg-white/[0.03] p-10 lg:p-14 shadow-xl">
+        <p className="font-mono text-[11px] font-medium tracking-[0.3em] text-chrome/75 uppercase">
           Итог
         </p>
         <h2 className="mt-2 font-display text-[clamp(1.8rem,4vw,2.5rem)] font-black text-white">

@@ -25,15 +25,15 @@ interface RenderedLine extends TerminalLine {
 const toneClass: Record<Tone, string> = {
   cmd: "text-white/90",
   ok: "text-chrome/70",
-  gold: "text-gradient-gold font-semibold",
+  gold: "text-gradient-chrome font-semibold",
   dim: "text-white/40",
 };
 
 function LineRow({ line }: { line: RenderedLine }) {
   return (
     <p className={toneClass[line.kind]}>
-      {line.kind === "cmd" && <span aria-hidden className="mr-2 text-gold">$</span>}
-      {line.kind === "ok" && <span aria-hidden className="mr-2 text-gold">✓</span>}
+      {line.kind === "cmd" && <span aria-hidden className="mr-2 text-chrome">$</span>}
+      {line.kind === "ok" && <span aria-hidden className="mr-2 text-chrome">✓</span>}
       {line.text}
     </p>
   );
@@ -42,10 +42,10 @@ function LineRow({ line }: { line: RenderedLine }) {
 function PartialRow({ kind, text }: { kind: Tone; text: string }) {
   return (
     <p className={toneClass[kind]}>
-      {kind === "cmd" && <span aria-hidden className="mr-2 text-gold">$</span>}
-      {kind === "ok" && <span aria-hidden className="mr-2 text-gold">✓</span>}
+      {kind === "cmd" && <span aria-hidden className="mr-2 text-chrome">$</span>}
+      {kind === "ok" && <span aria-hidden className="mr-2 text-chrome">✓</span>}
       {text}
-      <span aria-hidden className="type-caret ml-0.5 inline-block align-middle font-mono text-gold">
+      <span aria-hidden className="type-caret ml-0.5 inline-block align-middle font-mono text-chrome">
         ▌
       </span>
     </p>
@@ -139,7 +139,7 @@ export default function TerminalWindow({ start, className }: { start: boolean; c
   return (
     <div
       aria-hidden
-      className={`pointer-events-none flex select-none flex-col overflow-hidden rounded-xl border border-white/12 bg-ink/75 shadow-[0_0_60px_-20px_rgba(232,193,90,0.25)] backdrop-blur-md ${className ?? ""}`}
+      className={`pointer-events-none flex select-none flex-col overflow-hidden rounded-xl border border-white/12 bg-ink/75 shadow-[0_0_60px_-20px_rgba(200,204,212,0.2)] backdrop-blur-md ${className ?? ""}`}
     >
       {/* Тайтлбар */}
       <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
@@ -149,13 +149,13 @@ export default function TerminalWindow({ start, className }: { start: boolean; c
         <span className="ml-2 truncate font-mono text-[10px] tracking-[0.2em] text-white/45">
           {TERMINAL_TITLE}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[9px] tracking-[0.15em] text-gold/80">
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 font-mono text-[9px] tracking-[0.15em] text-chrome/80">
           <span className="relative flex h-1.5 w-1.5">
             <span
               aria-hidden
-              className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60 motion-reduce:animate-none"
+              className="absolute inline-flex h-full w-full animate-ping rounded-full bg-chrome opacity-60 motion-reduce:animate-none"
             />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-gold" />
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-chrome" />
           </span>
           ONLINE
         </span>
@@ -176,8 +176,8 @@ export default function TerminalWindow({ start, className }: { start: boolean; c
         {done && !partial && (
           <>
             <p className="text-white/70">
-              <span aria-hidden className="mr-2 text-gold">$</span>
-              <span aria-hidden className="type-caret inline-block align-middle font-mono text-gold">
+              <span aria-hidden className="mr-2 text-chrome">$</span>
+              <span aria-hidden className="type-caret inline-block align-middle font-mono text-chrome">
                 ▌
               </span>
             </p>

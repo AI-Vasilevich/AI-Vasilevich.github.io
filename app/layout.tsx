@@ -21,7 +21,9 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
-      <body className="bg-ink font-body text-[#f4f1ea]">
+      {/* Фон красит html (globals.css) + подложка WorldBackground —
+          body прозрачен, иначе накроет «бумажный» слой (z-index: -1) */}
+      <body className="font-body text-[#f4f1ea]">
         {/* Шрифты с кириллицей (React 19 поднимет их в <head>) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

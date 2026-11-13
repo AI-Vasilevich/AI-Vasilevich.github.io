@@ -16,7 +16,7 @@ export default function FaqSection() {
           <p className="section-label mb-6">08 / ВОПРОСЫ</p>
           <h2 className="font-display text-[clamp(1.4rem,2.6vw,2.25rem)] font-black uppercase leading-[1.15] text-white">
             <span className="block">Спрашивают</span>
-            <span className="block text-gradient-gold">чаще всего</span>
+            <span className="block text-gradient-chrome">чаще всего</span>
           </h2>
           <p className="mt-6 max-w-xs text-sm leading-relaxed text-white/45">
             Не нашёл свой вопрос — напиши в Telegram, отвечу лично и честно.
@@ -33,7 +33,7 @@ export default function FaqSection() {
                   aria-expanded={isOpen}
                   className="group flex w-full items-center gap-5 py-6 text-left"
                 >
-                  <span className={`font-mono text-[11px] ${isOpen ? "text-gold" : "text-white/30"}`}>
+                  <span className={`font-mono text-[11px] ${isOpen ? "text-chrome" : "text-white/30"}`}>
                     Q{String(i + 1).padStart(2, "0")}
                   </span>
                   <span
@@ -47,7 +47,7 @@ export default function FaqSection() {
                     aria-hidden
                     animate={{ rotate: isOpen ? 45 : 0 }}
                     transition={{ duration: 0.3 }}
-                    className={`text-2xl font-light transition-colors ${isOpen ? "text-gold" : "text-white/40"}`}
+                    className={`text-2xl font-light transition-colors ${isOpen ? "text-chrome" : "text-white/40"}`}
                   >
                     +
                   </motion.span>

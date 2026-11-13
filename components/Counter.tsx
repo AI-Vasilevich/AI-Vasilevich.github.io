@@ -35,12 +35,12 @@ export default function Counter({ value, suffix = "", label }: CounterProps) {
   return (
     <div>
       <p className="font-display text-5xl font-black md:text-6xl">
-        <span ref={numRef} className="text-white tabular-nums">
+        <span ref={numRef} className="text-inkwell tabular-nums">
           0
         </span>
-        <span className="text-gradient-gold">{suffix}</span>
+        <span className="text-inkwell">{suffix}</span>
       </p>
-      <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.18em] text-white/45 sm:text-[11px]">
+      <p className="mt-3 font-mono text-[10px] leading-relaxed tracking-[0.18em] text-inkwell/50 sm:text-[11px]">
         {label.toUpperCase()}
       </p>
     </div>

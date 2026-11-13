@@ -1,6 +1,7 @@
 "use client";
 
-// 02 / ПОЧЕМУ Я — «просто нейросеть» (серое) vs «Даниил + нейросеть» (золото).
+// 02 / ПОЧЕМУ Я — «просто нейросеть» (серое стекло) vs «Даниил + нейросеть»
+// (белая бумажная карточка с чернильным текстом и серебристым свечением).
 
 import { motion } from "framer-motion";
 import { COMPARISON } from "@/data/comparison";
@@ -36,7 +37,7 @@ export default function ComparisonSection() {
             variants={row}
             className="mb-16 max-w-4xl font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white"
           >
-            Почему я, <span className="text-gradient-gold">а не просто ИИ</span>
+            Почему я, <span className="text-gradient-chrome">а не просто ИИ</span>
           </motion.h2>
 
           <div className="relative grid gap-6 md:grid-cols-2 md:gap-10">
@@ -71,39 +72,39 @@ export default function ComparisonSection() {
               </p>
             </motion.div>
 
-            {/* СПРАВА: Даниил + нейросеть — золото и свечение */}
-            <motion.div variants={row} className="relative overflow-hidden rounded-2xl border border-gold/40 bg-panel p-8 md:p-10 gold-glow">
-              {/* Анимированная золотая линия сверху */}
+            {/* СПРАВА: Даниил + нейросеть — белая бумажная карточка */}
+            <motion.div variants={row} className="relative overflow-hidden rounded-2xl border border-white/20 bg-white p-8 text-inkwell cta-glow md:p-10">
+              {/* Анимированная чернильная линия сверху */}
               <motion.span
                 aria-hidden
                 initial={{ scaleX: 0 }}
                 whileInView={{ scaleX: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-gold via-gold/50 to-transparent"
+                className="absolute inset-x-0 top-0 h-px origin-left bg-gradient-to-r from-inkwell via-inkwell/50 to-transparent"
               />
               <div
                 aria-hidden
                 className="absolute inset-0 opacity-60"
                 style={{
                   backgroundImage:
-                    "radial-gradient(90% 60% at 85% 0%, rgba(232,193,90,0.12) 0%, transparent 60%)",
+                    "radial-gradient(90% 60% at 85% 0%, rgba(20,20,20,0.05) 0%, transparent 60%)",
                 }}
               />
               <div className="relative">
-                <p className="font-mono text-[10px] tracking-[0.3em] text-gold/80">{me.badge}</p>
-                <h3 className="mt-4 font-display text-xl font-extrabold uppercase text-white md:text-2xl">
-                  <span className="text-gradient-gold">{me.title}</span>
+                <p className="font-mono text-[10px] tracking-[0.3em] text-inkwell/55">{me.badge}</p>
+                <h3 className="mt-4 font-display text-xl font-extrabold uppercase text-inkwell md:text-2xl">
+                  <span className="text-inkwell">{me.title}</span>
                 </h3>
                 <ul className="mt-8 space-y-4">
                   {me.items.map((t) => (
-                    <li key={t} className="flex items-start gap-3 text-sm leading-relaxed text-white/80 md:text-base">
-                      <span aria-hidden className="mt-0.5 font-mono font-bold text-gold">✓</span>
+                    <li key={t} className="flex items-start gap-3 text-sm leading-relaxed text-inkwell/80 md:text-base">
+                      <span aria-hidden className="mt-0.5 font-mono font-bold text-inkwell">✓</span>
                       <span>{t}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-10 border-t border-gold/15 pt-6 font-mono text-[10px] tracking-[0.25em] text-gold/70">
+                <p className="mt-10 border-t border-black/10 pt-6 font-mono text-[10px] tracking-[0.25em] text-inkwell/55">
                   ПИШЕТ РУКАМИ · КОНТРОЛИРУЕТ · ОТВЕЧАЕТ
                 </p>
               </div>
@@ -111,7 +112,7 @@ export default function ComparisonSection() {
           </div>
 
           <motion.p variants={row} className="mt-10 text-center font-mono text-xs tracking-[0.25em] text-white/40">
-            ФОРМУЛА: <span className="text-gold">БАЗА + ИИ = РЕЗУЛЬТАТ</span> / А НЕ ПРОСТО ИИ
+            ФОРМУЛА: <span className="text-chrome">БАЗА + ИИ = РЕЗУЛЬТАТ</span> / А НЕ ПРОСТО ИИ
           </motion.p>
         </motion.div>
       </div>

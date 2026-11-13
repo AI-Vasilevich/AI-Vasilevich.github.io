@@ -4,7 +4,7 @@
 // любым твинсом (в Hero; в других местах строка появляется целиком).
 // Важно: градиент вешается на каждый символ (gradient), а не на
 // обёртку — background-clip:text ломается, когда внутри обёртки есть
-// элементы с трансформами (рисует сплошную золотую плашку вместо букв).
+// элементы с трансформами (рисует сплошную серебристую плашку вместо букв).
 // Для скринридеров: aria-label на контейнере, сами символы скрыты.
 
 import type { CSSProperties } from "react";
@@ -12,7 +12,7 @@ import type { CSSProperties } from "react";
 interface SplitCharsProps {
   text: string;
   className?: string;
-  /** золотой градиент на каждом символе (см. комментарий выше) */
+  /** серебристый градиент на каждом символе (см. комментарий выше) */
   gradient?: boolean;
 }
 
@@ -26,7 +26,7 @@ export function SplitChars({ text, className, gradient }: SplitCharsProps) {
           <span key={i} aria-hidden className="inline-block overflow-hidden align-bottom">
             <span
               className={
-                gradient ? "split-char text-gradient-gold inline-block" : "split-char inline-block"
+                gradient ? "split-char text-gradient-chrome inline-block" : "split-char inline-block"
               }
             >
               {ch}

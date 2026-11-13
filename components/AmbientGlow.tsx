@@ -1,7 +1,10 @@
 "use client";
 
-// Мягкое золотое свечение поверх фона, следующее за курсором по всему сайту.
-// Ниже контента (z-3), pointer-events-none, mix-blend-screen — «свет» не мутит текст.
+// Нейтральное белое свечение, следующее за курсором. Живёт ПОД фоны
+// секций (z-[-2]): в тёмном мире светится над чернилами html (тёмные
+// секции прозрачны), в бумажном — гаснет сам (секции красят фон непрозрачно).
+// Текст не трогает никогда: он всегда рисуется выше. mix-blend-screen —
+// «свет» не мутит цвета.
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
@@ -48,12 +51,12 @@ export default function AmbientGlow() {
     <div
       ref={ref}
       aria-hidden
-      className="pointer-events-none fixed left-0 top-0 z-[3] hidden h-[42rem] w-[42rem] rounded-full will-change-transform sm:block"
+      className="pointer-events-none fixed left-0 top-0 z-[-2] hidden h-[42rem] w-[42rem] rounded-full will-change-transform sm:block"
       style={{
         marginLeft: "-21rem",
         marginTop: "-21rem",
         backgroundImage:
-          "radial-gradient(circle, rgba(232,193,90,0.085) 0%, rgba(232,193,90,0.035) 38%, transparent 72%)",
+          "radial-gradient(circle, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.035) 38%, transparent 72%)",
         mixBlendMode: "screen",
       }}
     />

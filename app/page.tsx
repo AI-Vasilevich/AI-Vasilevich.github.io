@@ -7,7 +7,9 @@ import { SiteProvider } from "@/components/site-context";
 import Preloader from "@/components/Preloader";
 import Cursor from "@/components/Cursor";
 import HashScrollOnLoad from "@/components/HashScrollOnLoad";
+import WorldBackground from "@/components/WorldBackground";
 import AmbientGlow from "@/components/AmbientGlow";
+import InkField from "@/components/InkField";
 import NoiseOverlay from "@/components/NoiseOverlay";
 import ConsoleEasterEgg from "@/components/ConsoleEasterEgg";
 import Navbar from "@/components/Navbar";
@@ -32,6 +34,8 @@ export default function Home() {
       <Preloader />
       <Cursor />
       <HashScrollOnLoad />
+      <WorldBackground />
+      <InkField />
       <AmbientGlow />
       <NoiseOverlay />
       <ConsoleEasterEgg />

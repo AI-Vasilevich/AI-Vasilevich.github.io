@@ -1990,7 +1990,7 @@ function StockEyeScene() {
   );
 
   const feedRow = (f: { id: string; name: string; sum: string; time: string }, extraClass = "") => (
-    <div className={`flex flex-none items-center gap-[4px] px-[4.5%] ${extraClass}`} style={{ paddingTop: "1.6%", paddingBottom: "1.6%" }}>
+    <div key={f.id} className={`flex flex-none items-center gap-[4px] px-[4.5%] ${extraClass}`} style={{ paddingTop: "1.6%", paddingBottom: "1.6%" }}>
       <span
         className="flex-none rounded-[1.5px] px-[2px] py-[0.4px] font-mono text-[2px] font-bold leading-[1.5]"
         style={{ backgroundColor: "rgba(45,212,191,0.1)", color: TEAL }}
@@ -2279,6 +2279,7 @@ function BookShelfScene() {
 
   const cover = (b: { t: string; c1: string; c2: string }, badge = false, extraClass = "") => (
     <span
+      key={b.t}
       className={`relative flex flex-none flex-col overflow-hidden ${extraClass}`}
       style={{
         width: "9.5px",
@@ -3139,6 +3140,7 @@ function DataHarvestScene() {
 
   const srcCell = (s: { abbr: string; name: string; url: string; k: string }) => (
     <div
+      key={s.k}
       className="relative flex flex-none flex-col gap-[0.6px] overflow-hidden rounded-[2.5px] px-[4%]"
       style={{
         paddingTop: "2.4%",

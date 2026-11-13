@@ -29,10 +29,11 @@ const itemVariants = {
 };
 
 export default function Navbar() {
-  const { loaded, scrollTo } = useSite();
+  const { loaded, scrollTo, world } = useSite();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const isPaper = world === "paper";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -61,14 +62,20 @@ export default function Navbar() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-          scrolled || menuOpen ? "border-b border-white/10 bg-ink/80 backdrop-blur-md" : ""
+          scrolled || menuOpen
+            ? isPaper
+              ? "border-b border-black/10 bg-paper/85 backdrop-blur-md"
+              : "border-b border-white/10 bg-ink/80 backdrop-blur-md"
+            : ""
         } ${loaded ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"}`}
       >
         <div className="container-x flex h-16 items-center justify-between md:h-20">
           {/* Монограмма */}
           <button
             onClick={() => go("#top")}
-            className="font-display text-sm font-black tracking-[0.3em] text-white"
+            className={`font-display text-sm font-black tracking-[0.3em] transition-colors duration-500 ${
+              isPaper ? "text-inkwell" : "text-white"
+            }`}
             aria-label="Наверх"
           >
             ДТ<span className="text-gold">.</span>
@@ -80,7 +87,9 @@ export default function Navbar() {
               <button
                 key={l.href}
                 onClick={() => go(l.href)}
-                className="font-mono text-[11px] tracking-[0.25em] text-white/60 transition-colors hover:text-gold"
+                className={`font-mono text-[11px] tracking-[0.25em] transition-colors duration-500 ${
+                  isPaper ? "text-inkwell/60 hover:text-inkwell" : "text-white/60 hover:text-white"
+                }`}
               >
                 {l.label.toUpperCase()}
               </button>
@@ -88,9 +97,12 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-3">
-            {/* CTA (десктоп) */}
+            {/* CTA (десктоп): на бумаге инвертируется, иначе белая пилюля тонет */}
             <Magnetic className="hidden md:inline-block" strength={0.3}>
-              <button onClick={() => go("#contacts")} className="btn-gold !px-5 !py-2.5 !text-[11px]">
+              <button
+                onClick={() => go("#contacts")}
+                className={`btn-cta !px-5 !py-2.5 !text-[11px] ${isPaper ? "!bg-inkwell !text-white" : ""}`}
+              >
                 ЗАПУСТИТЬ ПРОЕКТ →
               </button>
             </Magnetic>
@@ -103,14 +115,14 @@ export default function Navbar() {
               className="relative flex h-10 w-10 flex-col items-center justify-center gap-1.5 lg:hidden"
             >
               <span
-                className={`h-px w-6 bg-white transition-transform duration-300 ${
-                  menuOpen ? "translate-y-[3.5px] rotate-45" : ""
-                }`}
+                className={`h-px w-6 transition-transform duration-300 ${
+                  menuOpen ? "bg-white" : isPaper ? "bg-inkwell" : "bg-white"
+                } ${menuOpen ? "translate-y-[3.5px] rotate-45" : ""}`}
               />
               <span
-                className={`h-px w-6 bg-white transition-transform duration-300 ${
-                  menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""
-                }`}
+                className={`h-px w-6 transition-transform duration-300 ${
+                  menuOpen ? "bg-white" : isPaper ? "bg-inkwell" : "bg-white"
+                } ${menuOpen ? "-translate-y-[3.5px] -rotate-45" : ""}`}
               />
             </button>
           </div>

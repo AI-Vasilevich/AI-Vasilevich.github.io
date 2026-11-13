@@ -9,7 +9,6 @@ import { useReducedMotion } from "@/lib/hooks";
 import { useSite } from "./site-context";
 import { SplitChars } from "./SplitChars";
 import Magnetic from "./Magnetic";
-import HeroCanvas from "./HeroCanvas";
 import TerminalWindow from "./TerminalWindow";
 import { SITE } from "@/config/site";
 
@@ -89,8 +88,6 @@ export default function Hero() {
 
   return (
     <section ref={sectionRef} id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <HeroCanvas />
-
       {/* Водяной знак */}
       <span
         aria-hidden
@@ -116,19 +113,26 @@ export default function Hero() {
           </span>
         </h1>
 
+        {/* Единственная золотая волос-линия сайта — подпись под именем */}
+        <span
+          aria-hidden
+          data-hero-line
+          className="mt-5 block h-px w-24 origin-left bg-gold/90 sm:w-36"
+        />
+
         {/* Декоративное окно терминала — автопьеса после прелоадера */}
         <div data-hero-fade className="mt-6">
-          <TerminalWindow start={loaded} className="mx-auto h-[clamp(210px,30vh,320px)] max-w-2xl" />
+          <TerminalWindow start={loaded} className="mx-auto h-[clamp(200px,25vh,280px)] max-w-2xl" />
         </div>
 
         {/* Формула УТП + CTA */}
         <div data-hero-fade className="mt-8 flex flex-wrap items-center gap-4">
-          <span className="rounded-full border border-gold/40 px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-gold">
+          <span className="rounded-full border border-white/20 px-4 py-2 font-mono text-[11px] tracking-[0.2em] text-white/75">
             БАЗА <span className="text-white/40">+</span> ИИ <span className="text-white/40">=</span> РЕЗУЛЬТАТ
           </span>
           <span className="font-mono text-[11px] tracking-[0.2em] text-white/35">// а не просто ИИ</span>
           <Magnetic strength={0.3} className="sm:ml-auto">
-            <button onClick={() => scrollTo("#contacts")} className="btn-gold">
+            <button onClick={() => scrollTo("#contacts")} className="btn-cta">
               {SITE.cta} <span aria-hidden>→</span>
             </button>
           </Magnetic>
@@ -152,7 +156,7 @@ export default function Hero() {
       {/* Скролл-хинт */}
       <div data-hero-fade className="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-center">
         <p className="font-mono text-[10px] tracking-[0.4em] text-white/35">СКРОЛЛ</p>
-        <span aria-hidden className="mt-2 block animate-bounce text-gold">
+        <span aria-hidden className="mt-2 block animate-bounce text-chrome">
           ↓
         </span>
       </div>

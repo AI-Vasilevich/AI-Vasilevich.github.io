@@ -15,12 +15,18 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 /**
  * Общее состояние сайта:
  * - loaded       — прелоадер закончился (гейт для входных анимаций)
+ * - world        — текущий «мир» фона: dark (чернила) | paper (бумага).
+ *                  Пишет WorldBackground, читает Navbar (стекло шапки).
  * - scrollTo     — плавный скролл через Lenis (хэш или позиция)
  * - lockScroll   — для модальных окон
  */
+type World = "dark" | "paper";
+
 interface SiteState {
   loaded: boolean;
+  world: World;
   markLoaded: () => void;
+  setWorld: (world: World) => void;
   scrollTo: (target: string | number) => void;
   lockScroll: (lock: boolean) => void;
 }
@@ -35,6 +41,7 @@ export function useSite(): SiteState {
 
 export function SiteProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
+  const [world, setWorldState] = useState<World>("dark");
   const loadedRef = useRef(false);
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -85,6 +92,8 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setWorld = useCallback((w: World) => setWorldState(w), []);
+
   const lockScroll = useCallback((lock: boolean) => {
     if (lock) {
       lenisRef.current?.stop();
@@ -97,7 +106,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <SiteCtx.Provider value={{ loaded, markLoaded, scrollTo, lockScroll }}>
+    <SiteCtx.Provider value={{ loaded, world, markLoaded, setWorld, scrollTo, lockScroll }}>
       {children}
     </SiteCtx.Provider>
   );

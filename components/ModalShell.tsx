@@ -64,7 +64,7 @@ export default function ModalShell({ open, onClose, children, label }: ModalShel
             <button
               onClick={onClose}
               aria-label="Закрыть"
-              className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-ink/85 font-mono text-sm text-white/70 backdrop-blur transition-colors hover:border-gold/70 hover:text-gold"
+              className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-ink/85 font-mono text-sm text-white/70 backdrop-blur transition-colors hover:border-white/60 hover:text-white"
             >
               ✕
             </button>

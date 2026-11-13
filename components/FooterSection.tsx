@@ -58,7 +58,7 @@ export default function FooterSection() {
       <div
         aria-hidden
         className="absolute inset-x-0 bottom-0 h-1/2 opacity-70"
-        style={{ backgroundImage: "radial-gradient(70% 100% at 50% 115%, rgba(232,193,90,0.14) 0%, transparent 60%)" }}
+        style={{ backgroundImage: "radial-gradient(70% 100% at 50% 115%, rgba(200,204,212,0.1) 0%, transparent 60%)" }}
       />
 
       <div className="container-x relative pb-14 pt-28 md:pt-40">
@@ -73,7 +73,7 @@ export default function FooterSection() {
               <span className="footer-line block text-[clamp(2.6rem,10vw,8.5rem)] text-white">ДАВАЙ</span>
             </span>
             <span className="block overflow-hidden">
-              <span className="footer-line text-gradient-gold block text-[clamp(2.6rem,10vw,8.5rem)]">СДЕЛАЕМ</span>
+              <span className="footer-line text-gradient-chrome block text-[clamp(2.6rem,10vw,8.5rem)]">СДЕЛАЕМ</span>
             </span>
           </h2>
           <motion.p
@@ -82,14 +82,14 @@ export default function FooterSection() {
           >
             ЕСТЬ ИДЕЯ? ОПИШИ В ДВУХ СЛОВАХ — ОТВЕЧУ В ТЕЧЕНИЕ ДНЯ.
             <br />
-            <span className="text-gold/70">{SITE.utp.toUpperCase()}</span>
+            <span className="text-chrome/75">{SITE.utp.toUpperCase()}</span>
           </motion.p>
         </div>
 
         {/* Главная магнитная кнопка */}
         <motion.div data-footer-fade className="mt-12 flex justify-center">
           <Magnetic strength={0.28}>
-            <a href={PRIMARY_CTA.url} target="_blank" rel="noreferrer" className="btn-gold !px-10 !py-5 !text-sm md:!px-14">
+            <a href={PRIMARY_CTA.url} target="_blank" rel="noreferrer" className="btn-cta !px-10 !py-5 !text-sm md:!px-14">
               {PRIMARY_CTA.label} <span aria-hidden>↗</span>
             </a>
           </Magnetic>
@@ -123,7 +123,7 @@ export default function FooterSection() {
           <span>
             © {year} {SITE.name.toUpperCase()} · ВАЙБКОДИНГ
           </span>
-          <span className="text-gold/60">{SITE.footerTagline.toUpperCase()}</span>
+          <span className="text-chrome/60">{SITE.footerTagline.toUpperCase()}</span>
           <span>NEXT.JS × GSAP × LENIS</span>
         </div>
       </div>

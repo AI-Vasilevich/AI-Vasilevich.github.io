@@ -5,8 +5,9 @@
   --color-ink: #050505;
   --color-panel: #0b0b0c;
   --color-gold: #e8c15a;
-  --color-gold-deep: #b8912f;
   --color-chrome: #c8ccd4;
+  --color-paper: #f4f1ea;
+  --color-inkwell: #141414;
 
   --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
   --font-body: "Manrope", system-ui, sans-serif;
@@ -34,8 +35,10 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Тело прозрачное: фон красит html (чернила), бумажные секции — сами
+   (background-color в .world-paper), контент всегда на своём цвете. */
 body {
-  @apply bg-ink font-body text-[#f4f1ea];
+  @apply font-body text-[#f4f1ea];
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -49,11 +52,11 @@ body {
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #050505; }
 ::-webkit-scrollbar-thumb {
-  background: #26231b;
+  background: #2b2b2b;
   border: 2px solid #050505;
   border-radius: 8px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--color-gold-deep); }
+::-webkit-scrollbar-thumb:hover { background: #56565c; }
 
 /* На десктопе скрываем нативный курсор (есть кастомный) */
 @media (hover: hover) and (pointer: fine) {
@@ -68,11 +71,22 @@ body {
 }
 
 .section-label {
-  @apply font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-gold;
+  @apply font-mono text-[11px] sm:text-xs font-medium tracking-[0.35em] text-chrome/75;
 }
 
-.text-gradient-gold {
-  background: linear-gradient(100deg, #f7e394 0%, #e8c15a 35%, #a8842e 62%, #f2d57d 100%);
+/* Секция на «бумаге»: красит свой фон сама (жёсткий срез на границе
+   миров — контент никогда не лежит на чужом цвете) + чернильный текст. */
+.world-paper {
+  background-color: var(--color-paper);
+  color: var(--color-inkwell);
+}
+.world-paper .section-label {
+  color: rgba(20, 20, 20, 0.55);
+}
+
+/* Серебристый «жидкий металл» — главный градиент заголовков */
+.text-gradient-chrome {
+  background: linear-gradient(100deg, #ffffff 0%, #c8ccd4 38%, #80858e 62%, #eef0f3 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -83,36 +97,32 @@ body {
   color: transparent;
 }
 
-.text-stroke-gold {
-  -webkit-text-stroke: 1px rgba(232, 193, 90, 0.55);
-  color: transparent;
-}
-
-.gold-glow {
+/* Свечение белых CTA/карточек — нейтральное серебро */
+.cta-glow {
   box-shadow:
-    0 0 0 1px rgba(232, 193, 90, 0.25),
-    0 24px 90px -24px rgba(232, 193, 90, 0.35);
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 24px 90px -24px rgba(200, 204, 212, 0.3);
 }
 
 /* Кнопки */
-.btn-gold {
-  @apply inline-flex items-center gap-3 rounded-full bg-gold px-7 py-4 font-mono text-xs sm:text-sm font-bold tracking-[0.18em] text-ink transition-all duration-300;
+.btn-cta {
+  @apply inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 font-mono text-xs sm:text-sm font-bold tracking-[0.18em] text-ink transition-all duration-300;
 }
-.btn-gold:hover {
-  box-shadow: 0 0 50px rgba(232, 193, 90, 0.45);
+.btn-cta:hover {
+  box-shadow: 0 0 50px rgba(255, 255, 255, 0.3);
   transform: translateY(-2px);
 }
-.btn-gold:active { transform: translateY(0) scale(0.98); }
+.btn-cta:active { transform: translateY(0) scale(0.98); }
 
 .btn-ghost {
   @apply inline-flex items-center gap-3 rounded-full border border-white/15 px-7 py-4 font-mono text-xs sm:text-sm tracking-[0.18em] text-white/80 transition-colors duration-300;
 }
-.btn-ghost:hover { border-color: rgba(232, 193, 90, 0.6); color: var(--color-gold); }
+.btn-ghost:hover { border-color: rgba(255, 255, 255, 0.55); color: #fff; }
 
 .contact-pill {
   @apply inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.03] px-6 py-4 font-mono text-xs sm:text-sm text-white/75 transition-colors duration-300;
 }
-.contact-pill:hover { border-color: rgba(232, 193, 90, 0.6); color: var(--color-gold); }
+.contact-pill:hover { border-color: rgba(255, 255, 255, 0.5); color: #fff; }
 
 /* Чипы-теги */
 .tag-chip {

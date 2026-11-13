@@ -6,7 +6,7 @@
 interface MarqueeProps {
   items: string[];
   reverse?: boolean;
-  /** Золотая бегущая строка (главная под hero) */
+  /** Акцентная бегущая строка (главная под hero): solid ↔ outline */
   accent?: boolean;
   /** Второстепенная, тихая (технологии) */
   quiet?: boolean;
@@ -23,9 +23,9 @@ function MarqueeRow({ items, accent, quiet }: Pick<MarqueeProps, "items" | "acce
     >
       {items.map((item, i) => (
         <span key={i} className="flex items-center gap-10 sm:gap-14">
-          <span className={i % 2 === 1 && accent ? "text-gradient-gold" : undefined}>{item}</span>
+          <span className={i % 2 === 1 && accent ? "text-stroke" : undefined}>{item}</span>
           <span
-            className={`font-mono text-[0.55em] ${accent ? "text-gold/70" : "text-gold/40"}`}
+            className={`font-mono text-[0.55em] ${accent ? "text-chrome/60" : "text-chrome/35"}`}
           >
             {quiet ? "//" : "✦"}
           </span>
@@ -37,7 +37,9 @@ function MarqueeRow({ items, accent, quiet }: Pick<MarqueeProps, "items" | "acce
 
 export default function Marquee({ items, reverse, accent, quiet, className }: MarqueeProps) {
   return (
-    <div className={`relative overflow-hidden ${className ?? ""}`}>
+    // mix-blend-difference: белое само становится чёрным на «бумажных»
+    // мирах — строка читается на границе двух миров без дублирования стилей.
+    <div className={`relative overflow-hidden mix-blend-difference ${className ?? ""}`}>
       <div className={`flex w-max ${reverse ? "animate-marquee-reverse" : "animate-marquee"}`}>
         {/* Два одинаковых блока = бесшовная петля */}
         <MarqueeRow items={items} accent={accent} quiet={quiet} />

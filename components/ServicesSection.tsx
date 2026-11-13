@@ -24,7 +24,7 @@ export default function ServicesSection() {
           <div>
             <p className="section-label mb-6">03 / УСЛУГИ</p>
             <h2 className="max-w-3xl font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white">
-              Что я могу <span className="text-gradient-gold">собрать для тебя</span>
+              Что я могу <span className="text-gradient-chrome">собрать для тебя</span>
             </h2>
           </div>
           <p className="max-w-xs font-mono text-[11px] leading-relaxed tracking-[0.15em] text-white/40">
@@ -46,22 +46,22 @@ export default function ServicesSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="group relative col-span-1 flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl border border-gold/30 bg-gradient-to-br from-[#17110a] to-[#0b0906] p-8 transition-colors duration-300 hover:border-gold/70 md:col-span-2 lg:col-span-4"
+            className="group relative col-span-1 flex min-h-[280px] flex-col justify-between overflow-hidden rounded-2xl border border-white/40 bg-white p-8 text-inkwell cta-glow transition-colors duration-300 hover:border-white md:col-span-2 lg:col-span-4"
           >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-gold">05</span>
-              <span aria-hidden className="font-mono text-4xl text-gold transition-transform duration-300 group-hover:rotate-45 md:text-5xl">
+              <span className="font-mono text-xs text-inkwell/50">05</span>
+              <span aria-hidden className="font-mono text-4xl text-inkwell transition-transform duration-300 group-hover:rotate-45 md:text-5xl">
                 ↗
               </span>
             </div>
             <div>
-              <h3 className="font-display text-xl font-extrabold uppercase text-white md:text-2xl">
+              <h3 className="font-display text-xl font-extrabold uppercase text-inkwell md:text-2xl">
                 Есть своя задача?
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/55">
+              <p className="mt-3 text-sm leading-relaxed text-inkwell/60">
                 Не нашёл свою услугу? Опиши задачу в двух словах — отвечу в течение дня, что, как и почём.
               </p>
-              <p className="mt-5 font-mono text-xs tracking-[0.2em] text-gold">{CONTACTS.telegram.handle} →</p>
+              <p className="mt-5 font-mono text-xs tracking-[0.2em] text-inkwell">{CONTACTS.telegram.handle} →</p>
             </div>
           </motion.a>
         </div>
@@ -123,7 +123,7 @@ function ServiceCard({ service, i, onOpen }: { service: Service; i: number; onOp
         }}
         onMouseMove={onMove}
         onMouseLeave={onLeave}
-        className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 will-change-transform transition-colors duration-300 hover:border-gold/50"
+        className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 will-change-transform transition-colors duration-300 hover:border-white/35"
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Свечение при наведении */}
@@ -131,15 +131,15 @@ function ServiceCard({ service, i, onOpen }: { service: Service; i: number; onOp
           aria-hidden
           className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
           style={{
-            backgroundImage: "radial-gradient(80% 60% at 70% 10%, rgba(232,193,90,0.1) 0%, transparent 60%)",
+            backgroundImage: "radial-gradient(80% 60% at 70% 10%, rgba(255,255,255,0.06) 0%, transparent 60%)",
           }}
         />
 
         <div className="relative flex items-start justify-between">
-          <span className="font-mono text-xs text-gold/80">{service.index}</span>
+          <span className="font-mono text-xs text-chrome/80">{service.index}</span>
           <span
             aria-hidden
-            className="font-mono text-4xl text-gold transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110 md:text-5xl"
+            className="font-mono text-4xl text-chrome/70 transition-transform duration-500 group-hover:-rotate-12 group-hover:scale-110 md:text-5xl"
           >
             {service.glyph}
           </span>
@@ -160,7 +160,7 @@ function ServiceCard({ service, i, onOpen }: { service: Service; i: number; onOp
           </ul>
 
           <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
-            <span className="font-mono text-[11px] tracking-[0.2em] text-white/60 transition-colors group-hover:text-gold">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-white/60 transition-colors group-hover:text-white">
               ПОДРОБНЕЕ →
             </span>
             <span className="font-mono text-[10px] text-white/30">{projectsCount} КЕЙС{projectsCount === 1 ? "" : "А"}</span>
@@ -189,8 +189,8 @@ function ServiceModal({ serviceId, onClose }: { serviceId: ServiceId | null; onC
       {service && (
         <div>
           <div className="flex items-center justify-between gap-4 pr-12">
-            <span className="font-mono text-xs text-gold/80">{service.index}</span>
-            <span aria-hidden className="font-mono text-4xl text-gold">
+            <span className="font-mono text-xs text-chrome/80">{service.index}</span>
+            <span aria-hidden className="font-mono text-4xl text-chrome/70">
               {service.glyph}
             </span>
           </div>
@@ -202,7 +202,7 @@ function ServiceModal({ serviceId, onClose }: { serviceId: ServiceId | null; onC
 
           <ul className="mt-6 flex flex-wrap gap-2">
             {service.features.map((f) => (
-              <li key={f} className="tag-chip !border-gold/25 !text-gold/80">
+              <li key={f} className="tag-chip">
                 {f}
               </li>
             ))}
@@ -216,12 +216,12 @@ function ServiceModal({ serviceId, onClose }: { serviceId: ServiceId | null; onC
               <li key={p.id}>
                 <button
                   onClick={() => jumpTo(p.id)}
-                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4 text-left transition-colors hover:border-gold/40"
+                  className="group flex w-full items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4 text-left transition-colors hover:border-white/40"
                 >
-                  <span className="font-display text-sm font-bold uppercase text-white/80 transition-colors group-hover:text-gold">
+                  <span className="font-display text-sm font-bold uppercase text-white/80 transition-colors group-hover:text-white">
                     {p.title}
                   </span>
-                  <span aria-hidden className="font-mono text-gold opacity-0 transition-opacity group-hover:opacity-100">
+                  <span aria-hidden className="font-mono text-chrome/80 opacity-0 transition-opacity group-hover:opacity-100">
                     ↗
                   </span>
                 </button>

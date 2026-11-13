@@ -15,7 +15,7 @@ export default function AdvantagesSection() {
           <div>
             <p className="section-label mb-6">06 / УСЛОВИЯ</p>
             <h2 className="max-w-3xl font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white">
-              Что ты <span className="text-gradient-gold">получаешь</span>
+              Что ты <span className="text-gradient-chrome">получаешь</span>
             </h2>
           </div>
           <Magnetic strength={0.25} className="hidden md:inline-block">
@@ -33,14 +33,14 @@ export default function AdvantagesSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.7, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-colors duration-300 hover:border-gold/40 md:p-10"
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-colors duration-300 hover:border-white/30 md:p-10"
             >
               <div
                 aria-hidden
                 className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{ backgroundImage: "radial-gradient(70% 60% at 20% 0%, rgba(232,193,90,0.08) 0%, transparent 60%)" }}
+                style={{ backgroundImage: "radial-gradient(70% 60% at 20% 0%, rgba(255,255,255,0.05) 0%, transparent 60%)" }}
               />
-              <span aria-hidden className="relative font-mono text-3xl text-gold/90 md:text-4xl">
+              <span aria-hidden className="relative font-mono text-3xl text-chrome/80 md:text-4xl">
                 {a.glyph}
               </span>
               <h3 className="relative mt-6 font-display text-lg font-extrabold uppercase leading-tight text-white md:text-xl">
@@ -49,7 +49,7 @@ export default function AdvantagesSection() {
               <p className="relative mt-4 text-sm leading-relaxed text-white/55">{a.text}</p>
               <span
                 aria-hidden
-                className="relative mt-8 inline-block font-mono text-[10px] tracking-[0.3em] text-white/25 transition-colors duration-300 group-hover:text-gold/70"
+                className="relative mt-8 inline-block font-mono text-[10px] tracking-[0.3em] text-white/25 transition-colors duration-300 group-hover:text-chrome/80"
               >
                 0{i + 1} / ЛИЧНАЯ ГАРАНТИЯ
               </span>

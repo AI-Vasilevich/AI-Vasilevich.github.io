@@ -1,13 +1,15 @@
 "use client";
 
-// 01 / МАНИФЕСТ — построчный reveal текста при скролле,
-// фото-заглушка с глитчем, счётчики фактов.
+// 01 / МАНИФЕСТ — бумажный мир (#f4f1ea): построчный reveal текста при
+// скролле, фото-заглушка с глитчем (тёмный «остров» внутри светлого мира),
+// счётчики фактов чернилами.
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { MANIFEST } from "@/data/manifest";
 import Counter from "./Counter";
+import PaperSheen from "./PaperSheen";
 import { SECTIONS } from "@/config/site";
 
 export default function ManifestSection() {
@@ -43,7 +45,13 @@ export default function ManifestSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="about" className="relative scroll-mt-24 py-28 md:py-40">
+    <section
+      ref={sectionRef}
+      id="about"
+      data-world="paper"
+      className="world-paper relative isolate scroll-mt-24 py-28 md:py-40"
+    >
+      <PaperSheen drift={0} />
       <div className="container-x grid gap-16 lg:grid-cols-[1fr_360px] lg:gap-12">
         {/* Манифест */}
         <div className="manifest-block">
@@ -51,14 +59,14 @@ export default function ManifestSection() {
             01 / {label}
           </p>
 
-          <div className="flex flex-col gap-8 text-lg font-semibold leading-snug text-white/85 sm:gap-10 sm:text-2xl md:text-[1.9rem] md:leading-[1.3]">
+          <div className="flex flex-col gap-8 text-lg font-semibold leading-snug text-inkwell/80 sm:gap-10 sm:text-2xl md:text-[1.9rem] md:leading-[1.3]">
             {MANIFEST.paragraphs.map((paragraph, gi) => (
               <p key={gi} className="space-y-0">
                 {paragraph.map((line, li) => (
                   <span key={li} className="block overflow-hidden pb-0.5">
                     <span
                       className={`manifest-line block ${
-                        MANIFEST.highlight.includes(line) ? "text-gradient-gold" : ""
+                        MANIFEST.highlight.includes(line) ? "text-inkwell font-black" : ""
                       }`}
                     >
                       {line}
@@ -70,7 +78,7 @@ export default function ManifestSection() {
           </div>
 
           {/* Факты / счётчики */}
-          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 pt-12 md:mt-20 md:grid-cols-4">
+          <div className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-black/10 pt-12 md:mt-20 md:grid-cols-4">
             {MANIFEST.facts.map((f) => (
               <Counter key={f.label} value={f.value} suffix={f.suffix} label={f.label} />
             ))}
@@ -84,21 +92,36 @@ export default function ManifestSection() {
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10"
+            className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_-32px_rgba(20,20,20,0.55)]"
           >
-            {/* Градиентный фон */}
+            {/* Фон: тёмный металл с золотым горизонтом снизу */}
             <div
               className="absolute inset-0"
               style={{
                 backgroundImage:
-                  "radial-gradient(120% 100% at 50% 125%, rgba(232,193,90,0.35) 0%, transparent 55%), linear-gradient(160deg, #0a0a0a 0%, #161309 60%, #2c2210 100%)",
+                  "radial-gradient(120% 85% at 50% 130%, rgba(232,193,90,0.38) 0%, transparent 52%), linear-gradient(165deg, #202226 0%, #0c0d0f 52%, #17140b 100%)",
+              }}
+            />
+            {/* Сканлайны — киношная сетка */}
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-[0.13]"
+              style={{
+                backgroundImage: "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px)",
+                backgroundSize: "100% 7px",
               }}
             />
             {/* Силуэт (без реальных фото) */}
             <div aria-hidden className="absolute inset-0">
-              <div className="absolute left-1/2 top-[26%] h-[22%] w-[38%] -translate-x-1/2 rounded-full bg-black/60 blur-[2px]" />
-              <div className="absolute left-1/2 top-[46%] h-[48%] w-[74%] -translate-x-1/2 rounded-t-full bg-black/60 blur-[2px]" />
+              <div className="absolute left-1/2 top-[24%] h-[24%] w-[40%] -translate-x-1/2 rounded-full bg-black/75 blur-[5px]" />
+              <div className="absolute left-1/2 top-[46%] h-[50%] w-[76%] -translate-x-1/2 rounded-t-full bg-black/75 blur-[6px]" />
             </div>
+
+            {/* Уголки-риски: «карта», а не просто карточка */}
+            <span aria-hidden className="absolute left-3 top-3 h-4 w-4 border-l border-t border-white/35" />
+            <span aria-hidden className="absolute right-3 top-3 h-4 w-4 border-r border-t border-white/35" />
+            <span aria-hidden className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-white/35" />
+            <span aria-hidden className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-white/35" />
 
             {/* Подпись с глитч-слоями */}
             <div className="absolute inset-x-0 bottom-10 text-center">
@@ -111,7 +134,7 @@ export default function ManifestSection() {
                   ФОТО СКОРО
                 </span>
               </span>
-              <p className="mt-3 font-mono text-[10px] tracking-[0.3em] text-white/40">{MANIFEST.photoName.toUpperCase()}</p>
+              <p className="mt-3 font-mono text-[10px] tracking-[0.3em] text-chrome/70">{MANIFEST.photoName.toUpperCase()}</p>
             </div>
           </motion.div>
 
@@ -121,7 +144,7 @@ export default function ManifestSection() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.4, duration: 0.6 }}
-            className="mt-4 text-center font-mono text-[10px] tracking-[0.25em] text-white/30"
+            className="mt-4 text-center font-mono text-[10px] tracking-[0.25em] text-inkwell/45"
           >
             ИНЖЕНЕР · ВАЙБКОДЕР · ЧЕЛОВЕК, ОТВЕЧАЮЩИЙ ЗА РЕЗУЛЬТАТ
           </motion.p>

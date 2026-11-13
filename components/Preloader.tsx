@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { useSite } from "./site-context";
 
-const WORDS = ["ИНИЦИАЛИЗАЦИЯ...", "ЗАГРУЖАЮ ВАЙБ...", "ЗАГРУЖАЮ БАЗУ...", "СОГРЕВАЮ ЗОЛОТО..."];
+const WORDS = ["ИНИЦИАЛИЗАЦИЯ...", "ЗАГРУЖАЮ ВАЙБ...", "ЗАГРУЖАЮ БАЗУ...", "ПЕРЕКАТЫВАЮ МИРЫ..."];
 
 export default function Preloader() {
   const { markLoaded } = useSite();
@@ -76,12 +76,12 @@ export default function Preloader() {
 
       {/* центр — слово и большая типографика */}
       <div className="preload-center flex flex-col items-center gap-6 text-center">
-        <span ref={wordRef} className="font-mono text-xs tracking-[0.5em] text-gold/80">
+        <span ref={wordRef} className="font-mono text-xs tracking-[0.5em] text-white/50">
           ИНИЦИАЛИЗАЦИЯ...
         </span>
         <p className="font-display text-[clamp(2.4rem,9vw,7rem)] font-black uppercase leading-[1.05] text-white">
           <span className="block">Даниил</span>
-          <span className="block text-gradient-gold">Тимошин</span>
+          <span className="block text-gradient-chrome">Тимошин</span>
         </p>
       </div>
 
@@ -93,11 +93,11 @@ export default function Preloader() {
           </span>
           <span className="preload-num font-display text-6xl sm:text-8xl font-black text-white tabular-nums">
             <span ref={numRef}>000</span>
-            <span className="text-gradient-gold">%</span>
+            <span className="text-gradient-chrome">%</span>
           </span>
         </div>
         <div className="mt-4 h-px w-full bg-white/10">
-          <div ref={barRef} className="h-full origin-left scale-x-0 bg-gradient-to-r from-gold-deep via-gold to-gold" />
+          <div ref={barRef} className="h-full origin-left scale-x-0 bg-white" />
         </div>
       </div>
     </div>

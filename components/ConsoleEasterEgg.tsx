@@ -18,10 +18,10 @@ export default function ConsoleEasterEgg() {
       "   Даниил Тимошин — вайбкодер\n" +
       "   TG: @PLACEHOLDER · MAX: PLACEHOLDER\n";
 
-    console.log(art, "color:#e8c15a; font-family:monospace; font-size:12px; line-height:1.2;");
+    console.log(art, "color:#c8ccd4; font-family:monospace; font-size:12px; line-height:1.2;");
     console.log(
       "%cЕсли ты открыл консоль — значит, интересно, как это устроено. Я тоже так делаю. Напиши, обсудим стек. → @PLACEHOLDER",
-      "background:#050505; color:#f4f1ea; border:1px solid #e8c15a; padding:8px 12px; font-size:12px;"
+      "background:#050505; color:#f4f1ea; border:1px solid #c8ccd4; padding:8px 12px; font-size:12px;"
     );
   }, []);
 

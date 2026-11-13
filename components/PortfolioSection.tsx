@@ -102,7 +102,7 @@ export default function PortfolioSection() {
           <div>
             <p className="section-label mb-6">04 / КЕЙСЫ</p>
             <h2 className="font-display text-[clamp(1.9rem,5.2vw,4rem)] font-black uppercase leading-[1.02] text-white">
-              Примеры <span className="text-gradient-gold">решений</span>
+              Примеры <span className="text-gradient-chrome">решений</span>
             </h2>
           </div>
           <span className="font-mono text-[10px] tracking-[0.25em] text-white/30">
@@ -117,7 +117,7 @@ export default function PortfolioSection() {
             <div key={s.id} id={`portfolio-${s.id}`} className="mb-14 scroll-mt-28">
               <div className="mb-6 flex items-end justify-between gap-4 border-t border-white/10 pt-6">
                 <div>
-                  <p className="font-mono text-[10px] tracking-[0.3em] text-gold/70">
+                  <p className="font-mono text-[10px] tracking-[0.3em] text-chrome/75">
                     04.{i + 1} / {s.title.toUpperCase()}
                   </p>
                   <h3 className="mt-2 font-display text-lg font-extrabold uppercase text-white md:text-2xl">
@@ -157,10 +157,10 @@ export default function PortfolioSection() {
         >
           {preview && (
             <div
-              className="flex aspect-[16/10] w-60 -translate-x-1/2 -translate-y-1/2 rotate-3 flex-col justify-between rounded-xl border border-gold/30 p-4 gold-glow"
+              className="flex aspect-[16/10] w-60 -translate-x-1/2 -translate-y-1/2 rotate-3 flex-col justify-between rounded-xl border border-white/25 p-4 cta-glow"
               style={{ backgroundImage: gradientBg(preview.accentIndex) } as CSSProperties}
             >
-              <p className="font-mono text-[8px] tracking-[0.3em] text-gold/80">{preview.service.toUpperCase()}</p>
+              <p className="font-mono text-[8px] tracking-[0.3em] text-white/70">{preview.service.toUpperCase()}</p>
               <p className="font-display text-sm font-extrabold uppercase leading-tight text-white">
                 {preview.title}
               </p>
@@ -218,7 +218,7 @@ function ProjectCard({
         aria-label={`Открыть кейс ${project.title}`}
       >
         {/* Миниатюра-сцена (Сайты под ключ) или генеративный градиент */}
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 group-hover:border-gold/50">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 group-hover:border-white/40">
           <div className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.07]">
             <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
           </div>
@@ -247,7 +247,7 @@ function ProjectCard({
 
           {/* Название */}
           <div className="absolute bottom-4 left-4 right-16">
-            <p className="font-mono text-[9px] tracking-[0.25em] text-gold/80">{serviceTitle.toUpperCase()}</p>
+            <p className="font-mono text-[9px] tracking-[0.25em] text-chrome/80">{serviceTitle.toUpperCase()}</p>
             <h4 className="mt-1 font-display text-base font-extrabold uppercase text-white md:text-lg">
               {project.title}
             </h4>
@@ -256,7 +256,7 @@ function ProjectCard({
           {/* Появляющаяся кнопка */}
           <span
             aria-hidden
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 rounded-full bg-gold px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.15em] text-ink opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 rounded-full bg-white px-5 py-2.5 font-mono text-[11px] font-bold tracking-[0.15em] text-ink opacity-0 transition-all duration-300 group-hover:scale-100 group-hover:opacity-100"
           >
             СМОТРЕТЬ КЕЙС ↗
           </span>
@@ -298,7 +298,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
                 {letter}
               </span>
             )}
-            <p className="absolute bottom-3 left-4 font-mono text-[9px] tracking-[0.3em] text-gold/80">
+            <p className="absolute bottom-3 left-4 font-mono text-[9px] tracking-[0.3em] text-chrome/80">
               {service ? service.title.toUpperCase() : ""}
             </p>
           </div>
@@ -308,7 +308,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
 
           <ul className="mt-6 flex flex-wrap gap-2">
             {project.tags.map((t) => (
-              <li key={t} className="tag-chip !border-gold/25 !text-gold/80">
+              <li key={t} className="tag-chip">
                 {t}
               </li>
             ))}
@@ -316,7 +316,7 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
 
           <div className="mt-8 border-t border-white/10 pt-6">
             <Magnetic strength={0.25}>
-              <a href={CONTACTS.telegram.url} target="_blank" rel="noreferrer" className="btn-gold">
+              <a href={CONTACTS.telegram.url} target="_blank" rel="noreferrer" className="btn-cta">
                 ОБСУДИТЬ ПОХОЖИЙ ПРОЕКТ <span aria-hidden>→</span>
               </a>
             </Magnetic>

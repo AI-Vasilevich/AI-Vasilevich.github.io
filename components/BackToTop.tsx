@@ -33,7 +33,7 @@ export default function BackToTop() {
             <button
               onClick={() => scrollTo(0)}
               aria-label="Наверх"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 bg-ink/85 font-mono text-lg text-gold backdrop-blur transition-colors hover:border-gold"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-white font-mono text-lg text-white mix-blend-difference transition-opacity hover:opacity-70"
             >
               ↑
             </button>
