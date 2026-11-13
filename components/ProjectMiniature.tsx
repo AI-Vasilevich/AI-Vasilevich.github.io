@@ -10,7 +10,8 @@
 // пайплайна; mini-log: лог-строка; mini-msg: сводка в Telegram;
 // mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect;
 // mini-src-1..3: обход источников; mini-price: вспышка дельты;
-// mini-tap/mini-msg2/mini-event: wizard записи BeautyDesk) без скролла.
+// mini-tap/mini-msg2/mini-event: wizard записи BeautyDesk;
+// mini-bar/mini-verdict/mini-win: штаб рассылок SalesPulse) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -3687,6 +3688,311 @@ function BeautyDeskScene() {
   );
 }
 
+/* SalesPulseScene — app-режим: статичный кадр штаба рассылок.
+   Петля: прогресс-бар отправки наполняется (mini-bar), затем
+   влетает A/B-вердикт (mini-verdict) и на варианте B вспыхивает
+   кольцо победителя (mini-win) — без скролла. */
+
+function SalesPulseScene() {
+  const BG = "#14161a";
+  const PANEL = "#1a1d24";
+  const PANEL2 = "#161920";
+  const INK = "#ece7e1";
+  const INK2 = "#9a948c";
+  const INK3 = "#6b6660";
+  const LINE = "rgba(236,231,225,0.10)";
+  const LINE2 = "rgba(236,231,225,0.22)";
+  const MAND = "#ff8c42";
+  const MAND_SOFT = "rgba(255,140,66,0.12)";
+
+  const segments = [
+    { name: "Спящие", desc: "не покупали 60+ дней", count: "3 200", on: true },
+    { name: "VIP", desc: "5+ заказов, чек выше среднего", count: "1 850", on: false },
+    { name: "Сезонные", desc: "покупали прошлой зимой", count: "2 700", on: true },
+    { name: "Новинки · техника", desc: "смотрели электронику", count: "4 650", on: false },
+  ];
+
+  const counters: Array<[string, string, boolean?]> = [
+    ["5 900", "отправлено"],
+    ["5 776", "доставлено"],
+    ["4 274", "открыто"],
+    ["352", "заказано", true],
+  ];
+
+  const bizKpis: Array<[string, string]> = [
+    ["+35%", "повторных заказов"],
+    ["74%", "открываемость"],
+    ["6,1%", "конверсия в заказ"],
+    ["10 мин", "сбор кампании"],
+  ];
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: BG, color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: "linear-gradient(135deg,#ffa25e,#ff8c42 55%,#e06a1e)", color: "#16110b" }}
+        >
+          SP
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]">SALESPULSE</span>
+        <span style={{ color: LINE2 }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          «Тёплый пол» · 12 400 клиентов
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(255,140,66,0.35)", backgroundColor: MAND_SOFT, color: MAND, paddingTop: "0.6%", paddingBottom: "0.6%" }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: MAND }} />
+            Celery · лимиты ✓
+          </span>
+          <span className="font-mono text-[2.2px]" style={{ color: INK3 }}>
+            кампаний: <b style={{ color: MAND }}>14</b>
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: три колонки штаба */}
+      <div className="flex min-h-0 flex-1">
+        {/* Сегменты */}
+        <div
+          className="flex min-h-0 w-[27%] flex-none flex-col gap-[2.2%] px-[2.2%]"
+          style={{ borderRight: `0.5px solid ${LINE}`, backgroundColor: PANEL2, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+        >
+          <div className="flex flex-none items-baseline justify-between px-[0.4%]">
+            <span className="text-[2.6px] font-bold">Аудитория</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+              12 400
+            </span>
+          </div>
+          {segments.map((s) => (
+            <div
+              key={s.name}
+              className="flex flex-none flex-col gap-[0.6px] rounded-[2.5px] px-[3%]"
+              style={{
+                paddingTop: "2.2%",
+                paddingBottom: "2.2%",
+                border: `0.5px solid ${s.on ? "rgba(255,140,66,0.55)" : LINE}`,
+                backgroundColor: s.on ? MAND_SOFT : PANEL,
+              }}
+            >
+              <div className="flex items-baseline justify-between gap-[3px]">
+                <span className="min-w-0 truncate text-[2.3px] font-bold">{s.name}</span>
+                <span className="flex-none font-mono text-[2.1px] font-bold" style={{ color: s.on ? MAND : INK2 }}>
+                  {s.count}
+                </span>
+              </div>
+              <span className="truncate text-[1.8px]" style={{ color: INK3 }}>
+                {s.desc}
+              </span>
+            </div>
+          ))}
+          <p
+            className="mt-auto flex-none rounded-[2px] px-[2.4%] font-mono text-[1.8px]"
+            style={{ border: "0.5px dashed rgba(236,231,225,0.22)", color: INK2, paddingTop: "1.8%", paddingBottom: "1.8%" }}
+          >
+            клик — включить в кампанию
+          </p>
+        </div>
+
+        {/* Конструктор */}
+        <div className="flex min-w-0 flex-1 flex-col px-[2.4%]" style={{ paddingTop: "2.2%", paddingBottom: "2.2%" }}>
+          <div className="flex flex-none items-baseline justify-between">
+            <span className="text-[2.9px] font-bold">Штаб кампании</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+              конструктор · A/B 50/50
+            </span>
+          </div>
+
+          <div
+            className="flex-none rounded-[3px] px-[3%]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: PANEL, paddingTop: "2%", paddingBottom: "2%", marginTop: "2.2%" }}
+          >
+            <p className="font-mono text-[1.7px] uppercase" style={{ letterSpacing: "0.14em", color: INK3 }}>
+              кому отправляем
+            </p>
+            <p className="text-[2.2px] font-semibold" style={{ marginTop: "0.8%" }}>
+              Спящие + Сезонные · 5 900 клиентов
+            </p>
+          </div>
+
+          {/* A/B-варианты */}
+          <div className="grid flex-none grid-cols-2 gap-[2.4%]" style={{ marginTop: "2.4%" }}>
+            {[
+              { id: "A", tag: "50% · базовый", text: "Скидка −20% на всё до четверга! Успей согреться: teplypol.ru", stat: "открытий: 2 016 · 68%", win: false },
+              { id: "B", tag: "50% · персональный", text: "Ваш тёплый пол ждёт — держим −20% по коду TEPLY20 ещё 3 дня", stat: "открытий: 2 258 · 77%", win: true },
+            ].map((v) => (
+              <div
+                key={v.id}
+                className="relative flex flex-col gap-[0.8%] rounded-[3px] px-[3%]"
+                style={{
+                  paddingTop: "2.2%",
+                  paddingBottom: "2.2%",
+                  border: `0.5px solid ${LINE}`,
+                  backgroundColor: PANEL,
+                  boxShadow: v.win ? "0 2px 6px -2px rgba(255,140,66,0.5)" : undefined,
+                }}
+              >
+                <div className="flex flex-none items-center gap-[3px]">
+                  <span
+                    className="grid h-[4.6px] w-[4.6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.1px] font-bold"
+                    style={v.win ? { background: "linear-gradient(135deg,#ffa25e,#ff8c42 55%,#e06a1e)", color: "#16110b" } : { border: `0.5px solid ${LINE2}`, color: INK2 }}
+                  >
+                    {v.id}
+                  </span>
+                  <span className="font-mono text-[1.7px]" style={{ color: INK3 }}>
+                    {v.tag}
+                  </span>
+                </div>
+                <p className="text-[2px] leading-[1.45]" style={{ color: INK }}>
+                  {v.text}
+                </p>
+                <span className="mt-auto font-mono text-[1.7px]" style={{ color: v.win ? MAND : INK2 }}>
+                  {v.stat}
+                </span>
+                {v.win ? (
+                  /* кольцо победителя A/B (mini-win) */
+                  <i
+                    className="mini-win absolute inset-0 rounded-[3px]"
+                    style={{
+                      border: "0.8px solid rgba(255,140,66,0.8)",
+                      boxShadow: "0 0 8px rgba(255,140,66,0.4)",
+                      animationDuration: "9s",
+                      willChange: "opacity",
+                    }}
+                  />
+                ) : null}
+              </div>
+            ))}
+          </div>
+
+          <span
+            className="flex-none rounded-[2.5px] text-center text-[2.6px] font-extrabold"
+            style={{
+              background: "linear-gradient(135deg,#ffa25e,#ff8c42 55%,#e06a1e)",
+              color: "#16110b",
+              paddingTop: "2.2%",
+              paddingBottom: "2.2%",
+              marginTop: "2.4%",
+              boxShadow: "0 2px 5px -2px rgba(255,140,66,0.6)",
+            }}
+          >
+            Запустить кампанию
+          </span>
+
+          <p
+            className="flex-none rounded-[2px] px-[3%] font-mono text-[1.8px]"
+            style={{ border: "0.5px dashed rgba(236,231,225,0.22)", backgroundColor: BG, color: INK2, paddingTop: "1.8%", paddingBottom: "1.8%", marginTop: "2.2%" }}
+          >
+            кампания завершена · 5 900 отправлено · вердикт записан в Redis
+          </p>
+        </div>
+
+        {/* Живая статистика */}
+        <div
+          className="flex min-h-0 w-[30%] flex-none flex-col px-[2.2%]"
+          style={{ borderLeft: `0.5px solid ${LINE}`, paddingTop: "2.2%", paddingBottom: "2.2%" }}
+        >
+          <div className="flex flex-none items-baseline justify-between">
+            <span className="text-[2.6px] font-bold">Прогресс отправки</span>
+            <span className="font-mono text-[1.9px]" style={{ color: MAND }}>
+              100%
+            </span>
+          </div>
+
+          {/* прогресс-бар: наполняется (mini-bar) */}
+          <div
+            className="flex-none overflow-hidden rounded-full"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: PANEL, height: "3%", marginTop: "2.4%" }}
+          >
+            <i
+              className="mini-bar block h-full w-full rounded-full"
+              style={{
+                background: "linear-gradient(135deg,#ffa25e,#ff8c42 55%,#e06a1e)",
+                transform: "scaleX(1)",
+                transformOrigin: "left",
+                animationDuration: "9s",
+                willChange: "transform, opacity",
+              }}
+            />
+          </div>
+
+          {/* счётчики финального кадра */}
+          <div className="grid flex-none grid-cols-2 gap-[2.2%]" style={{ marginTop: "2.4%" }}>
+            {counters.map(([v, l, hot]) => (
+              <div
+                key={l}
+                className="flex flex-col rounded-[2.5px] px-[3.4%]"
+                style={{ paddingTop: "1.9%", paddingBottom: "2.2%", border: `0.5px solid ${LINE}`, backgroundColor: PANEL }}
+              >
+                <b className="font-mono text-[3px] font-bold" style={{ color: hot ? MAND : INK }}>
+                  {v}
+                </b>
+                <span className="text-[1.8px]" style={{ color: INK3 }}>
+                  {l}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* A/B-вердикт (влетает, mini-verdict) */}
+          <div
+            className="mini-verdict flex flex-none items-center gap-[3px] rounded-[2.5px] px-[3%]"
+            style={{
+              border: "0.5px solid rgba(255,140,66,0.55)",
+              backgroundColor: MAND_SOFT,
+              paddingTop: "2%",
+              paddingBottom: "2%",
+              marginTop: "2.4%",
+              animationDuration: "9s",
+              willChange: "transform, opacity",
+            }}
+          >
+            <span
+              className="grid h-[4.6px] w-[4.6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.1px] font-bold"
+              style={{ background: "linear-gradient(135deg,#ffa25e,#ff8c42 55%,#e06a1e)", color: "#16110b" }}
+            >
+              B
+            </span>
+            <p className="text-[1.9px] leading-[1.4]" style={{ color: INK2 }}>
+              <b style={{ color: INK }}>A/B-вердикт: вариант B</b> ·{" "}
+              <span style={{ color: MAND, fontWeight: 700 }}>+12%</span> открытий — масштабируем
+            </p>
+          </div>
+
+          {/* KPI кейса */}
+          <div className="mt-auto grid flex-none grid-cols-2 gap-[2.2%]" style={{ paddingTop: "2.4%" }}>
+            {bizKpis.map(([v, l]) => (
+              <div
+                key={l}
+                className="flex flex-col rounded-[2.5px] px-[3.4%]"
+                style={{ paddingTop: "1.9%", paddingBottom: "2.2%", border: `0.5px solid ${LINE}`, backgroundColor: PANEL }}
+              >
+                <b className="font-mono text-[2.6px] font-bold" style={{ color: MAND }}>
+                  {v}
+                </b>
+                <span className="text-[1.8px]" style={{ color: INK3 }}>
+                  {l}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -3700,11 +4006,12 @@ const SCENES: Record<string, ComponentType> = {
   "pipe-connect": PipeConnectScene,
   "data-harvest": DataHarvestScene,
   "beautydesk-bot": BeautyDeskScene,
+  "salespulse-bot": SalesPulseScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest", "beautydesk-bot"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest", "beautydesk-bot", "salespulse-bot"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

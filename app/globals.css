@@ -185,7 +185,10 @@ body {
   .mini-price,
   .mini-tap,
   .mini-msg2,
-  .mini-event {
+  .mini-event,
+  .mini-bar,
+  .mini-verdict,
+  .mini-win {
     animation: none !important;
   }
 }
@@ -500,6 +503,41 @@ body {
   animation-play-state: paused;
   will-change: transform, opacity;
 }
+/* Штаб SalesPulse: mini-bar — прогресс-бар отправки наполняется
+   (scaleX, фазы 2–78%), mini-verdict — карточка A/B-вердикта
+   влетает (80–88%), mini-win — кольцо победителя на варианте B
+   (82–94%). Сброс каскадом 96–100% — под затухание opacity. */
+@keyframes mini-bar {
+  0%, 2% { transform: scaleX(0.04); opacity: 1; }
+  78% { transform: scaleX(1); opacity: 1; }
+  92% { transform: scaleX(1); opacity: 1; }
+  96%, 100% { transform: scaleX(1); opacity: 0; }
+}
+.mini-bar {
+  animation: mini-bar 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-verdict {
+  0%, 80% { opacity: 0; transform: translateY(6px); }
+  88%, 92% { opacity: 1; transform: translateY(0); }
+  98%, 100% { opacity: 0; transform: translateY(4px); }
+}
+.mini-verdict {
+  animation: mini-verdict 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-win {
+  0%, 82% { opacity: 0; }
+  90%, 94% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.mini-win {
+  animation: mini-win 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -525,7 +563,10 @@ body {
 [data-mini-scroll].is-visible .mini-price,
 [data-mini-scroll].is-visible .mini-tap,
 [data-mini-scroll].is-visible .mini-msg2,
-[data-mini-scroll].is-visible .mini-event {
+[data-mini-scroll].is-visible .mini-event,
+[data-mini-scroll].is-visible .mini-bar,
+[data-mini-scroll].is-visible .mini-verdict,
+[data-mini-scroll].is-visible .mini-win {
   animation-play-state: running;
 }
 

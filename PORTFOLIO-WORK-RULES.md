@@ -146,6 +146,21 @@
   в ячейку календаря (клон + transform), календарь с занятостью и
   подсчётом окон, авто-демо с возвратом ручного клика, сквозная
   нумерация записей, edge-сценарий «всё занято».
+- Демо SalesPulse — `Works/SalesPulse/` — источник; рабочая копия
+  `public/works/salespulse-bot/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/salespulse-bot/index.html`, `demoLabel` и
+  `demoBg: #14161a` в `data/projects.ts`. Миниатюра —
+  `SalesPulseScene`, восьмой app-режим (в `APP_MODES`): штаб
+  рассылок без чата; петля `mini-bar` (прогресс-бар наполняется
+  scaleX) → `mini-verdict` (карточка A/B-вердикта влетает) →
+  `mini-win` (кольцо победителя на варианте B). Палитра «уголёк и
+  мандарин»: тёмный #14161a + мандарин #ff8c42 — девятый тип UI
+  (…→ телефон-wizard → штаб рассылок). Фишки уникальны: сегменты
+  кликом с пересчётом аудитории, A/B 50/50 со счётчиками открытий
+  по половинам, воронка отправлено→доставлено→открыто→заказано
+  (5 900 → 5 776 → 4 274 → 352), вердикт на 80% отправки
+  (B · +12%, A гаснет), журнал очереди Celery с ретраями,
+  «Повторить кампанию» и счётчик кампаний за месяц.
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -209,13 +224,15 @@
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
    `/projects/garageflow` → 200; `/projects/pipe-connect` → 200;
    `/projects/data-harvest` → 200; `/projects/beautydesk-bot` → 200;
+   `/projects/salespulse-bot` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
    `/works/bookshelf/index.html` → 200; `/works/garageflow/index.html`
    → 200; `/works/pipe-connect/index.html` → 200;
    `/works/data-harvest/index.html` → 200;
-   `/works/beautydesk-bot/index.html` → 200; все `/works/<slug>` без
+   `/works/beautydesk-bot/index.html` → 200;
+   `/works/salespulse-bot/index.html` → 200; все `/works/<slug>` без
    `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
@@ -229,7 +246,8 @@
    `mini-deal`, `mini-reply`; для data-harvest: «DATAHARVEST»,
    «Мониторинг цен», `mini-src-1`, `mini-price`; для beautydesk-bot:
    «BEAUTYDESK», «Расписание мастеров», `mini-tap`, `mini-msg2`,
-   `mini-event`).
+   `mini-event`; для salespulse-bot: «SALESPULSE», «Штаб кампании»,
+   `mini-bar`, `mini-verdict`, `mini-win`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -355,3 +373,12 @@
   → событие в календаре». Программные клики авто-демо должны глушить
   стоп-флаг ручного клика (suppressStop), иначе автопилот убивает
   сам себя на первом же нажатии.
+- 2026-11-11: кейс 11 (SalesPulse) — второй bots-кейс, штаб рассылок
+  без чата: разведение силуэтов внутри услуги через «сторону» бота
+  (клиентский wizard против админской кампании). Сцена с наполняющимся
+  прогресс-баром: scaleX-анимация (mini-bar 2–78%) читается «работой»,
+  а финальные цифры счётчиков статичны — числа в миниатюре не
+  анимируются (в сцене нет JS), «живость» даёт только transform/
+  opacity, поэтому воронку показываем конечным кадром. Кортежи для
+  .map в сцене типизировать явно (`Array<[string, string, boolean?]>`),
+  иначе tsc ругается на key из `string | boolean`.
