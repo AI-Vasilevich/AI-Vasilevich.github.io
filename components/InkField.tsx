@@ -36,10 +36,17 @@ uniform float uIntensity;  // «темперамент» зоны 0..1
 uniform vec3 uTrail[${TRAIL}]; // x, y px (y снизу), z — сила 0..1
 out vec4 outColor;
 
-float hash(vec2 p){
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+// Хэш по целочисленной решётке (pcg на uint): floor-ячейки остаются
+// точно представимыми в float32 при любом аптайме, модульная арифметика
+// uint не теряет точность. Прежний fract-хэш после часов аптайма терял
+// младшие биты (p*456.21 уходит за 2^24) — шум вырождался в мерцающий
+// мусор, а вклад скролла делал его «быстрым кипением».
+float hash(vec2 cell){
+  uvec2 i = uvec2(ivec2(floor(cell)));
+  uint h = i.x * 374761393u + i.y * 668265263u;
+  h = (h ^ (h >> 13u)) * 1274126177u;
+  h ^= h >> 16u;
+  return float(h & 0x00FFFFFFu) / 16777216.0;
 }
 
 float vnoise(vec2 p){
@@ -315,7 +322,12 @@ export default function InkField() {
     resumeRef.current = start;
 
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (!document.hidden) {
+        // Без сброса первый кадр после долгой неактивности меряет dy
+        // от старого lastScroll — спайк speed на ровном месте
+        lastScroll = window.scrollY;
+        start();
+      }
     };
     const onResize = () => {
       resize();
