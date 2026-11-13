@@ -11,7 +11,8 @@
 // mini-bubble/mini-deal/mini-reply: чат ↔ сделка PipeConnect;
 // mini-src-1..3: обход источников; mini-price: вспышка дельты;
 // mini-tap/mini-msg2/mini-event: wizard записи BeautyDesk;
-// mini-bar/mini-verdict/mini-win: штаб рассылок SalesPulse) без скролла.
+// mini-bar/mini-verdict/mini-win: штаб рассылок SalesPulse;
+// mini-ask/mini-hit/mini-rag/mini-conf/mini-ticket: RAG SupportMind) без скролла.
 // Страница сцены выше окна (~190%) и плавно прокручивается ключом
 // mini-scroll — выглядит как живая запись скролла сайта.
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
@@ -3993,6 +3994,326 @@ function SalesPulseScene() {
   );
 }
 
+/* SupportMindScene — app-режим: статичный кадр RAG-поддержки.
+   Петля: вопрос клиента влетает в чат (mini-ask), статья базы
+   знаний вспыхивает градиентом (mini-hit), RAG-ответ со сносками
+   появляется (mini-rag), шкала уверенности наполняется
+   (mini-conf), тикет эскалации приземляется в очереди
+   (mini-ticket) — без скролла. */
+
+function SupportMindScene() {
+  const BG = "#fafafa";
+  const PANEL = "#ffffff";
+  const CHATBG = "#f4f5f7";
+  const INK = "#16181d";
+  const INK2 = "#5f646e";
+  const INK3 = "#9aa0aa";
+  const LINE = "rgba(22,24,29,0.08)";
+  const LINE2 = "rgba(22,24,29,0.16)";
+  const IND = "#6366f1";
+  const GRAD = "linear-gradient(135deg,#6366f1,#a855f7 50%,#ec4899)";
+  const GRAD_SOFT = "linear-gradient(90deg,rgba(99,102,241,0.1),rgba(236,72,153,0.1))";
+
+  const articles = [
+    { id: "ст. 12", title: "ЗоЗПП · возврат надлежащего качества", hit: true },
+    { id: "ст. 14", title: "ЗоЗПП · возмещение убытков", hit: false },
+    { id: "ст. 18", title: "ЗоЗПП · технически сложные товары", hit: false },
+    { id: "FAQ-3", title: "Статусы и сроки доставки", hit: false },
+    { id: "FAQ-9", title: "Возврат средств: сроки и способы", hit: false },
+  ];
+
+  const kpis = [
+    ["70%", "без человека"],
+    ["41 сек", "ответ бота"],
+    ["6 200", "вопросов/мес"],
+    ["4,8", "оценка"],
+  ];
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col overflow-hidden"
+      style={{ backgroundColor: BG, color: INK }}
+    >
+      {/* Топбар */}
+      <div
+        className="flex flex-none items-center gap-[4px] px-[2.4%]"
+        style={{ borderBottom: `0.5px solid ${LINE}`, backgroundColor: PANEL, paddingTop: "1.9%", paddingBottom: "1.9%" }}
+      >
+        <span
+          className="grid h-[6px] w-[6px] flex-none place-items-center rounded-[1.5px] font-mono text-[2.4px] font-bold"
+          style={{ background: GRAD, color: "#fff" }}
+        >
+          SM
+        </span>
+        <span className="text-[3.4px] font-extrabold tracking-[0.05em]">SUPPORTMIND</span>
+        <span style={{ color: LINE2 }}>/</span>
+        <span className="text-[2.6px]" style={{ color: INK3 }}>
+          «Технолавка» · база 84 документов
+        </span>
+
+        <div className="ml-auto flex flex-none items-center gap-[5px]">
+          <span
+            className="flex items-center gap-[2px] rounded-full px-[3px] text-[2.2px] font-semibold"
+            style={{ border: "0.5px solid rgba(99,102,241,0.35)", backgroundColor: "rgba(99,102,241,0.08)", color: IND, paddingTop: "0.6%", paddingBottom: "0.6%" }}
+          >
+            <i className="mini-blink block h-[2.2px] w-[2.2px] rounded-full" style={{ backgroundColor: IND }} />
+            RAG · 70% без человека
+          </span>
+          <span className="font-mono text-[2.2px]" style={{ color: INK3 }}>
+            тикетов: <b style={{ color: "#ec4899" }}>4</b>
+          </span>
+        </div>
+      </div>
+
+      {/* Тело: диалог + операционная панель */}
+      <div className="flex min-h-0 flex-1">
+        {/* Диалог */}
+        <div
+          className="flex min-h-0 w-[44%] flex-none flex-col px-[2.4%]"
+          style={{ borderRight: `0.5px solid ${LINE}`, backgroundColor: PANEL, paddingTop: "2%", paddingBottom: "2%" }}
+        >
+          <div className="flex flex-none items-center gap-[3px]" style={{ paddingBottom: "1.8%", borderBottom: `0.5px solid ${LINE}` }}>
+            <span
+              className="grid h-[7px] w-[7px] flex-none place-items-center rounded-[2px] text-[2.2px] font-extrabold"
+              style={{ background: GRAD, color: "#fff" }}
+            >
+              SM
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <b className="text-[2.5px]">Поддержка SupportMind</b>
+              <span className="font-mono text-[1.7px]" style={{ color: INK3 }}>
+                бот · порог 60%
+              </span>
+            </div>
+            <span className="ml-auto font-mono text-[1.7px]" style={{ color: INK3 }}>
+              13.11
+            </span>
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col gap-[2.4%]" style={{ paddingTop: "2.4%" }}>
+            {/* вопрос клиента (mini-ask) */}
+            <div
+              className="mini-ask flex-none self-end rounded-[4px] rounded-br-[1.5px] px-[3%]"
+              style={{
+                background: GRAD,
+                color: "#fff",
+                paddingTop: "2%",
+                paddingBottom: "2%",
+                animationDuration: "9s",
+                willChange: "transform, opacity",
+              }}
+            >
+              <b className="text-[2.1px]">Можно ли вернуть товар после 14 дней?</b>
+            </div>
+
+            {/* RAG-ответ со сносками (mini-rag) */}
+            <div
+              className="mini-rag flex-none self-start rounded-[4px] rounded-bl-[1.5px] px-[3%]"
+              style={{
+                backgroundColor: PANEL,
+                border: `0.5px solid ${LINE}`,
+                boxShadow: "0 1.5px 4px -2px rgba(22,24,29,0.2)",
+                paddingTop: "2%",
+                paddingBottom: "2%",
+                animationDuration: "9s",
+                willChange: "transform, opacity",
+              }}
+            >
+              <p className="text-[1.95px] leading-[1.45]">
+                Да, но с оговорками: надлежащего качества — только до 14 дней (ст. 12). После — если это брак: принимаем и возвращаем деньги или меняем (ст. 14).
+              </p>
+              <div className="flex flex-none flex-wrap items-center gap-[2px]" style={{ marginTop: "1.4%" }}>
+                {["ст. 12", "ст. 14", "FAQ-9"].map((h) => (
+                  <span
+                    key={h}
+                    className="rounded-full font-mono text-[1.6px] font-bold"
+                    style={{ background: GRAD_SOFT, border: "0.5px solid rgba(99,102,241,0.3)", color: IND, paddingTop: "0.7%", paddingBottom: "0.7%", paddingLeft: "2.4%", paddingRight: "2.4%" }}
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
+              {/* шкала уверенности (mini-conf) */}
+              <div className="flex items-center gap-[3px]" style={{ marginTop: "1.6%", borderTop: `0.5px dashed ${LINE2}`, paddingTop: "1.4%" }}>
+                <span className="font-mono text-[1.6px]" style={{ color: INK2 }}>
+                  уверенность: <b style={{ color: INK }}>92%</b>
+                </span>
+                <div className="relative h-[3px] flex-1 overflow-hidden rounded-full" style={{ backgroundColor: CHATBG, border: `0.5px solid ${LINE}` }}>
+                  <i
+                    className="mini-conf block h-full w-full rounded-full"
+                    style={{
+                      background: GRAD,
+                      transform: "scaleX(0.92)",
+                      transformOrigin: "left",
+                      animationDuration: "9s",
+                      willChange: "transform, opacity",
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* чипсы вопросов */}
+          <div className="flex flex-none flex-wrap items-center gap-[1.4%]" style={{ paddingTop: "1.8%", borderTop: `0.5px solid ${LINE}` }}>
+            <span
+              className="rounded-full px-[2.6%] text-[1.7px] font-semibold"
+              style={{ border: `0.5px solid ${LINE2}`, color: INK2, paddingTop: "1.2%", paddingBottom: "1.2%" }}
+            >
+              Где мой заказ № 4812?
+            </span>
+            <span
+              className="rounded-full px-[2.6%] text-[1.7px] font-semibold"
+              style={{ border: "0.5px solid rgba(99,102,241,0.55)", color: IND, paddingTop: "1.2%", paddingBottom: "1.2%", backgroundColor: "rgba(99,102,241,0.06)" }}
+            >
+              Можно ли вернуть товар…
+            </span>
+          </div>
+        </div>
+
+        {/* Операционная панель */}
+        <div className="flex min-w-0 flex-1 flex-col px-[2.2%]" style={{ paddingTop: "2%", paddingBottom: "2%" }}>
+          <div className="flex flex-none items-baseline justify-between">
+            <span className="text-[2.7px] font-bold">База знаний</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+              совпадений: 3
+            </span>
+          </div>
+
+          <section
+            className="flex min-h-0 flex-1 flex-col gap-[1.6%] overflow-hidden rounded-[3px] p-[2%]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: PANEL, boxShadow: "0 2px 6px -3px rgba(22,24,29,0.15)", marginTop: "2%" }}
+          >
+            {articles.map((a) => (
+              <div
+                key={a.id}
+                className="relative flex-none overflow-hidden rounded-[2px] px-[2.6%]"
+                style={{ border: `0.5px solid ${LINE}`, backgroundColor: BG, paddingTop: "1.6%", paddingBottom: "1.6%", paddingLeft: "3.6%" }}
+              >
+                <span
+                  className="absolute left-0 rounded-full"
+                  style={{ top: "14%", bottom: "14%", width: "1.2px", backgroundColor: LINE2 }}
+                />
+                <div className="flex items-baseline gap-[3px]">
+                  <span className="font-mono text-[1.7px] font-bold" style={{ color: INK3 }}>
+                    {a.id}
+                  </span>
+                  <b className="min-w-0 truncate text-[1.95px] font-semibold">{a.title}</b>
+                  {a.hit ? (
+                    <span
+                      className="ml-auto flex-none rounded-full px-[1.8%] font-mono text-[1.5px] font-bold"
+                      style={{ background: GRAD, color: "#fff", paddingTop: "0.5%", paddingBottom: "0.5%" }}
+                    >
+                      top-1
+                    </span>
+                  ) : null}
+                </div>
+                {a.hit ? (
+                  /* градиентная вспышка совпадения (mini-hit) */
+                  <i
+                    className="mini-hit absolute inset-0"
+                    style={{
+                      background: GRAD_SOFT,
+                      boxShadow: "inset 0 0 0 0.5px rgba(99,102,241,0.5)",
+                      animationDuration: "9s",
+                      willChange: "opacity",
+                    }}
+                  />
+                ) : null}
+              </div>
+            ))}
+          </section>
+
+          <div className="flex flex-none items-baseline justify-between" style={{ marginTop: "2.2%" }}>
+            <span className="text-[2.7px] font-bold">Очередь эскалаций</span>
+            <span className="font-mono text-[1.9px]" style={{ color: INK3 }}>
+              менеджеры: 3 онлайн
+            </span>
+          </div>
+
+          <section
+            className="flex flex-none flex-col gap-[1.6%] rounded-[3px] p-[2%]"
+            style={{ border: `0.5px solid ${LINE}`, backgroundColor: PANEL, boxShadow: "0 2px 6px -3px rgba(22,24,29,0.15)", marginTop: "1.8%" }}
+          >
+            <div
+              className="relative flex-none overflow-hidden rounded-[2px] px-[3%]"
+              style={{
+                border: "0.5px solid rgba(236,72,153,0.5)",
+                background: "linear-gradient(90deg,rgba(236,72,153,0.08),rgba(99,102,241,0.06))",
+                paddingTop: "1.8%",
+                paddingBottom: "1.8%",
+              }}
+            >
+              <div className="flex items-center gap-[3px]">
+                <span className="font-mono text-[1.8px] font-bold">E-100</span>
+                <span
+                  className="ml-auto rounded-full px-[2%] font-mono text-[1.5px] font-bold"
+                  style={{ backgroundColor: INK, color: "#fff", paddingTop: "0.5%", paddingBottom: "0.5%" }}
+                >
+                  высокий
+                </span>
+              </div>
+              <p className="text-[1.9px] font-semibold">брак + компенсация доставки — Игорь С.</p>
+              <span className="font-mono text-[1.6px]" style={{ color: INK3 }}>
+                уверенность 34% · диалог передан
+              </span>
+              {/* тикет приземляется в очередь (mini-ticket) */}
+              <i
+                className="mini-ticket absolute inset-0 rounded-[2px]"
+                style={{
+                  backgroundColor: PANEL,
+                  border: `0.5px solid ${LINE}`,
+                  animationDuration: "9s",
+                  willChange: "opacity",
+                }}
+              />
+            </div>
+            <div
+              className="flex-none rounded-[2px] px-[3%]"
+              style={{ border: `0.5px solid ${LINE}`, backgroundColor: BG, paddingTop: "1.8%", paddingBottom: "1.8%" }}
+            >
+              <div className="flex items-center gap-[3px]">
+                <span className="font-mono text-[1.8px] font-bold">E-099</span>
+                <span
+                  className="ml-auto rounded-full px-[2%] font-mono text-[1.5px] font-bold"
+                  style={{ border: `0.5px solid ${LINE2}`, color: INK2, paddingTop: "0.5%", paddingBottom: "0.5%" }}
+                >
+                  в работе
+                </span>
+              </div>
+              <p className="text-[1.9px] font-semibold">спор о сроках доставки — Мария К.</p>
+              <span className="font-mono text-[1.6px]" style={{ color: INK3 }}>
+                создан сегодня · 09:12
+              </span>
+            </div>
+          </section>
+
+          {/* KPI кейса */}
+          <div className="mt-auto grid flex-none grid-cols-4 gap-[2%]" style={{ paddingTop: "2.2%" }}>
+            {kpis.map(([v, l], i) => (
+              <div
+                key={l}
+                className="flex flex-col rounded-[2.5px] px-[2.6%]"
+                style={{ paddingTop: "1.9%", paddingBottom: "2.2%", border: `0.5px solid ${LINE}`, backgroundColor: PANEL }}
+              >
+                <b
+                  className="font-mono text-[2.6px] font-bold"
+                  style={i === 0 ? { background: GRAD, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" } : { color: INK }}
+                >
+                  {v}
+                </b>
+                <span className="text-[1.7px]" style={{ color: INK3 }}>
+                  {l}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ───────────────────────── Реестр и вход ───────────────────────── */
 
 const SCENES: Record<string, ComponentType> = {
@@ -4007,11 +4328,12 @@ const SCENES: Record<string, ComponentType> = {
   "data-harvest": DataHarvestScene,
   "beautydesk-bot": BeautyDeskScene,
   "salespulse-bot": SalesPulseScene,
+  "supportmind-bot": SupportMindScene,
 };
 
 /** App-режим (веб-приложения): статичный кадр интерфейса + сценарный LOOP,
  *  без авто-скролла страницы */
-const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest", "beautydesk-bot", "salespulse-bot"]);
+const APP_MODES = new Set(["taskforge", "stockeye", "bookshelf", "garageflow", "pipe-connect", "data-harvest", "beautydesk-bot", "salespulse-bot", "supportmind-bot"]);
 
 /** У каждой миниатюры своя фаза лупа — карточки не махают синхронно */
 const LOOPS: Record<string, { dur: string; delay: string }> = {

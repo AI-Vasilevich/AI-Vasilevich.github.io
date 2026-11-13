@@ -188,7 +188,12 @@ body {
   .mini-event,
   .mini-bar,
   .mini-verdict,
-  .mini-win {
+  .mini-win,
+  .mini-ask,
+  .mini-hit,
+  .mini-rag,
+  .mini-conf,
+  .mini-ticket {
     animation: none !important;
   }
 }
@@ -538,6 +543,62 @@ body {
   animation-play-state: paused;
   will-change: opacity;
 }
+/* RAG SupportMind: mini-ask — вопрос клиента влетает (0–10%),
+   mini-hit — статья базы вспыхивает градиентом (12–26%),
+   mini-rag — ответ со сносками появляется (28–40%),
+   mini-conf — шкала уверенности наполняется scaleX (42–56%),
+   mini-ticket — тикет эскалации приземляется в очереди (58–70%).
+   Сброс каскадом 92–100% — под затухание opacity. */
+@keyframes mini-ask {
+  0%, 2% { opacity: 0; transform: translateY(6px); }
+  10%, 90% { opacity: 1; transform: translateY(0); }
+  98%, 100% { opacity: 0; transform: translateY(4px); }
+}
+.mini-ask {
+  animation: mini-ask 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-hit {
+  0%, 12% { opacity: 0; }
+  22%, 88% { opacity: 1; }
+  96%, 100% { opacity: 0; }
+}
+.mini-hit {
+  animation: mini-hit 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: opacity;
+}
+@keyframes mini-rag {
+  0%, 28% { opacity: 0; transform: translateY(6px); }
+  40%, 88% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(4px); }
+}
+.mini-rag {
+  animation: mini-rag 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-conf {
+  0%, 42% { transform: scaleX(0); opacity: 1; }
+  56%, 88% { transform: scaleX(0.92); opacity: 1; }
+  94%, 100% { transform: scaleX(0.92); opacity: 0; }
+}
+.mini-conf {
+  animation: mini-conf 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+@keyframes mini-ticket {
+  0%, 58% { opacity: 1; }
+  66%, 86% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+.mini-ticket {
+  animation: mini-ticket 9s ease-in-out infinite;
+  animation-play-state: paused;
+  will-change: opacity;
+}
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
 [data-mini-scroll].is-visible .mini-blink,
@@ -566,7 +627,12 @@ body {
 [data-mini-scroll].is-visible .mini-event,
 [data-mini-scroll].is-visible .mini-bar,
 [data-mini-scroll].is-visible .mini-verdict,
-[data-mini-scroll].is-visible .mini-win {
+[data-mini-scroll].is-visible .mini-win,
+[data-mini-scroll].is-visible .mini-ask,
+[data-mini-scroll].is-visible .mini-hit,
+[data-mini-scroll].is-visible .mini-rag,
+[data-mini-scroll].is-visible .mini-conf,
+[data-mini-scroll].is-visible .mini-ticket {
   animation-play-state: running;
 }
 

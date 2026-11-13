@@ -161,6 +161,22 @@
   (5 900 → 5 776 → 4 274 → 352), вердикт на 80% отправки
   (B · +12%, A гаснет), журнал очереди Celery с ретраями,
   «Повторить кампанию» и счётчик кампаний за месяц.
+- Демо SupportMind — `Works/SupportMind/` — источник; рабочая копия
+  `public/works/supportmind-bot/` (та же схема Copy-Item; UI без фото).
+  `demoUrl: /works/supportmind-bot/index.html`, `demoLabel` и
+  `demoBg: #fafafa` в `data/projects.ts`. Миниатюра —
+  `SupportMindScene`, девятый app-режим (в `APP_MODES`): гибрид
+  чат + база знаний + эскалации; петля `mini-ask` (вопрос клиента
+  влетает) → `mini-hit` (статья вспыхивает градиентом) →
+  `mini-rag` (ответ со сносками) → `mini-conf` (шкала уверенности
+  scaleX) → `mini-ticket` (тикет в очереди). Палитра
+  «ИИ-минимализм»: белый #fafafa + почти чёрный #16181d + градиент
+  индиго #6366f1 → фиолет #a855f7 → розовый #ec4899 на акцентах —
+  десятый тип UI (…→ штаб рассылок → RAG-гибрид). Фишки уникальны:
+  видимая механика RAG (статьи с рангами top-1/top-2, счётчик
+  совпадений), сноски-источники в пузыре ответа, шкала уверенности
+  с порогом 60%, эскалация физическим тикетом в очередь менеджеров
+  с инкрементом времени, авто-демо «3 ответа + 1 эскалация».
 
 ## 2. Сервер и проверки
 - Ровно один dev-сервер: `npm run dev`, порт 3000.
@@ -224,7 +240,7 @@
    `/projects/stockeye` → 200; `/projects/bookshelf` → 200;
    `/projects/garageflow` → 200; `/projects/pipe-connect` → 200;
    `/projects/data-harvest` → 200; `/projects/beautydesk-bot` → 200;
-   `/projects/salespulse-bot` → 200;
+   `/projects/salespulse-bot` → 200; `/projects/supportmind-bot` → 200;
    `/works/nova-coffee/index.html` → 200; `/works/siberia-legal/index.html`
    → 200; `/works/fitpulse-gym/index.html` → 200;
    `/works/taskforge/index.html` → 200; `/works/stockeye/index.html` → 200;
@@ -232,7 +248,8 @@
    → 200; `/works/pipe-connect/index.html` → 200;
    `/works/data-harvest/index.html` → 200;
    `/works/beautydesk-bot/index.html` → 200;
-   `/works/salespulse-bot/index.html` → 200; все `/works/<slug>` без
+   `/works/salespulse-bot/index.html` → 200;
+   `/works/supportmind-bot/index.html` → 200; все `/works/<slug>` без
    `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
@@ -247,7 +264,9 @@
    «Мониторинг цен», `mini-src-1`, `mini-price`; для beautydesk-bot:
    «BEAUTYDESK», «Расписание мастеров», `mini-tap`, `mini-msg2`,
    `mini-event`; для salespulse-bot: «SALESPULSE», «Штаб кампании»,
-   `mini-bar`, `mini-verdict`, `mini-win`).
+   `mini-bar`, `mini-verdict`, `mini-win`; для supportmind-bot:
+   «SUPPORTMIND», «База знаний», `mini-ask`, `mini-rag`,
+   `mini-conf`, `mini-ticket`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 
 ## 8. Журнал уроков (append-only)
@@ -382,3 +401,15 @@
   opacity, поэтому воронку показываем конечным кадром. Кортежи для
   .map в сцене типизировать явно (`Array<[string, string, boolean?]>`),
   иначе tsc ругается на key из `string | boolean`.
+- 2026-11-13: кейс 12 (SupportMind) — третий bots-кейс, RAG-гибрид,
+  портфолио закрыто (12/12). Петля из 5 звеньев: фазы mini-ask
+  (0–10%) → mini-hit (12–26%) → mini-rag (28–40%) → mini-conf
+  (42–56%) → mini-ticket (58–70%) повторяют логику RAG-цепочки
+  «вопрос → поиск → ответ → уверенность → эскалация»; тикет в
+  очереди раскрывается инверсией (маска-шляпка тает, как лампы
+  GarageFlow) — карточка статична, анимируется только маска.
+  Двухслойная уверенность: бар (mini-conf scaleX) и числовая метка
+  статичны рядом — число не меняется, «работу» делает полоса.
+  Пятый светлый кейс (TaskForge, NOVA, BeautyDesk, SupportMind):
+  SupportMind отличается градиентными акцентами — почти чёрный
+  текст + белые панели, градиент только на семантике ИИ.
