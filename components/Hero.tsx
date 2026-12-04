@@ -104,7 +104,7 @@ export default function Hero() {
         </p>
 
         {/* Имя */}
-        <h1 className="font-display font-black uppercase leading-[0.95]">
+        <h1 className="font-display font-black uppercase leading-[0.95] whitespace-nowrap">
           <span className="block text-[clamp(2.6rem,10.5vw,8.6rem)] text-white">
             <SplitChars text={SITE.nameLines[0]} />
           </span>
