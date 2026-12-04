@@ -1,4 +1,4 @@
-# Даниил Тимошин — сайт-портфолио «вайбкодера»
+# Даниил Васильевич — сайт-портфолио «вайбкодера»
 
 Тёмный кинематографичный одностраничник: Next.js (App Router) + TypeScript + Tailwind CSS v4 + GSAP ScrollTrigger + Framer Motion + Lenis.
 

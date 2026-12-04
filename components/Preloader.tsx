@@ -81,7 +81,7 @@ export default function Preloader() {
         </span>
         <p className="font-display text-[clamp(2.4rem,9vw,7rem)] font-black uppercase leading-[1.05] text-white">
           <span className="block">Даниил</span>
-          <span className="block text-gradient-chrome">Тимошин</span>
+          <span className="block text-gradient-chrome">Васильевич</span>
         </p>
       </div>
 

@@ -16,7 +16,7 @@ export default function ConsoleEasterEgg() {
       "   ██║  ██║██║  ██║ ╚████╔╝    ██║   \n" +
       "   ╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝     ╚═╝   \n" +
       "   БАЗА + ИИ = РЕЗУЛЬТАТ\n" +
-      "   Даниил Тимошин — вайбкодер\n" +
+      "   Даниил Васильевич — вайбкодер\n" +
       `   TG: ${CONTACTS.telegram.handle} · MAX: ${CONTACTS.max.handle}\n`;
 
     console.log(art, "color:#c8ccd4; font-family:monospace; font-size:12px; line-height:1.2;");

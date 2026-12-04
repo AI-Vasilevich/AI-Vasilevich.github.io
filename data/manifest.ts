@@ -37,7 +37,7 @@ export const MANIFEST = {
     { value: 100, suffix: "%", label: "ручной контроль каждого слоя кода" },
   ],
   photoCaption: "ФОТО СКОРО",
-  photoName: "Даниил Тимошин, 22",
+  photoName: "Даниил Васильевич, 22",
 };
 
 export type ManifestData = typeof MANIFEST;
