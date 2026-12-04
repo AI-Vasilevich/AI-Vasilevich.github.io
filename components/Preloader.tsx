@@ -70,7 +70,7 @@ export default function Preloader() {
     >
       {/* верх — моно-метка */}
       <div className="preload-label flex items-center justify-between font-mono text-[10px] tracking-[0.4em] text-white/30">
-        <span>TIMOSHIN.DEV</span>
+        <span>VASILYEVICH.DEV</span>
         <span className="hidden sm:block">БАЗА + ИИ = РЕЗУЛЬТАТ</span>
       </div>
 
