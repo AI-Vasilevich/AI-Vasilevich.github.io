@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Magnetic from "./Magnetic";
 import { useSite } from "./site-context";
 import { CONTACTS } from "@/config/contacts";
+import { CASE_ORIGIN_KEY, CASE_RETURN_SCROLL_KEY } from "@/lib/case-navigation";
 
 const LINKS = [
   { label: "Манифест", href: "#about" },
@@ -54,6 +55,10 @@ export default function Navbar() {
     if (document.getElementById(href.slice(1))) {
       scrollTo(href);
     } else {
+      // Явный переход из кейса (например, «Манифест») важнее возврата
+      // к прежней позиции примеров решений.
+      sessionStorage.removeItem(CASE_ORIGIN_KEY);
+      sessionStorage.removeItem(CASE_RETURN_SCROLL_KEY);
       router.push(`/${href}`);
     }
   };

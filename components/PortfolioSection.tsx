@@ -17,7 +17,11 @@ import ModalShell from "./ModalShell";
 import Magnetic from "./Magnetic";
 import ProjectMiniature, { hasMiniature } from "./ProjectMiniature";
 import { CONTACTS } from "@/config/contacts";
-import { CASE_ORIGIN_KEY, SKIP_HOME_PRELOADER_KEY } from "@/lib/case-navigation";
+import {
+  CASE_ORIGIN_KEY,
+  CASE_RETURN_SCROLL_KEY,
+  SKIP_HOME_PRELOADER_KEY,
+} from "@/lib/case-navigation";
 
 interface PreviewData {
   title: string;
@@ -211,6 +215,7 @@ function ProjectCard({
             // прелоадер главной заново.
             sessionStorage.setItem(CASE_ORIGIN_KEY, "1");
             sessionStorage.setItem(SKIP_HOME_PRELOADER_KEY, "1");
+            sessionStorage.setItem(CASE_RETURN_SCROLL_KEY, String(Math.round(window.scrollY)));
             router.push(`/projects/${project.id}`);
             return;
           }

@@ -9,7 +9,11 @@ import { gsap } from "@/lib/gsap";
 import { PROJECTS, type Project } from "@/data/projects";
 import { SERVICES } from "@/data/services";
 import { CONTACTS } from "@/config/contacts";
-import { CASE_ORIGIN_KEY, SKIP_HOME_PRELOADER_KEY } from "@/lib/case-navigation";
+import {
+  CASE_ORIGIN_KEY,
+  CASE_RETURN_SCROLL_KEY,
+  SKIP_HOME_PRELOADER_KEY,
+} from "@/lib/case-navigation";
 import ProjectMiniature from "@/components/ProjectMiniature";
 import Magnetic from "@/components/Magnetic";
 
@@ -29,14 +33,18 @@ export default function ProjectPage() {
   const service = SERVICES.find((s) => s.id === project.serviceId);
 
   const backToWorks = () => {
-    const cameFromPortfolio = sessionStorage.getItem(CASE_ORIGIN_KEY) === "1";
+    const cameFromPortfolio =
+      sessionStorage.getItem(CASE_ORIGIN_KEY) === "1" &&
+      sessionStorage.getItem(CASE_RETURN_SCROLL_KEY) !== null;
     sessionStorage.setItem(SKIP_HOME_PRELOADER_KEY, "1");
     if (cameFromPortfolio) {
       sessionStorage.removeItem(CASE_ORIGIN_KEY);
-      // Возврат по истории: Next восстановит точную позицию скролла.
+      // Возврат по истории: главная восстановит точную позицию скролла.
       router.back();
     } else {
       // Прямой заход на кейс: истории с главной нет, ведём к секции.
+      sessionStorage.removeItem(CASE_ORIGIN_KEY);
+      sessionStorage.removeItem(CASE_RETURN_SCROLL_KEY);
       router.push("/#portfolio");
     }
   };
