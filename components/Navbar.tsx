@@ -70,15 +70,26 @@ export default function Navbar() {
         } ${loaded ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"}`}
       >
         <div className="container-x flex h-16 items-center justify-between md:h-20">
-          {/* Монограмма */}
+          {/* Логотип: фигурная скобка из фавикона */}
           <button
             onClick={() => go("#top")}
-            className={`font-display text-sm font-black tracking-[0.3em] transition-colors duration-500 ${
+            className={`flex items-center transition-colors duration-500 ${
               isPaper ? "text-inkwell" : "text-white"
             }`}
             aria-label="Наверх"
           >
-            ДТ<span className="text-gold">.</span>
+            <svg
+              aria-hidden
+              viewBox="14 6 28 52"
+              className="h-7 w-auto sm:h-8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M36 9c-7.5 0-7.5 6.5-7.5 12.5 0 6-2.5 8.5-8.5 10.5 6 2 8.5 4.5 8.5 10.5 0 6 0 12.5 7.5 12.5" />
+            </svg>
           </button>
 
           {/* Десктоп-меню */}
