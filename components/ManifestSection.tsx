@@ -1,10 +1,10 @@
 "use client";
 
 // 01 / МАНИФЕСТ — бумажный мир (#f4f1ea): построчный reveal текста при
-// скролле, фото-заглушка с глитчем (тёмный «остров» внутри светлого мира),
+// скролле, реальный портрет (тёмный «остров» внутри светлого мира),
 // счётчики фактов чернилами.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { gsap } from "@/lib/gsap";
 import { MANIFEST } from "@/data/manifest";
@@ -14,7 +14,6 @@ import { SECTIONS } from "@/config/site";
 
 export default function ManifestSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [glitchKey, setGlitchKey] = useState(0);
   const label = SECTIONS.about.label;
 
   // Построчный reveal: каждая строка выезжает из overflow-контейнера
@@ -36,12 +35,6 @@ export default function ManifestSection() {
       );
     }, section);
     return () => ctx.revert();
-  }, []);
-
-  // Периодический ре-глитч
-  useEffect(() => {
-    const id = window.setInterval(() => setGlitchKey((k) => k + 1), 4200);
-    return () => window.clearInterval(id);
   }, []);
 
   return (
@@ -85,7 +78,7 @@ export default function ManifestSection() {
           </div>
         </div>
 
-        {/* Фото-заглушка с глитчем */}
+        {/* Портрет */}
         <div className="lg:sticky lg:top-28 lg:self-start">
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 30 }}
@@ -94,13 +87,13 @@ export default function ManifestSection() {
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/15 shadow-[0_30px_80px_-32px_rgba(20,20,20,0.55)]"
           >
-            {/* Фон: тёмный металл с золотым горизонтом снизу */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage:
-                  "radial-gradient(120% 85% at 50% 130%, rgba(232,193,90,0.38) 0%, transparent 52%), linear-gradient(165deg, #202226 0%, #0c0d0f 52%, #17140b 100%)",
-              }}
+            {/* Фото: портрет вписан в карточку, сканлайны поверх для киношности */}
+            <img
+              src="/ava.jpg"
+              alt="Даниил Тимшин — портрет со спины в чёрном худи с принтом «Большая волна у Канагавы»"
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover object-center"
             />
             {/* Сканлайны — киношная сетка */}
             <div
@@ -111,31 +104,11 @@ export default function ManifestSection() {
                 backgroundSize: "100% 7px",
               }}
             />
-            {/* Силуэт (без реальных фото) */}
-            <div aria-hidden className="absolute inset-0">
-              <div className="absolute left-1/2 top-[24%] h-[24%] w-[40%] -translate-x-1/2 rounded-full bg-black/75 blur-[5px]" />
-              <div className="absolute left-1/2 top-[46%] h-[50%] w-[76%] -translate-x-1/2 rounded-t-full bg-black/75 blur-[6px]" />
-            </div>
-
             {/* Уголки-риски: «карта», а не просто карточка */}
             <span aria-hidden className="absolute left-3 top-3 h-4 w-4 border-l border-t border-white/35" />
             <span aria-hidden className="absolute right-3 top-3 h-4 w-4 border-r border-t border-white/35" />
             <span aria-hidden className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-white/35" />
             <span aria-hidden className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-white/35" />
-
-            {/* Подпись с глитч-слоями */}
-            <div className="absolute inset-x-0 bottom-10 text-center">
-              <span key={glitchKey} className="relative inline-block font-display text-2xl font-black uppercase tracking-wide text-white">
-                ФОТО СКОРО
-                <span aria-hidden className="glitch-a absolute inset-0">
-                  ФОТО СКОРО
-                </span>
-                <span aria-hidden className="glitch-b absolute inset-0">
-                  ФОТО СКОРО
-                </span>
-              </span>
-              <p className="mt-3 font-mono text-[10px] tracking-[0.3em] text-chrome/70">{MANIFEST.photoName.toUpperCase()}</p>
-            </div>
           </motion.div>
 
           {/* Бейдж под фото */}
