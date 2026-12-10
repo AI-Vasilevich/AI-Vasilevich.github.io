@@ -17,6 +17,7 @@ import ModalShell from "./ModalShell";
 import Magnetic from "./Magnetic";
 import ProjectMiniature, { hasMiniature } from "./ProjectMiniature";
 import { CONTACTS } from "@/config/contacts";
+import { CASE_ORIGIN_KEY, SKIP_HOME_PRELOADER_KEY } from "@/lib/case-navigation";
 
 interface PreviewData {
   title: string;
@@ -206,6 +207,10 @@ function ProjectCard({
       <button
         onClick={() => {
           if (isMini) {
+            // Возврат с кейса должен восстановить это место и не запускать
+            // прелоадер главной заново.
+            sessionStorage.setItem(CASE_ORIGIN_KEY, "1");
+            sessionStorage.setItem(SKIP_HOME_PRELOADER_KEY, "1");
             router.push(`/projects/${project.id}`);
             return;
           }

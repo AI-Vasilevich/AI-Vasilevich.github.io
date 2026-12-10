@@ -4,16 +4,18 @@
 // метриками, стек технологий и миниатюрой сайта. Оболочка — общие
 // утилиты цветовой реформы (btn-cta, chrome-метки); сам кейс — своя палитра.
 
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { gsap } from "@/lib/gsap";
 import { PROJECTS, type Project } from "@/data/projects";
 import { SERVICES } from "@/data/services";
 import { CONTACTS } from "@/config/contacts";
+import { CASE_ORIGIN_KEY, SKIP_HOME_PRELOADER_KEY } from "@/lib/case-navigation";
 import ProjectMiniature from "@/components/ProjectMiniature";
 import Magnetic from "@/components/Magnetic";
 
 export default function ProjectPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const project = PROJECTS.find((p) => p.id === params.id);
 
   if (!project) {
@@ -25,6 +27,19 @@ export default function ProjectPage() {
   }
 
   const service = SERVICES.find((s) => s.id === project.serviceId);
+
+  const backToWorks = () => {
+    const cameFromPortfolio = sessionStorage.getItem(CASE_ORIGIN_KEY) === "1";
+    sessionStorage.setItem(SKIP_HOME_PRELOADER_KEY, "1");
+    if (cameFromPortfolio) {
+      sessionStorage.removeItem(CASE_ORIGIN_KEY);
+      // Возврат по истории: Next восстановит точную позицию скролла.
+      router.back();
+    } else {
+      // Прямой заход на кейс: истории с главной нет, ведём к секции.
+      router.push("/#portfolio");
+    }
+  };
 
   return (
     <section className="scroll-mt-24 py-28 md:py-40 container-x px-5 sm:px-8 lg:px-10">
@@ -59,9 +74,9 @@ export default function ProjectPage() {
             </a>
           </Magnetic>
           <Magnetic strength={0.2}>
-            <a href="/#portfolio" className="btn-ghost">
+            <button type="button" onClick={backToWorks} className="btn-ghost">
               ВЕРНУТЬСЯ К КЕЙСАМ
-            </a>
+            </button>
           </Magnetic>
         </div>
       </div>

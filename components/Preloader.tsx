@@ -2,11 +2,16 @@
 
 // Кинематографичный прелоадер: счётчик 0→100, шторка вверх.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/gsap";
 import { useSite } from "./site-context";
+import { CASE_ORIGIN_KEY, SKIP_HOME_PRELOADER_KEY } from "@/lib/case-navigation";
 
 const WORDS = ["ИНИЦИАЛИЗАЦИЯ...", "ЗАГРУЖАЮ ВАЙБ...", "ЗАГРУЖАЮ БАЗУ...", "ПЕРЕКАТЫВАЮ МИРЫ..."];
+
+// На сервере layout-эффекта нет. На клиенте он срабатывает до paint,
+// поэтому при возврате с кейса шторка не успевает мигнуть.
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export default function Preloader() {
   const { markLoaded } = useSite();
@@ -15,8 +20,20 @@ export default function Preloader() {
   const wordRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [gone, setGone] = useState(false);
+  const skippedRef = useRef(false);
+
+  // Возврат с кейса: главная уже была показана — прелоадер не повторяем.
+  useIsoLayoutEffect(() => {
+    if (sessionStorage.getItem(SKIP_HOME_PRELOADER_KEY) !== "1") return;
+    sessionStorage.removeItem(SKIP_HOME_PRELOADER_KEY);
+    sessionStorage.removeItem(CASE_ORIGIN_KEY);
+    skippedRef.current = true;
+    markLoaded();
+    setGone(true);
+  }, [markLoaded]);
 
   useEffect(() => {
+    if (skippedRef.current) return;
     const root = rootRef.current;
     if (!root) return;
 
