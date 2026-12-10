@@ -550,3 +550,12 @@
   лечится, лечится reload. ProcessModel не тронут: тригонометрия
   в JS double, элементы матриц ограничены [-1,1] — деградации нет
   по построению.
+- 2026-12-10: `app/projects/layout.tsx` рендерил собственные
+  `<html>`/`<body>` внутри корневого layout — DevTools показывал
+  issues (hydration mismatch, «html cannot be a child of body»,
+  повторный mount html/body) при открытии кейса. Route-layout
+  обязан возвращать фрагмент/div: html/body живут только в
+  корневом `app/layout.tsx`; дублирующие `<link>` на шрифты
+  убрать — они уже в корне. Проверка: свежий браузер, прямой
+  заход на `/projects/nova-coffee` и переход главная → кейс —
+  0 issues в оверлее и 0 errors в консоли.
