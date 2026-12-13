@@ -31,6 +31,7 @@ export default function Cursor() {
     let rx = mx;
     let ry = my;
     let raf = 0;
+    let hiddenByFrame = false;
 
     gsap.set([dot, ring], { x: mx, y: my, opacity: 0 });
 
@@ -44,11 +45,30 @@ export default function Cursor() {
     const onMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
+      // Вернулись из iframe: iframe не пропускает mousemove наружу,
+      // поэтому показываем курсор на первом же событии родителя.
+      if (hiddenByFrame) {
+        hiddenByFrame = false;
+        gsap.to(dot, { opacity: 1, duration: 0.15, overwrite: "auto" });
+        gsap.to(ring, { opacity: 0.8, duration: 0.15, overwrite: "auto" });
+      }
       startLoop();
     };
 
     const onOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
+
+      // Окно кейса — iframe: внутри него свой документ и свой курсор.
+      // Внешняя точка/кольцо замирают на границе окна, поэтому сразу
+      // прячем их, чтобы визуально работал курсор самого демо.
+      if (target?.tagName === "IFRAME") {
+        hiddenByFrame = true;
+        gsap.killTweensOf([dot, ring]);
+        gsap.set([dot, ring], { opacity: 0 });
+        gsap.set(ring, { scale: 1 });
+        return;
+      }
+
       const interactive = target?.closest("a, button, [role='button'], [data-cursor]");
       gsap.to(ring, {
         scale: interactive ? 1.8 : 1,
