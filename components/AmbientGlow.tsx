@@ -20,6 +20,7 @@ export default function AmbientGlow() {
     if (!el) return;
 
     let raf = 0;
+    let running = false;
     let tx = window.innerWidth / 2;
     let ty = window.innerHeight / 2;
     let x = tx;
@@ -28,18 +29,26 @@ export default function AmbientGlow() {
     const onMove = (e: MouseEvent) => {
       tx = e.clientX;
       ty = e.clientY;
+      if (!running) {
+        running = true;
+        raf = requestAnimationFrame(loop);
+      }
     };
 
     const loop = () => {
       x += (tx - x) * 0.07; // мягкая инерция «света»
       y += (ty - y) * 0.07;
       gsap.set(el, { x, y });
+      // Догнали курсор — останавливаемся до следующего движения.
+      if (Math.abs(tx - x) < 0.08 && Math.abs(ty - y) < 0.08) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
 
     gsap.set(el, { x, y, opacity: 1 });
     window.addEventListener("mousemove", onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
 
     return () => {
       window.removeEventListener("mousemove", onMove);

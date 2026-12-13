@@ -44,6 +44,7 @@ export default function Cursor() {
     const onMove = (e: MouseEvent) => {
       mx = e.clientX;
       my = e.clientY;
+      startLoop();
     };
 
     const onOver = (e: MouseEvent) => {
@@ -57,10 +58,12 @@ export default function Cursor() {
       });
     };
 
-    // Точка и кольцо обновляются каждый кадр.
+    // Точка и кольцо обновляются каждый кадр, пока не догнали курсор.
+    // В покое rAF-цикл спит — не жжём кадры на неподвижной мыши.
     // При reduced motion инерции нет — следуют мгновенно.
     const dotK = reduced ? 1 : 0.5;
     const ringK = reduced ? 1 : 0.16;
+    let running = false;
 
     const loop = () => {
       dx += (mx - dx) * dotK;
@@ -69,9 +72,23 @@ export default function Cursor() {
       ry += (my - ry) * ringK;
       gsap.set(dot, { x: dx, y: dy });
       gsap.set(ring, { x: rx, y: ry });
+      const settled =
+        Math.abs(mx - dx) < 0.08 &&
+        Math.abs(my - dy) < 0.08 &&
+        Math.abs(mx - rx) < 0.08 &&
+        Math.abs(my - ry) < 0.08;
+      if (settled) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });

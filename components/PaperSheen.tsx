@@ -36,6 +36,8 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
     const half = { x: blob.offsetWidth / 2, y: blob.offsetHeight / 2 };
 
     let raf = 0;
+    let running = false;
+    let inView = false;
     let tx = 0.5;
     let ty = 0.42;
     let x = tx;
@@ -47,6 +49,7 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
       const r = section.getBoundingClientRect();
       tx = Math.min(1.06, Math.max(-0.06, (e.clientX - r.left) / r.width));
       ty = Math.min(1.06, Math.max(-0.06, (e.clientY - r.top) / r.height));
+      start();
     };
 
     const loop = (now: number) => {
@@ -61,8 +64,34 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
       blob.style.transform = `translate3d(${(x * section.clientWidth - half.x).toFixed(1)}px, ${(
         y * section.clientHeight - half.y
       ).toFixed(1)}px, 0)`;
+
+      // С мышью пятно замирает, догнав курсор; без мыши дрейф бесконечен.
+      if (fine && Math.abs(tx - x) < 0.0005 && Math.abs(ty - y) < 0.0005) {
+        running = false;
+        return;
+      }
       raf = requestAnimationFrame(loop);
     };
+
+    function start() {
+      if (running || !inView) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    // Вне экрана (секция не видна) пятно и его rAF-цикл не нужны.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) {
+          start();
+        } else {
+          cancelAnimationFrame(raf);
+          running = false;
+        }
+      },
+      { rootMargin: "120px" }
+    );
 
     if (reduced) {
       // Статичное положение — чуть выше центра секции
@@ -73,9 +102,10 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
     }
 
     if (fine) window.addEventListener("mousemove", onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
+    io.observe(section);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("mousemove", onMove);
     };
   }, [fine, reduced, drift]);
@@ -89,10 +119,13 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
     const section = blobRef.current?.parentElement?.parentElement;
     if (!ringA || !ringB || !parA || !parB || !section) return;
 
+    let rotateA: gsap.core.Tween | null = null;
+    let rotateB: gsap.core.Tween | null = null;
+
     const ctx = gsap.context(() => {
       if (!reduced) {
-        gsap.to(ringA, { rotation: 360, duration: 90, ease: "none", repeat: -1 });
-        gsap.to(ringB, { rotation: -360, duration: 130, ease: "none", repeat: -1 });
+        rotateA = gsap.to(ringA, { rotation: 360, duration: 90, ease: "none", repeat: -1 });
+        rotateB = gsap.to(ringB, { rotation: -360, duration: 130, ease: "none", repeat: -1 });
       }
       gsap.to(parA, {
         yPercent: -14,
@@ -105,7 +138,24 @@ export default function PaperSheen({ drift = 0, label = "FIG. 01" }: PaperSheenP
         scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 1 },
       });
     }, section);
-    return () => ctx.revert();
+
+    // Бесконечные вращения не тикают, пока секция вне экрана.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        for (const tween of [rotateA, rotateB]) {
+          if (!tween) continue;
+          if (entry.isIntersecting) tween.resume();
+          else tween.pause();
+        }
+      },
+      { rootMargin: "200px" }
+    );
+    io.observe(section);
+
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
   }, [reduced]);
 
   return (

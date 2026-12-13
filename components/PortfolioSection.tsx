@@ -33,8 +33,14 @@ export default function PortfolioSection() {
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [preview, setPreview] = useState<PreviewData | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const hasPreviewRef = useRef(false);
   const lastPos = useRef({ x: 0, y: 0 });
   const fine = usePointerFine();
+
+  // Скролл-обработчику нужно знать, показано ли превью, без лишних ре-рендеров.
+  useEffect(() => {
+    hasPreviewRef.current = preview !== null;
+  }, [preview]);
 
   // Живая позиция превью + пересчёт «что под курсором» при скролле.
   // Скролл под неподвижной мышью не порождает mouseenter/leave — делаем это вручную.
@@ -44,10 +50,13 @@ export default function PortfolioSection() {
 
     const show = (project: Project | undefined) => {
       if (!project) {
-        setPreview((prev) => (prev === null ? prev : null));
+        if (!hasPreviewRef.current) return;
+        hasPreviewRef.current = false;
+        setPreview(null);
         return;
       }
       const serviceTitle = SERVICES.find((s) => s.id === project.serviceId)?.title ?? "";
+      hasPreviewRef.current = true;
       setPreview((prev) =>
         prev && prev.title === project.title
           ? prev
@@ -55,11 +64,14 @@ export default function PortfolioSection() {
       );
     };
 
+    // Один быстрый твин на ось: не создаём новый tween на каждое движение мыши.
+    const moveX = el ? gsap.quickTo(el, "x", { duration: 0.32, ease: "power3.out" }) : null;
+    const moveY = el ? gsap.quickTo(el, "y", { duration: 0.32, ease: "power3.out" }) : null;
+
     const onMove = (e: MouseEvent) => {
       lastPos.current = { x: e.clientX, y: e.clientY };
-      if (el) {
-        gsap.to(el, { x: e.clientX, y: e.clientY, duration: 0.32, ease: "power3.out", overwrite: "auto" });
-      }
+      moveX?.(e.clientX);
+      moveY?.(e.clientY);
     };
 
     const resolveUnderCursor = () => {
@@ -71,8 +83,17 @@ export default function PortfolioSection() {
       show(id ? PROJECTS.find((p) => p.id === id) : undefined);
     };
 
-    const onScroll = () => resolveUnderCursor();
-    const onHide = () => setPreview((prev) => (prev === null ? prev : null));
+    // Скролл-событий может быть больше кадров. Пересчитываем не чаще кадра
+    // и только когда превью реально показано (иначе elementFromPoint не нужен).
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (!hasPreviewRef.current || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        resolveUnderCursor();
+      });
+    };
+    const onHide = () => show(undefined);
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -82,23 +103,9 @@ export default function PortfolioSection() {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("scroll", onScroll);
       document.documentElement.removeEventListener("mouseleave", onHide);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   }, [fine]);
-
-  // Миниатюры: авто-скролл сцены крутится только когда карточка видима.
-  // Пере-обervation при открытии модалки — её миниатюра тоже подключится.
-  useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-mini-scroll]"));
-    if (els.length === 0) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) e.target.classList.toggle("is-visible", e.isIntersecting);
-      },
-      { rootMargin: "60px" }
-    );
-    for (const el of els) io.observe(el);
-    return () => io.disconnect();
-  }, [openProject]);
 
   return (
     <section id="portfolio" className="scroll-mt-24 py-28 md:py-40" onMouseLeave={() => setPreview(null)}>
@@ -229,7 +236,7 @@ function ProjectCard({
       >
         {/* Миниатюра-сцена (Сайты под ключ) или генеративный градиент */}
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-white/10 transition-colors duration-300 group-hover:border-white/40">
-          <div className="absolute inset-0 transition-transform duration-700 ease-out will-change-transform group-hover:scale-[1.07]">
+          <div className="absolute inset-0 transition-transform duration-700 ease-out group-hover:will-change-transform group-hover:scale-[1.07]">
             <ProjectMiniature id={project.id} accentIndex={project.accentIndex} />
           </div>
           {!isMini && (

@@ -123,7 +123,7 @@ function ServiceCard({ service, i, onOpen }: { service: Service; i: number; onOp
         }}
         onMouseMove={onMove}
         onMouseLeave={onLeave}
-        className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 will-change-transform transition-colors duration-300 hover:border-white/35"
+        className="group relative flex h-full min-h-[300px] w-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] p-8 transition-colors duration-300 hover:border-white/35 hover:will-change-transform"
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Свечение при наведении */}

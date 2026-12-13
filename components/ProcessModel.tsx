@@ -400,21 +400,40 @@ export default function ProcessModel({
     ro.observe(wrap);
     resize();
 
+    // Рисуем только пока схема в кадре: вне экрана rAF-цикл и WebGL-контекст
+    // не жгут CPU/GPU (сцена ниже по странице, часто вообще не видна).
+    let inView = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) {
+          paused.current = false;
+          if (reduced) drawStatic();
+          else start();
+        } else {
+          paused.current = true;
+          cancelAnimationFrame(raf);
+          running = false;
+        }
+      },
+      { rootMargin: "160px" }
+    );
+    io.observe(wrap);
+
     const onVisibility = () => {
-      if (!document.hidden) start();
+      if (!document.hidden && inView && !reduced) start();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     if (reduced) {
       drawStatic();
-    } else {
-      start();
     }
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       if (fine && !reduced) {
         window.removeEventListener("mousemove", onMove);

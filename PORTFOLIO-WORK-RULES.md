@@ -253,7 +253,7 @@
    `index.html` → 404.
 3. Копия демо синхронизирована (index/styles/script/img).
 4. В SSR главной артефакты сцен видны (grep OK/MISS; для gym: «ПУЛЬС
-   ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/hero.jpg`;
+   ЗАЛА», «3 900», «19 900», путь `/works/fitpulse-gym/img/thumbs/hero.jpg`;
    для taskforge: «TASKFORGE», «Бэклог», «В работе», «Ревью», «2 в
    сети», «Оплата сплита»; для stockeye: «STOCKEYE», «Экспорт в
    Excel», «Средний чек», «Категории»; для bookshelf: «BOOKSHELF»,
@@ -559,3 +559,24 @@
   убрать — они уже в корне. Проверка: свежий браузер, прямой
   заход на `/projects/nova-coffee` и переход главная → кейс —
   0 issues в оверлее и 0 errors в консоли.
+- 2026-12-13: Оптимизация главной без правок визуала. Замер: один
+  trace-скрипт (CDP, CPU 2×, 60 тиков), A/B — worktree на базовом
+  коммите + junction `node_modules`, prod на соседнем порту. Итог:
+  8 long task / 458–466 мс → 4–5 / 243–298 мс. Что сработало:
+  (1) `will-change` на 30+ паузах миниатюр держал композитные слои —
+  снят, сценам добавлен `contain: layout paint`, инлайн-`will-change`
+  глушится у `[data-mini-scroll]:not(.is-visible) [style*="will-change"]`;
+  (2) rAF-циклы Cursor/AmbientGlow/PaperSheen спят, догнав курсор,
+  и вне экрана (IO); ProcessModel рисует только в кадре, при
+  reduced-motion — `drawStatic()` без `start()`; (3) превью проектов
+  через `gsap.quickTo`, scroll-резолвер — rAF и только при видимом
+  превью; (4) миниатюры — 480px-копии (17 шт., 526 КБ вместо ~3 МБ),
+  аватар 800px (35 КБ); (5) next/font self-hosted вместо blocking
+  CSS Google Fonts. next/font не обязан уменьшать байты: он убирает
+  внешний blocking-запрос и даёт fallback-метрики, а 9 woff2
+  (latin+cyrillic) могут увеличить суммарный вес — судить по long
+  tasks и загрузке шрифтов, не по сумме KB. Отдельная мина:
+  IO-колбэк при reduced-motion не должен звать `start()`, только
+  `drawStatic()`; `visibilitychange` тоже проверяет `!reduced`.
+  Глобальный CSS — только edit/write (UTF-8), не Get-Content/
+  Set-Content; после правок проверять файл на U+FFFD.

@@ -89,7 +89,7 @@ export default function ManifestSection() {
           >
             {/* Фото: портрет вписан в карточку, сканлайны поверх для киношности */}
             <img
-              src="/ava.jpg"
+              src="/ava-800.jpg"
               alt="Даниил Тимшин — портрет со спины в чёрном худи с принтом «Большая волна у Канагавы»"
               loading="lazy"
               decoding="async"

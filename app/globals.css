@@ -9,9 +9,9 @@
   --color-paper: #f4f1ea;
   --color-inkwell: #141414;
 
-  --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
-  --font-body: "Manrope", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-unbounded), "Arial Black", system-ui, sans-serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --animate-marquee: marquee 36s linear infinite;
   --animate-marquee-reverse: marquee-reverse 46s linear infinite;
@@ -210,13 +210,16 @@ body {
 
 /* Миниатюры кейсов: авто-скролл сцены + микро-акценты.
    Крутим только когда карточка видима — класс is-visible вешает
-   IntersectionObserver; вне экрана animation-play-state: paused. */
+   IntersectionObserver; вне экрана animation-play-state: paused.
+   contain изолирует перерисовку сцены от остальной страницы. */
+[data-mini-scroll] {
+  contain: layout paint;
+}
 @keyframes mini-scroll {
   from { transform: translateY(0); }
   to { transform: translateY(-47%); }
 }
 .mini-scroll {
-  will-change: transform;
   animation: mini-scroll 10s ease-in-out infinite alternate;
   animation-play-state: paused;
 }
@@ -253,7 +256,6 @@ body {
   transform-origin: center bottom;
   animation: mini-steam 4.2s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* App-режим (TaskForge): сценарная петля «работы приложения».
    mini-fly-x — таск перелетает по канбану Бэклог → В работе → Ревью:
@@ -275,7 +277,6 @@ body {
 .mini-fly-x {
   animation: mini-fly-x 9s linear infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-pop — тост «действие коллеги» в петле: вспыхивает на прилёте
    таска (~фаза 40%), висит и тает; фазы согласованы с mini-fly-x. */
@@ -289,7 +290,6 @@ body {
 .mini-pop {
   animation: mini-pop 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-draw — линия графика дорисовывается (StockEye): pathLength=100
    нормализует длину, dasharray/dashoffset = 100 → 0 «рисует» линию;
@@ -304,7 +304,6 @@ body {
 .mini-draw {
   animation: mini-draw 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: stroke-dashoffset, opacity;
 }
 /* mini-fly-y — строка заказа влетает в ленту сверху (StockEye):
    прилетает в первой фазе, висит, тает и сбрасывается невидимо. */
@@ -317,7 +316,6 @@ body {
 .mini-fly-y {
   animation: mini-fly-y 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-scan — луч сканирования проезжает по ISBN-зоне (BookShelf):
    луч фиксированной высоты внутри overflow-hidden зоны, едет только
@@ -331,7 +329,6 @@ body {
 .mini-scan {
   animation: mini-scan 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-fly-shelf — обложка влетает на свободный слот полки (BookShelf):
    привязана к слоту, стартует из-за края справа-снизу (от скан-панели),
@@ -348,7 +345,6 @@ body {
 .mini-fly-shelf {
   animation: mini-fly-shelf 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-stage-1..4 — лампы этапов пайплайна (GarageFlow): каждая —
    тусклая шляпка поверх янтарной, шляпка тает и лампа «загорается».
@@ -375,10 +371,10 @@ body {
   30%, 94% { opacity: 0; }
   100% { opacity: 1; }
 }
-.mini-stage-1 { animation: mini-stage-1 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
-.mini-stage-2 { animation: mini-stage-2 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
-.mini-stage-3 { animation: mini-stage-3 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
-.mini-stage-4 { animation: mini-stage-4 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-stage-1 { animation: mini-stage-1 9s ease-in-out infinite; animation-play-state: paused; }
+.mini-stage-2 { animation: mini-stage-2 9s ease-in-out infinite; animation-play-state: paused; }
+.mini-stage-3 { animation: mini-stage-3 9s ease-in-out infinite; animation-play-state: paused; }
+.mini-stage-4 { animation: mini-stage-4 9s ease-in-out infinite; animation-play-state: paused; }
 /* mini-log — итоговая строка лога влетает в терминал (GarageFlow):
    прилёт 7–13% (этапы 1–2), висит, тает 84–90%, сброс невидимо. */
 @keyframes mini-log {
@@ -391,7 +387,6 @@ body {
 .mini-log {
   animation: mini-log 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* mini-msg — сводка влетает в чат Telegram (GarageFlow): после
    зажигания последней лампы (30%), прилёт 32–38%, тает 86–92%. */
@@ -405,7 +400,6 @@ body {
 .mini-msg {
   animation: mini-msg 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* Сценарий PipeConnect «сообщение → сделка → ответ»: фазы следуют
    логике шлюза — клиент пишет (3–9%), вебхук создаёт сделку (13–19%),
@@ -420,7 +414,6 @@ body {
 .mini-bubble {
   animation: mini-bubble 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-deal {
   0%, 12% { transform: translateY(-160%); opacity: 0; }
@@ -432,7 +425,6 @@ body {
 .mini-deal {
   animation: mini-deal 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-reply {
   0%, 24% { transform: translateY(60%) scale(0.94); opacity: 0; }
@@ -444,7 +436,6 @@ body {
 .mini-reply {
   animation: mini-reply 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* Радар DataHarvest: краулер обходит источники цепочкой — ячейка
    «загорается» инверсией (тусклая шляпка тает поверх лайм-подложки,
@@ -465,9 +456,9 @@ body {
   26%, 92% { opacity: 0; }
   100% { opacity: 1; }
 }
-.mini-src-1 { animation: mini-src-1 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
-.mini-src-2 { animation: mini-src-2 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
-.mini-src-3 { animation: mini-src-3 9s ease-in-out infinite; animation-play-state: paused; will-change: opacity; }
+.mini-src-1 { animation: mini-src-1 9s ease-in-out infinite; animation-play-state: paused; }
+.mini-src-2 { animation: mini-src-2 9s ease-in-out infinite; animation-play-state: paused; }
+.mini-src-3 { animation: mini-src-3 9s ease-in-out infinite; animation-play-state: paused; }
 /* mini-price — вспышка дельты в таблице цен (DataHarvest): лаймовая
    подложка под ячейкой цены нарастает после обхода (30–40%), тает
    80–88% — вместо сдвига текста (текст статичен). */
@@ -480,7 +471,6 @@ body {
 .mini-price {
   animation: mini-price 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: opacity;
 }
 /* Wizard BeautyDesk: mini-tap — «нажатие» инлайн-кнопки услуги
    (кольцо поверх кнопки вспыхивает в начале цикла), mini-msg2 —
@@ -496,7 +486,6 @@ body {
 .mini-tap {
   animation: mini-tap 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: opacity;
 }
 @keyframes mini-msg2 {
   0%, 16% { opacity: 0; transform: translateY(6px); }
@@ -506,7 +495,6 @@ body {
 .mini-msg2 {
   animation: mini-msg2 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-event {
   0%, 36% { opacity: 0; transform: translateY(-5px); }
@@ -516,7 +504,6 @@ body {
 .mini-event {
   animation: mini-event 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 /* Штаб SalesPulse: mini-bar — прогресс-бар отправки наполняется
    (scaleX, фазы 2–78%), mini-verdict — карточка A/B-вердикта
@@ -531,7 +518,6 @@ body {
 .mini-bar {
   animation: mini-bar 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-verdict {
   0%, 80% { opacity: 0; transform: translateY(6px); }
@@ -541,7 +527,6 @@ body {
 .mini-verdict {
   animation: mini-verdict 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-win {
   0%, 82% { opacity: 0; }
@@ -551,7 +536,6 @@ body {
 .mini-win {
   animation: mini-win 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: opacity;
 }
 /* RAG SupportMind: mini-ask — вопрос клиента влетает (0–10%),
    mini-hit — статья базы вспыхивает градиентом (12–26%),
@@ -567,7 +551,6 @@ body {
 .mini-ask {
   animation: mini-ask 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-hit {
   0%, 12% { opacity: 0; }
@@ -577,7 +560,6 @@ body {
 .mini-hit {
   animation: mini-hit 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: opacity;
 }
 @keyframes mini-rag {
   0%, 28% { opacity: 0; transform: translateY(6px); }
@@ -587,7 +569,6 @@ body {
 .mini-rag {
   animation: mini-rag 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-conf {
   0%, 42% { transform: scaleX(0); opacity: 1; }
@@ -597,7 +578,6 @@ body {
 .mini-conf {
   animation: mini-conf 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: transform, opacity;
 }
 @keyframes mini-ticket {
   0%, 58% { opacity: 1; }
@@ -607,7 +587,6 @@ body {
 .mini-ticket {
   animation: mini-ticket 9s ease-in-out infinite;
   animation-play-state: paused;
-  will-change: opacity;
 }
 [data-mini-scroll].is-visible .mini-scroll,
 [data-mini-scroll].is-visible .mini-pulse,
@@ -644,6 +623,13 @@ body {
 [data-mini-scroll].is-visible .mini-conf,
 [data-mini-scroll].is-visible .mini-ticket {
   animation-play-state: running;
+}
+
+/* Инлайн-подсказки will-change (style="will-change: ...") не держим для
+   невидимых сцен: их анимации на паузе, композитные слои не нужны.
+   Когда карточка входит в кадр, инлайн-значение снова действует. */
+[data-mini-scroll]:not(.is-visible) [style*="will-change"] {
+  will-change: auto !important;
 }
 
 /* Каретка терминальной строки */

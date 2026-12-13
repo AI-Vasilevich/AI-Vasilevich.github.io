@@ -18,9 +18,10 @@
 // Анимации только transform/opacity, стартует IntersectionObserver-ом
 // (класс is-visible), вне экрана — пауза; reduced motion — статика.
 // Фото почти нет: NOVA показывает реальные снимки меню
-// (/works/nova-coffee/img), остальное — многослойные градиенты и фигуры.
+// (/works/nova-coffee/img/thumbs — лёгкие 480px-копии для миниатюр),
+// остальное — многослойные градиенты и фигуры.
 
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import { useEffect, useRef, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { gradientBg } from "@/lib/gradients";
 
 /* ───────────── NOVA Coffee — светлая витрина кофейни ───────────── */
@@ -175,12 +176,12 @@ function NovaScene() {
         </div>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5">
           {[
-            { n: "Эспрессо", d: "Двойной шот из свежего обжара Эфиопии · 40 мл", p: "120 ₽", img: "/works/nova-coffee/img/menu-espresso.jpg" },
-            { n: "Капучино", d: "Микропенка, корица сверху · 250 мл", p: "180 ₽", img: "/works/nova-coffee/img/menu-cappuccino.jpg" },
-            { n: "Раф ореховый", d: "Фундучная паста, ваниль, плотное молоко · 300 мл", p: "210 ₽", img: "/works/nova-coffee/img/menu-raf.jpg" },
-            { n: "Кольд-брю", d: "18 часов холодной экстракции, лёд · 300 мл", p: "190 ₽", img: "/works/nova-coffee/img/menu-coldbrew.jpg" },
-            { n: "Круассан", d: "Слоёный, с хрустом — печём каждое утро · 1 шт", p: "150 ₽", img: "/works/nova-coffee/img/menu-croissant.jpg" },
-            { n: "Чизкейк карамельный", d: "Сливочный, с домашним топпингом · 120 г", p: "260 ₽", img: "/works/nova-coffee/img/menu-cheesecake.jpg" },
+            { n: "Эспрессо", d: "Двойной шот из свежего обжара Эфиопии · 40 мл", p: "120 ₽", img: "/works/nova-coffee/img/thumbs/menu-espresso.jpg" },
+            { n: "Капучино", d: "Микропенка, корица сверху · 250 мл", p: "180 ₽", img: "/works/nova-coffee/img/thumbs/menu-cappuccino.jpg" },
+            { n: "Раф ореховый", d: "Фундучная паста, ваниль, плотное молоко · 300 мл", p: "210 ₽", img: "/works/nova-coffee/img/thumbs/menu-raf.jpg" },
+            { n: "Кольд-брю", d: "18 часов холодной экстракции, лёд · 300 мл", p: "190 ₽", img: "/works/nova-coffee/img/thumbs/menu-coldbrew.jpg" },
+            { n: "Круассан", d: "Слоёный, с хрустом — печём каждое утро · 1 шт", p: "150 ₽", img: "/works/nova-coffee/img/thumbs/menu-croissant.jpg" },
+            { n: "Чизкейк карамельный", d: "Сливочный, с домашним топпингом · 120 г", p: "260 ₽", img: "/works/nova-coffee/img/thumbs/menu-cheesecake.jpg" },
           ].map((it) => (
             <div
               key={it.n}
@@ -423,7 +424,7 @@ function LegalScene() {
         <div className="relative w-[30%] shrink-0">
           <div className="overflow-hidden rounded-md border border-[#c9a35c]/40 shadow-[0_8px_18px_rgba(0,0,0,0.7)]">
             <img
-              src="/works/siberia-legal/img/hero.jpg"
+              src="/works/siberia-legal/img/thumbs/hero.jpg"
               alt=""
               loading="lazy"
               decoding="async"
@@ -543,7 +544,7 @@ function LegalScene() {
         <div className="mt-1 flex flex-col gap-1">
           {[
             {
-              img: "/works/siberia-legal/img/case-1.jpg",
+              img: "/works/siberia-legal/img/thumbs/case-1.jpg",
               num: "Дело № А45-11842/2025",
               term: "9 месяцев",
               t: "Взыскание долга по строительному подряду",
@@ -553,7 +554,7 @@ function LegalScene() {
               e: "+ 2,1 млн ₽ процентов",
             },
             {
-              img: "/works/siberia-legal/img/case-2.jpg",
+              img: "/works/siberia-legal/img/thumbs/case-2.jpg",
               num: "Корпоративный конфликт",
               term: "6 месяцев",
               t: "Выход учредителя без потери бизнеса",
@@ -563,7 +564,7 @@ function LegalScene() {
               e: "работа без остановки",
             },
             {
-              img: "/works/siberia-legal/img/case-3.jpg",
+              img: "/works/siberia-legal/img/thumbs/case-3.jpg",
               num: "Договорная работа",
               term: "до суда",
               t: "Спор по договору поставки оборудования",
@@ -638,7 +639,7 @@ function LegalScene() {
         <figure className="relative mt-[1px] self-stretch">
           <div className="overflow-hidden rounded-md border border-[#c9a35c]/40">
             <img
-              src="/works/siberia-legal/img/office.jpg"
+              src="/works/siberia-legal/img/thumbs/office.jpg"
               alt=""
               loading="lazy"
               decoding="async"
@@ -672,7 +673,7 @@ function LegalScene() {
           {/* Партнёр с фото */}
           <div className="flex overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
             <img
-              src="/works/siberia-legal/img/team-1.jpg"
+              src="/works/siberia-legal/img/thumbs/team-1.jpg"
               alt=""
               loading="lazy"
               decoding="async"
@@ -824,9 +825,9 @@ function GymScene() {
   ];
 
   const wins = [
-    { img: "/works/fitpulse-gym/img/case-1.jpg", tag: "4 месяца · 3 раза в неделю", name: "Марина, 34 — минус четырнадцать", d: "С быстрой ходьбы — к первому подтягиванию к третьему месяцу.", num: "14", unit: "кг вниз", extra: "−9 см в талии" },
-    { img: "/works/fitpulse-gym/img/case-2.jpg", tag: "10 месяцев · силовой цикл", name: "Андрей, 27 — со штанги на помост", d: "С болей в пояснице — к закрытым трём попыткам на турнире.", num: "540", unit: "кг в сумме", extra: "150 · 190 · 200" },
-    { img: "/works/fitpulse-gym/img/case-3.jpg", tag: "7 месяцев · бокс", name: "Тимур, 19 — с улицы на ринг", d: "Третий любительский бой выигран во втором раунде.", num: "3", unit: "боя", extra: "2 победы · 1 поражение" },
+    { img: "/works/fitpulse-gym/img/thumbs/case-1.jpg", tag: "4 месяца · 3 раза в неделю", name: "Марина, 34 — минус четырнадцать", d: "С быстрой ходьбы — к первому подтягиванию к третьему месяцу.", num: "14", unit: "кг вниз", extra: "−9 см в талии" },
+    { img: "/works/fitpulse-gym/img/thumbs/case-2.jpg", tag: "10 месяцев · силовой цикл", name: "Андрей, 27 — со штанги на помост", d: "С болей в пояснице — к закрытым трём попыткам на турнире.", num: "540", unit: "кг в сумме", extra: "150 · 190 · 200" },
+    { img: "/works/fitpulse-gym/img/thumbs/case-3.jpg", tag: "7 месяцев · бокс", name: "Тимур, 19 — с улицы на ринг", d: "Третий любительский бой выигран во втором раунде.", num: "3", unit: "боя", extra: "2 победы · 1 поражение" },
   ];
 
   return (
@@ -942,7 +943,7 @@ function GymScene() {
       <div className="mx-[4%] overflow-hidden border" style={{ borderColor: "rgba(255,77,61,0.42)", clipPath: CUT }}>
         <div className="relative">
           <img
-            src="/works/fitpulse-gym/img/hero.jpg"
+            src="/works/fitpulse-gym/img/thumbs/hero.jpg"
             alt=""
             loading="lazy"
             decoding="async"
@@ -987,7 +988,7 @@ function GymScene() {
         <div className="mt-[4px] grid grid-cols-[0.9fr_1.1fr] items-stretch gap-[2.5%]">
           <figure className="relative overflow-hidden border border-white/12" style={{ clipPath: CUT }}>
             <img
-              src="/works/fitpulse-gym/img/pool.jpg"
+              src="/works/fitpulse-gym/img/thumbs/pool.jpg"
               alt=""
               loading="lazy"
               decoding="async"
@@ -4348,8 +4349,25 @@ export function hasMiniature(id: string) {
   return id in SCENES;
 }
 
+/* ───────────────────────── Вход в сцену ───────────────────────── */
+
 export default function ProjectMiniature({ id, accentIndex }: { id: string; accentIndex: number }) {
   const Scene = SCENES[id];
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  // Анимации миниатюры крутятся только пока карточка видима.
+  // Наблюдатель живёт рядом со сценой — модалка тоже получает is-visible
+  // без пересканирования всего документа при открытии.
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || !Scene) return;
+    const io = new IntersectionObserver(
+      ([entry]) => el.classList.toggle("is-visible", entry.isIntersecting),
+      { rootMargin: "60px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [Scene]);
 
   // Нет сцены — генеративный плейсхолдер (пока остальные услуги без миниатюр)
   if (!Scene) {
@@ -4365,23 +4383,19 @@ export default function ProjectMiniature({ id, accentIndex }: { id: string; acce
 
   // App-сцены (веб-приложения): интерфейс не скроллится — статичный кадр,
   // жизнь идёт сценарными LOOP-ами внутри сцены (mini-fly-x, mini-pop)
-  if (APP_MODES.has(id)) {
-    return (
-      <div aria-hidden data-mini-scroll className="absolute inset-0 overflow-hidden">
-        <Scene />
-      </div>
-    );
-  }
-
   return (
-    <div aria-hidden data-mini-scroll className="absolute inset-0 overflow-hidden">
-      {/* Страница выше окна (~190%) — прокручивается ключом mini-scroll */}
-      <div
-        className="mini-scroll relative flex h-[190%] w-full flex-col"
-        style={{ animationDuration: loop.dur, animationDelay: loop.delay }}
-      >
+    <div ref={hostRef} aria-hidden data-mini-scroll className="absolute inset-0 overflow-hidden">
+      {APP_MODES.has(id) ? (
         <Scene />
-      </div>
+      ) : (
+        /* Страница выше окна (~190%) — прокручивается ключом mini-scroll */
+        <div
+          className="mini-scroll relative flex h-[190%] w-full flex-col"
+          style={{ animationDuration: loop.dur, animationDelay: loop.delay }}
+        >
+          <Scene />
+        </div>
+      )}
     </div>
   );
 }
