@@ -5,6 +5,11 @@
 // Хук usePointerFine() выставляется после монтирования → эффект
 // перезапускается с deps [fine], когда флаг меняется; к тому моменту
 // DOM уже отрисован, рефки валидны (та же схема, что у AmbientGlow).
+//
+// Окно кейса — same-origin iframe: события мыши не всплывают в родителя,
+// а нативный курсор внутри демо рисует браузер. Поэтому в документ демо
+// точечно добавляется cursor: none, а точка и кольцо ведутся по
+// mousemove из iframe — кастомный курсор остаётся единственным.
 
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
@@ -31,44 +36,19 @@ export default function Cursor() {
     let rx = mx;
     let ry = my;
     let raf = 0;
-    let hiddenByFrame = false;
 
     gsap.set([dot, ring], { x: mx, y: my, opacity: 0 });
 
-    const appear = () => {
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
       gsap.to(dot, { opacity: 1, duration: 0.3, overwrite: "auto" });
       gsap.to(ring, { opacity: 0.8, duration: 0.3, overwrite: "auto" });
-      window.removeEventListener("mousemove", appear);
-    };
-    window.addEventListener("mousemove", appear);
-
-    const onMove = (e: MouseEvent) => {
-      mx = e.clientX;
-      my = e.clientY;
-      // Вернулись из iframe: iframe не пропускает mousemove наружу,
-      // поэтому показываем курсор на первом же событии родителя.
-      if (hiddenByFrame) {
-        hiddenByFrame = false;
-        gsap.to(dot, { opacity: 1, duration: 0.15, overwrite: "auto" });
-        gsap.to(ring, { opacity: 0.8, duration: 0.15, overwrite: "auto" });
-      }
-      startLoop();
+      window.removeEventListener("mousemove", reveal);
     };
 
-    const onOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-
-      // Окно кейса — iframe: внутри него свой документ и свой курсор.
-      // Внешняя точка/кольцо замирают на границе окна, поэтому сразу
-      // прячем их, чтобы визуально работал курсор самого демо.
-      if (target?.tagName === "IFRAME") {
-        hiddenByFrame = true;
-        gsap.killTweensOf([dot, ring]);
-        gsap.set([dot, ring], { opacity: 0 });
-        gsap.set(ring, { scale: 1 });
-        return;
-      }
-
+    const setRingState = (target: Element | null) => {
       const interactive = target?.closest("a, button, [role='button'], [data-cursor]");
       gsap.to(ring, {
         scale: interactive ? 1.8 : 1,
@@ -110,12 +90,111 @@ export default function Cursor() {
       raf = requestAnimationFrame(loop);
     };
 
+    const onMove = (e: MouseEvent) => {
+      mx = e.clientX;
+      my = e.clientY;
+      reveal();
+      startLoop();
+    };
+
+    const onOver = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+
+      // Точку входа задаёт родитель; дальше позицию ведёт мост из iframe.
+      if (target?.tagName === "IFRAME") {
+        mx = e.clientX;
+        my = e.clientY;
+        reveal();
+        startLoop();
+        setRingState(null);
+        return;
+      }
+
+      setRingState(target);
+    };
+
+    // ── Мост в iframe кейса ──
+    // Все демо лежат на своём origin, поэтому можем слушать их документ
+    // напрямую. Для каждого нового документа: скрываем нативный курсор
+    // (и собственный курсор демо), пересчитываем координаты в систему
+    // родителя и кормим ими тот же rAF-цикл.
+    const frameCleanups = new Set<() => void>();
+    const frameLoads = new Map<HTMLIFrameElement, () => void>();
+    const boundDocs = new WeakSet<Document>();
+
+    const attachDoc = (iframe: HTMLIFrameElement) => {
+      let doc: Document | null = null;
+      try {
+        doc = iframe.contentDocument;
+      } catch {
+        return;
+      }
+      if (!doc?.documentElement || boundDocs.has(doc)) return;
+      boundDocs.add(doc);
+
+      const style = doc.createElement("style");
+      style.textContent =
+        '* { cursor: none !important; } .cursor[aria-hidden="true"] { display: none !important; }';
+      (doc.head ?? doc.documentElement).appendChild(style);
+
+      const frameMove = (e: MouseEvent) => {
+        const r = iframe.getBoundingClientRect();
+        mx = r.left + iframe.clientLeft + e.clientX;
+        my = r.top + iframe.clientTop + e.clientY;
+        reveal();
+        startLoop();
+      };
+      const frameOver = (e: MouseEvent) => {
+        // target приходит из документа iframe — instanceof Element из
+        // родительского realm его не признаёт; closest доступен и так.
+        setRingState(e.target as Element | null);
+      };
+      const frameLeave = () => setRingState(null);
+
+      doc.addEventListener("mousemove", frameMove, { passive: true });
+      doc.addEventListener("mouseover", frameOver, { passive: true });
+      doc.documentElement.addEventListener("mouseleave", frameLeave);
+
+      frameCleanups.add(() => {
+        doc.removeEventListener("mousemove", frameMove);
+        doc.removeEventListener("mouseover", frameOver);
+        doc.documentElement.removeEventListener("mouseleave", frameLeave);
+        style.remove();
+      });
+    };
+
+    const setupFrame = (iframe: HTMLIFrameElement) => {
+      if (frameLoads.has(iframe)) return;
+      const onLoad = () => attachDoc(iframe);
+      frameLoads.set(iframe, onLoad);
+      iframe.addEventListener("load", onLoad);
+      attachDoc(iframe);
+    };
+
+    document.querySelectorAll("iframe").forEach((frame) => setupFrame(frame));
+
+    // Кейсы монтируются/размонтируются в общем layout — ловим новые iframe.
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node instanceof HTMLIFrameElement) setupFrame(node);
+          node.querySelectorAll("iframe").forEach((frame) => setupFrame(frame));
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    window.addEventListener("mousemove", reveal);
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mouseover", onOver, { passive: true });
 
     return () => {
+      observer.disconnect();
+      frameLoads.forEach((onLoad, iframe) => iframe.removeEventListener("load", onLoad));
+      frameCleanups.forEach((cleanup) => cleanup());
+      window.removeEventListener("mousemove", reveal);
       window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mousemove", appear);
       window.removeEventListener("mouseover", onOver);
       cancelAnimationFrame(raf);
       gsap.killTweensOf([dot, ring]);
