@@ -47,6 +47,8 @@ html {
 body {
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
@@ -120,6 +122,7 @@ a {
 
 /* ─────────────────── Топбар ─────────────────── */
 .topbar {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -227,7 +230,9 @@ a {
 .shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
-  height: calc(100% - 56px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
 }
 
 .ops {
@@ -685,6 +690,24 @@ a {
     justify-content: center;
     padding: 5px 10px;
     font-size: 11px;
+  }
+
+  .ops {
+    padding: 12px 12px 14px;
+  }
+
+  /* Лог читаемее и скроллится пальцем: крупнее кегль, контрастнее
+     таймстампы, инерционный скролл и без «проваливания» скролла в body. */
+  .log {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 11px 12px;
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  .log-line .t {
+    color: #8b96a0;
   }
 }
 

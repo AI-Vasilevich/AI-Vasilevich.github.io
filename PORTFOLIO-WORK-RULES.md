@@ -606,3 +606,34 @@
   и прелоадер Siberia Legal (1250мс + шторка) в кадре на 900-1500мс выглядят
   «сломанными» (контакт под кнопкой, чёрный экран). Ждать ≥2с (меню) и ≥3с
   (прелоадер) до оценки кадра.
+- 2026-12-17: GarageFlow/PipeConnect: `body { height: 100%; overflow: hidden }`,
+  `.shell { height: calc(100% - 56px) }` ломается, когда мобильный топбар
+  из двух строк становится 90px: низ `.shell` уезжает на 34px ниже вьюпорта
+  (642 > 608) и обрезается body. Лог GarageFlow не скроллится, а
+  `.deal-panel { flex: 1; min-height: 0; overflow: hidden }` в PipeConnect
+  схлопывается в 2px. Фикс: `body` — flex-колонка, топбар `flex: none`,
+  `.shell { flex: 1 1 auto; height: auto; min-height: 0 }`; внутренний
+  скролл на `.log` / `.crm-side` (`overflow-y: auto; overscroll-behavior:
+  contain; -webkit-overflow-scrolling: touch`), `.deal-panel { flex: none }`.
+  Проверять скролл колесом внутри контейнера: `scrollTop` должен дойти до
+  `scrollHeight - clientHeight`.
+- 2026-12-17: GarageFlow моб. лог: 11.5px + тусклые таймстампы на тёмном
+  нечитаемы в 348px iframe; на ≤700px 12.5px / line-height 1.7 и
+  `.log-line .t { color: #8b96a0 }`. Фиксированный тост внизу временно
+  перекрывает лог (удаляется через ~4с) — не баг, но кадр аудита ждать
+  после его исчезновения.
+- 2026-12-17: Siberia Legal: `data-parallax="0.3"` в JS двигал `.hero-photo`
+  на `0.3 * scrollY`; в одноколоночной вёрстке фото наезжало на заголовок
+  следующей секции. На ≤1024px параллакс отключать
+  (`matchMedia("(max-width: 1024px)")`, сбрасывать `translate`), плюс
+  `.hero { overflow: clip }`. Проверять пересечения на scrollY 500-1200:
+  `photo.bottom` vs `title.top` следующей секции.
+- 2026-12-17: PipeConnect моб. шапка сделки: `h2` с `nowrap + ellipsis`
+  резался («Сделка: Пётр · за...»); на ≤700px `.panel-head { flex-wrap:
+  wrap }`, `.panel-title { flex: 1 1 100% }` — название целиком, источник
+  второй строкой.
+- 2026-12-17: аудит «не скроллится» в app-демо: недостаточно
+  `documentElement.scrollWidth === clientWidth` — проверять
+  `scrollHeight > clientHeight` у скролл-контейнера, фактический wheel/touch
+  (меняется ли `scrollTop`) и что нижний блок виден
+  (`getBoundingClientRect().bottom <= innerHeight`).

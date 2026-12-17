@@ -305,6 +305,7 @@
     const nav = $("#nav");
     const bar = $("#progressBar");
     const pxEls = $$("[data-parallax]"); // translate — композиция с CSS-анимациями
+    const pxOff = matchMedia("(max-width: 1024px)"); // в одну колонку параллакс не нужен
     let ticking = false;
 
     const onScroll = () => {
@@ -315,7 +316,11 @@
 
       if (!reduced) {
         for (const el of pxEls) {
-          el.style.translate = `0 ${(y * parseFloat(el.dataset.parallax)).toFixed(1)}px`;
+          // На узких экранах фото скроллилось поверх текста следующей
+          // секции и отрывалось от тегов — отключаем параллакс.
+          el.style.translate = pxOff.matches
+            ? ""
+            : `0 ${(y * parseFloat(el.dataset.parallax)).toFixed(1)}px`;
         }
       }
       ticking = false;
