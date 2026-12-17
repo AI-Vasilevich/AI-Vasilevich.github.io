@@ -43,11 +43,14 @@
 
 html {
   height: 100%;
+  overflow-x: clip;
 }
 
 body {
   height: 100%;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
@@ -748,8 +751,24 @@ li:nth-child(3) .rank { background: rgba(56, 189, 248, 0.1); color: var(--blue);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .kpi {
+    padding: 11px 12px 10px;
+  }
+
+  .kpi-label {
+    font-size: 9px;
+    letter-spacing: 0.1em;
+  }
+
   .kpi-value {
-    font-size: 17px;
+    font-size: 16px;
+  }
+
+  .kpi-delta {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    font-size: 10.5px;
+    white-space: normal;
   }
 
   .brand-workspace {
@@ -758,6 +777,81 @@ li:nth-child(3) .rank { background: rgba(56, 189, 248, 0.1); color: var(--blue);
 
   .freshness {
     display: none;
+  }
+
+  /* Дашборд выше экрана на мобиле: топбар фиксированной высоты,
+     .dash забирает остаток и скроллится вертикально, иначе нижние
+     панели (категории/топ товаров) отрезаны overflow: hidden у body. */
+  .topbar {
+    flex: none;
+  }
+
+  .dash {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 10px;
+    padding: 12px 12px 16px;
+  }
+
+  .chart-wrap {
+    min-height: 168px;
+  }
+}
+
+/* Топбар в две строки: бренд + экспорт, ниже — сегмент периодов на всю ширину. */
+@media (max-width: 700px) {
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px 10px;
+  }
+
+  .brand {
+    order: 1;
+    gap: 7px;
+  }
+
+  .brand-name {
+    font-size: 13.5px;
+  }
+
+  .brand-sep {
+    display: none;
+  }
+
+  .topbar-actions {
+    order: 2;
+    gap: 8px;
+  }
+
+  .btn-export {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .seg {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .seg-btn {
+    flex: 1;
+    padding: 7px 6px;
+    text-align: center;
+  }
+
+  .panel-head {
+    padding: 10px 12px;
+  }
+
+  .cat-list,
+  .top-list {
+    padding-inline: 12px;
   }
 }
 

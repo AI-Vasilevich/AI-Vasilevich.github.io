@@ -104,11 +104,14 @@ export default function Hero() {
         </p>
 
         {/* Имя */}
+        {/* Имя: кегль подобран так, чтобы «ВАСИЛЬЕВИЧ» (Unbounded Black, ~9.4em)
+            помещался в экран на всех ширинах: на мобиле 8.8vw от 1.75rem,
+            с md — прежний крупный 9.4vw до 8.6rem. */}
         <h1 className="font-display font-black uppercase leading-[0.95] whitespace-nowrap">
-          <span className="block text-[clamp(2.6rem,10.5vw,8.6rem)] text-white">
+          <span className="block text-[clamp(1.75rem,8.8vw,6.3rem)] text-white md:text-[clamp(3.4rem,9.4vw,8.6rem)]">
             <SplitChars text={SITE.nameLines[0]} />
           </span>
-          <span className="mt-1 block text-[clamp(2.6rem,10.5vw,8.6rem)] sm:pl-[0.12em] md:pl-[0.3em]">
+          <span className="mt-1 block text-[clamp(1.75rem,8.8vw,6.3rem)] sm:pl-[0.12em] md:pl-[0.3em] md:text-[clamp(3.4rem,9.4vw,8.6rem)]">
             <SplitChars text={SITE.nameLines[1]} gradient />
           </span>
         </h1>

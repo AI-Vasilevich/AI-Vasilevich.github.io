@@ -699,6 +699,51 @@ a {
   .lead-count {
     display: none;
   }
+
+  /* Топбар в две строки: бренд + «Клиент пишет», ниже — статус-пилюля.
+     Кнопка действия больше не вылезает за правый край окна кейса. */
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 9px 12px;
+    gap: 8px 10px;
+  }
+
+  .brand {
+    order: 1;
+    gap: 7px;
+  }
+
+  .brand-name {
+    font-size: 13.5px;
+  }
+
+  .brand-sep {
+    display: none;
+  }
+
+  .topbar-actions {
+    order: 2;
+    gap: 8px;
+  }
+
+  .btn-msg {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .topbar-status {
+    order: 3;
+    flex: 1 0 100%;
+    margin-left: 0;
+  }
+
+  .status-pill {
+    width: 100%;
+    justify-content: center;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
 }
 
 /* ─────────────────── Reduced motion ─────────────────── */

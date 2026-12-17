@@ -580,3 +580,29 @@
   `drawStatic()`; `visibilitychange` тоже проверяет `!reduced`.
   Глобальный CSS — только edit/write (UTF-8), не Get-Content/
   Set-Content; после правок проверять файл на U+FFFD.
+- 2026-12-17: мобильная адаптация (ветка `mobile-adaptation`). `Magnetic`
+  добавлял `inline-block` поверх className и перебивал
+  `hidden md:inline-block` — десктопный CTA навбара оставался видимым на
+  телефоне и распирал шапку. Базовый `inline-block` добавлять только если
+  в className нет display-утилиты (hidden/block/flex/grid/...).
+- 2026-12-17: Hero (Unbounded Black): «ВАСИЛЬЕВИЧ» ~9.4em, при 10.5vw на
+  390px уезжал за экран. Мобильный кегль `clamp(1.75rem, 8.8vw, 6.3rem)`,
+  с md — `clamp(3.4rem, 9.4vw, 8.6rem)`: десктопный масштаб сохранён, а
+  320+ помещается. Кегль проверять по фактическим `getBoundingClientRect`
+  символов, а не по ширине контейнера.
+- 2026-12-17: кейс-страница на 390px: iframe = 348px ширины, окно демо
+  `h-[72svh] min-h-[460px] max-h-[660px]`, заголовок и CTA колонкой,
+  метрики сеткой 2x2. Внутри iframe app-демо (`taskforge`, `stockeye`,
+  `data-harvest`, `garageflow`, `pipe-connect`) имеют
+  `body { overflow:hidden }`, поэтому `documentElement.scrollWidth` может
+  быть равен viewport, пока контент (topbar-actions, кнопки) обрезан или
+  бренд налезает на статус-пилюлю. Аудит демо: (1) скриншот на 348-350px,
+  (2) `iframe.contentDocument.documentElement.scrollWidth === clientWidth`,
+  (3) `getBoundingClientRect().right` элементов. Топбары StockEye,
+  DataHarvest, GarageFlow, PipeConnect переведены в 2 строки (бренд +
+  действие, ниже статус/сегмент на всю ширину); TaskForge — колонки
+  канбана горизонтальной лентой `flex + scroll-snap` (82% ширины).
+- 2026-12-17: скриншот-аудит с анимациями: мобильное меню (stagger ~1.1с)
+  и прелоадер Siberia Legal (1250мс + шторка) в кадре на 900-1500мс выглядят
+  «сломанными» (контакт под кнопкой, чёрный экран). Ждать ≥2с (меню) и ≥3с
+  (прелоадер) до оценки кадра.

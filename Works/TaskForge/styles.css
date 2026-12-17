@@ -1114,6 +1114,104 @@ a {
   }
 }
 
+/* Мобильный канбан: топбар без переполнения, доска — свайп-лента колонок.
+   Три колонки в 350px сжимали карточки до нечитаемой ширины и резали
+   контент справа; в узком окне кейса колонки едут горизонтально со snap. */
+@media (max-width: 700px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .brand {
+    gap: 7px;
+  }
+
+  .brand-name {
+    font-size: 13.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .brand-sep {
+    display: none;
+  }
+
+  .live-cluster {
+    display: none;
+  }
+
+  .avatars .ava:nth-child(n + 3) {
+    display: none;
+  }
+
+  .topbar-actions {
+    gap: 8px;
+  }
+
+  .btn-primary {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .board-zone {
+    padding: 12px 12px 8px;
+  }
+
+  .board-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .filter-chips {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex: none;
+    padding: 6px 11px;
+    white-space: nowrap;
+  }
+
+  .board {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 6px;
+    margin-inline: -2px;
+  }
+
+  .board::-webkit-scrollbar {
+    display: none;
+  }
+
+  .col {
+    flex: 0 0 82%;
+    scroll-snap-align: center;
+  }
+
+  .col-list {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .board-foot {
+    padding-top: 6px;
+    font-size: 10.5px;
+  }
+}
+
 /* ─────────────────── Reduced motion ─────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

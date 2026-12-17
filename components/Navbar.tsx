@@ -169,12 +169,19 @@ export default function Navbar() {
                   key={l.href}
                   variants={itemVariants}
                   onClick={() => go(l.href)}
-                  className="border-b border-white/10 py-5 text-left font-display text-3xl font-extrabold uppercase text-white/90"
+                  className="border-b border-white/10 py-4 text-left font-display text-3xl font-extrabold uppercase text-white/90"
                 >
                   {l.label}
                 </motion.button>
               ))}
-              <motion.p variants={itemVariants} className="mt-10 font-mono text-[11px] tracking-[0.2em] text-white/40">
+              <motion.button
+                variants={itemVariants}
+                onClick={() => go("#contacts")}
+                className="btn-cta mt-8 w-full justify-center !py-4"
+              >
+                ЗАПУСТИТЬ ПРОЕКТ <span aria-hidden>→</span>
+              </motion.button>
+              <motion.p variants={itemVariants} className="mt-7 font-mono text-[11px] tracking-[0.2em] text-white/40">
                 {CONTACTS.telegram.handle} · {CONTACTS.phone.handle}
               </motion.p>
             </motion.nav>

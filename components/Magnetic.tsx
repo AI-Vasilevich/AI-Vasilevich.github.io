@@ -41,8 +41,14 @@ export default function Magnetic({ children, strength = 0.35, className }: Magne
     };
   }, [fine, strength]);
 
+  // Базовый inline-block не должен перебивать display-утилиты из className
+  // (hidden md:inline-block и т.п.) — иначе скрытые на мобиле CTA вылезают.
+  const hasDisplay = /(?:^|\s)(?:hidden|block|inline-block|inline|flex|inline-flex|grid|inline-grid|contents|table)(?=\s|$)/.test(
+    className ?? ""
+  );
+
   return (
-    <div ref={ref} className={`inline-block ${className ?? ""}`}>
+    <div ref={ref} className={`${hasDisplay ? "" : "inline-block"} ${className ?? ""}`.trim()}>
       {children}
     </div>
   );
