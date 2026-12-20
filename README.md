@@ -38,8 +38,9 @@ PREVIEW_BASE_PATH=/ npm run preview  # http://localhost:4173/
 
 ## Деплой на GitHub Pages
 
-- Репозиторий: `https://github.com/volkkodav905/PortFolio`
-- Сайт: `https://volkkodav905.github.io/PortFolio/`
+- Репозиторий: `https://github.com/AI-Vasilevich/PortFolio`
+- Сайт: `https://ai-vasilevich.github.io/PortFolio/` (аккаунт переименован
+  из `volkkodav905`; custom domain не подключён)
 - Ветка деплоя: `mobile-adaptation` (push + ручной `workflow_dispatch`).
 - Workflow: `.github/workflows/deploy.yml` — `configure-pages` отдаёт
   `base_path` (`/PortFolio`), сборка идёт с `NEXT_PUBLIC_BASE_PATH`, артефакт

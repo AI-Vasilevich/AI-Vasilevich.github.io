@@ -687,3 +687,14 @@
   `/repos/<owner>/<repo>/environments/github-pages/deployment-branch-policies`.
   После добавления ветки нужен новый push или Re-run jobs — старый запуск
   сам не перезапустится.
+- 2026-12-20: смена username GitHub `volkkodav905` -> `AI-Vasilevich`:
+  репозиторий и Pages переехали на `https://ai-vasilevich.github.io/PortFolio/`
+  (repository name и `basePath=/PortFolio` не изменились), старый git-remote
+  отвечает 301 на новый owner — обновить
+  `git remote set-url origin https://github.com/AI-Vasilevich/PortFolio.git`
+  и ссылки в README. Старый хост `volkkodav905.github.io` на новый адрес
+  НЕ перенаправляется (после переименования — 404/закэшированный 301),
+  поэтому внешние ссылки на старый `github.io` нужно менять. Custom domain
+  проверять через `GET /repos/<owner>/<repo>/pages` (`cname`): мёртвый
+  `vasilyevich.dev` снят (`cname: null`), после снятия нужен свежий deploy
+  для актуальной конфигурации Pages.
