@@ -23,13 +23,13 @@ npm install
 npm run dev        # http://localhost:3000
 npm run typecheck  # tsc --noEmit
 
-# Статическая сборка для GitHub Pages (project site) — сайт пишется в out/
-NEXT_PUBLIC_BASE_PATH=/PortFolio npm run build
-npm run preview    # http://localhost:4173/PortFolio/ — эмуляция GitHub Pages
-
-# Корневая сборка (user site или свой домен)
+# Статическая сборка для GitHub Pages (user site) — сайт в корне, пишется в out/
 npm run build
-PREVIEW_BASE_PATH=/ npm run preview  # http://localhost:4173/
+npm run preview    # http://localhost:4173/ — эмуляция GitHub Pages
+
+# Опционально: эмуляция project site под /<repo>/
+NEXT_PUBLIC_BASE_PATH=/PortFolio npm run build
+PREVIEW_BASE_PATH=/PortFolio npm run preview  # http://localhost:4173/PortFolio/
 ```
 
 В PowerShell: `$env:NEXT_PUBLIC_BASE_PATH="/PortFolio"; npm run build`.
@@ -38,13 +38,14 @@ PREVIEW_BASE_PATH=/ npm run preview  # http://localhost:4173/
 
 ## Деплой на GitHub Pages
 
-- Репозиторий: `https://github.com/AI-Vasilevich/PortFolio`
-- Сайт: `https://ai-vasilevich.github.io/PortFolio/` (аккаунт переименован
-  из `volkkodav905`; custom domain не подключён)
+- Репозиторий: `https://github.com/AI-Vasilevich/AI-Vasilevich.github.io`
+  (user site; переименован из `PortFolio`, аккаунт — из `volkkodav905`)
+- Сайт: `https://ai-vasilevich.github.io/` — корень, без `basePath`;
+  project-site путь `/PortFolio/` после переименования не существует
 - Ветка деплоя: `mobile-adaptation` (push + ручной `workflow_dispatch`).
-- Workflow: `.github/workflows/deploy.yml` — `configure-pages` отдаёт
-  `base_path` (`/PortFolio`), сборка идёт с `NEXT_PUBLIC_BASE_PATH`, артефакт
-  `out/` уходит в Pages.
+- Workflow: `.github/workflows/deploy.yml` — `configure-pages` для user site
+  отдаёт пустой `base_path`, сборка идёт с корневым `NEXT_PUBLIC_BASE_PATH`,
+  артефакт `out/` уходит в Pages.
 - Перед первым деплоем включи **Settings → Pages → Source: GitHub Actions**.
   Без этого шаг `configure-pages` падает с ошибкой «Get Pages site failed».
 - В **Settings → Environments → github-pages → Deployment branches and tags**

@@ -269,15 +269,20 @@
    `mini-conf`, `mini-ticket`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
 6. GitHub Pages (статический экспорт, ветка `mobile-adaptation`):
-   - `npm run build` с `NEXT_PUBLIC_BASE_PATH=/PortFolio` и без него даёт
-     `out/` с `404.html`, `.nojekyll`, 12 каталогами
-     `out/projects/<slug>/index.html` и 12 `out/works/<slug>/index.html`.
+   - Сайт — user site `https://ai-vasilevich.github.io/` (репозиторий
+     `AI-Vasilevich.github.io`, корень, `basePath` пустой). `npm run build`
+     без `NEXT_PUBLIC_BASE_PATH` даёт `out/` с `404.html`, `.nojekyll`,
+     12 каталогами `out/projects/<slug>/index.html` и 12
+     `out/works/<slug>/index.html`; сборка с `NEXT_PUBLIC_BASE_PATH=/PortFolio`
+     тоже должна собираться (эмуляция project site).
    - В `out/**/*.html` нет корневых `src="/works`, `src="/ava`,
-     `href="/_next` без префикса; iframe открывает `/<repo>/works/...`.
-   - `npm run preview`: главная, все 12 кейсов и демо → 200; переход
-     home → кейс → назад работает; неизвестный кейс и битый ассет → 404;
-     в консоли и сети нет ошибок; скролл демо в iframe работает на
-     1440x900 и 390x844 без горизонтального overflow.
+     `href="/_next` без префикса; для user site iframe открывает `/works/...`,
+     для project site — `/<repo>/works/...`.
+   - `npm run preview` (корень) и preview с `PREVIEW_BASE_PATH=/PortFolio`:
+     главная, все 12 кейсов и демо → 200; переход home → кейс → назад
+     работает; неизвестный кейс и битый ассет → 404; в консоли и сети нет
+     ошибок; скролл демо в iframe работает на 1440x900 и 390x844 без
+     горизонтального overflow.
    - `out/.nojekyll` и `out/404.html` на месте; `.github/workflows/deploy.yml`
      запускается на `mobile-adaptation`; в Settings → Pages Source =
      GitHub Actions, ветка разрешена в environment `github-pages`.
@@ -698,3 +703,13 @@
   проверять через `GET /repos/<owner>/<repo>/pages` (`cname`): мёртвый
   `vasilyevich.dev` снят (`cname: null`), после снятия нужен свежий deploy
   для актуальной конфигурации Pages.
+- 2026-12-20: сайту нужен корень собственного github.io (без custom domain
+  и без `/PortFolio/`): репозиторий переименован в `AI-Vasilevich.github.io`
+  (user site GitHub Pages) через `PATCH /repos/<owner>/<repo>`
+  `{"name":"<owner>.github.io"}`; git remote обновить на новый URL.
+  `configure-pages` для user site отдаёт пустой `base_path`, Pages API —
+  `html_url=http://<owner>.github.io/`, сборка идёт без префикса. Старый
+  project-site URL `/PortFolio/` после переименования больше не существует
+  (старый URL репозитория редиректит GitHub). После переименования проверить:
+  `/pages` (`html_url` без пути, `build_type: workflow`) и политику веток
+  environment `github-pages` (`mobile-adaptation` сохраняется).

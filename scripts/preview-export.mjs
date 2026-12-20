@@ -1,7 +1,7 @@
 // Локальный предпросмотр статического экспорта out/ с эмуляцией GitHub
-// Pages: project site под /<repo>/, редирект на слэш и 404.html.
-// Запуск: npm run preview  (по умолчанию http://localhost:4173/PortFolio/)
-// Корень: PREVIEW_BASE_PATH=/ npm run preview
+// Pages: user site в корне /, project site под /<repo>/, редирект на слэш
+// и 404.html. Запуск: npm run preview  (по умолчанию http://localhost:4173/)
+// Project site: PREVIEW_BASE_PATH=/PortFolio npm run preview
 
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -9,7 +9,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../out/", import.meta.url));
-const rawBase = process.env.PREVIEW_BASE_PATH ?? "/PortFolio";
+const rawBase = process.env.PREVIEW_BASE_PATH ?? "/";
 const base = rawBase.replace(/^\/+|\/+$/g, "");
 const prefix = base ? `/${base}` : "";
 const port = Number(process.env.PORT ?? 4173);
