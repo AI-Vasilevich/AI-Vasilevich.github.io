@@ -23,6 +23,7 @@
 
 import { useEffect, useRef, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { gradientBg } from "@/lib/gradients";
+import { assetPath } from "@/lib/base-path";
 
 /* ───────────── NOVA Coffee — светлая витрина кофейни ───────────── */
 
@@ -187,7 +188,7 @@ function NovaScene() {
               key={it.n}
               className="flex flex-col overflow-hidden rounded-md border border-[#2b1c10]/10 bg-white shadow-[0_2px_6px_rgba(43,28,16,0.07)]"
             >
-              <img src={it.img} alt="" loading="lazy" decoding="async" className="h-7 w-full shrink-0 object-cover" />
+              <img src={assetPath(it.img)} alt="" loading="lazy" decoding="async" className="h-7 w-full shrink-0 object-cover" />
               <div className="flex min-h-0 flex-1 flex-col px-1.5 pt-[2px] pb-1">
                 <span className="font-display text-[4.5px] font-bold leading-[1.15]">{it.n}</span>
                 <span className="mt-[1px] text-[3.5px] leading-[1.4] text-[#5c4426]/80">{it.d}</span>
@@ -424,7 +425,7 @@ function LegalScene() {
         <div className="relative w-[30%] shrink-0">
           <div className="overflow-hidden rounded-md border border-[#c9a35c]/40 shadow-[0_8px_18px_rgba(0,0,0,0.7)]">
             <img
-              src="/works/siberia-legal/img/thumbs/hero.jpg"
+              src={assetPath("/works/siberia-legal/img/thumbs/hero.jpg")}
               alt=""
               loading="lazy"
               decoding="async"
@@ -579,7 +580,7 @@ function LegalScene() {
               className="flex items-center gap-2 rounded-md border border-[#efe9db]/12 bg-gradient-to-r from-[#15130f] to-[#100e0b]/70 px-1.5 py-[2px]"
             >
               <div className="relative h-7 w-10 shrink-0 overflow-hidden rounded-[4px] border border-[#efe9db]/10 bg-[#1c1915]">
-                <img src={k.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover brightness-[0.85]" />
+                <img src={assetPath(k.img)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover brightness-[0.85]" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
@@ -639,7 +640,7 @@ function LegalScene() {
         <figure className="relative mt-[1px] self-stretch">
           <div className="overflow-hidden rounded-md border border-[#c9a35c]/40">
             <img
-              src="/works/siberia-legal/img/thumbs/office.jpg"
+              src={assetPath("/works/siberia-legal/img/thumbs/office.jpg")}
               alt=""
               loading="lazy"
               decoding="async"
@@ -673,7 +674,7 @@ function LegalScene() {
           {/* Партнёр с фото */}
           <div className="flex overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
             <img
-              src="/works/siberia-legal/img/thumbs/team-1.jpg"
+              src={assetPath("/works/siberia-legal/img/thumbs/team-1.jpg")}
               alt=""
               loading="lazy"
               decoding="async"
@@ -943,7 +944,7 @@ function GymScene() {
       <div className="mx-[4%] overflow-hidden border" style={{ borderColor: "rgba(255,77,61,0.42)", clipPath: CUT }}>
         <div className="relative">
           <img
-            src="/works/fitpulse-gym/img/thumbs/hero.jpg"
+            src={assetPath("/works/fitpulse-gym/img/thumbs/hero.jpg")}
             alt=""
             loading="lazy"
             decoding="async"
@@ -988,7 +989,7 @@ function GymScene() {
         <div className="mt-[4px] grid grid-cols-[0.9fr_1.1fr] items-stretch gap-[2.5%]">
           <figure className="relative overflow-hidden border border-white/12" style={{ clipPath: CUT }}>
             <img
-              src="/works/fitpulse-gym/img/thumbs/pool.jpg"
+              src={assetPath("/works/fitpulse-gym/img/thumbs/pool.jpg")}
               alt=""
               loading="lazy"
               decoding="async"
@@ -1247,7 +1248,7 @@ function GymScene() {
               style={{ clipPath: CUT, background: "linear-gradient(165deg, #17191c, rgba(18,20,23,0.75))" }}
             >
               <div className="h-[24px] w-[42px] overflow-hidden border border-white/10" style={{ clipPath: CUT_SM }}>
-                <img src={w.img} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ filter: "brightness(0.85) saturate(1.05)" }} />
+                <img src={assetPath(w.img)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" style={{ filter: "brightness(0.85) saturate(1.05)" }} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center justify-between gap-[4px]">

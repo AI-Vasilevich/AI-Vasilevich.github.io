@@ -11,6 +11,7 @@ import { MANIFEST } from "@/data/manifest";
 import Counter from "./Counter";
 import PaperSheen from "./PaperSheen";
 import { SECTIONS } from "@/config/site";
+import { assetPath } from "@/lib/base-path";
 
 export default function ManifestSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -89,7 +90,7 @@ export default function ManifestSection() {
           >
             {/* Фото: портрет вписан в карточку, сканлайны поверх для киношности */}
             <img
-              src="/ava-800.jpg"
+              src={assetPath("/ava-800.jpg")}
               alt="Даниил Тимшин — портрет со спины в чёрном худи с принтом «Большая волна у Канагавы»"
               loading="lazy"
               decoding="async"

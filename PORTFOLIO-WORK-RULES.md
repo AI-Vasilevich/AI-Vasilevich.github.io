@@ -268,6 +268,19 @@
    «SUPPORTMIND», «База знаний», `mini-ask`, `mini-rag`,
    `mini-conf`, `mini-ticket`).
 5. Пользователю: жёсткая перезагрузка `Ctrl+Shift+R` (Lenis/кэш).
+6. GitHub Pages (статический экспорт, ветка `mobile-adaptation`):
+   - `npm run build` с `NEXT_PUBLIC_BASE_PATH=/PortFolio` и без него даёт
+     `out/` с `404.html`, `.nojekyll`, 12 каталогами
+     `out/projects/<slug>/index.html` и 12 `out/works/<slug>/index.html`.
+   - В `out/**/*.html` нет корневых `src="/works`, `src="/ava`,
+     `href="/_next` без префикса; iframe открывает `/<repo>/works/...`.
+   - `npm run preview`: главная, все 12 кейсов и демо → 200; переход
+     home → кейс → назад работает; неизвестный кейс и битый ассет → 404;
+     в консоли и сети нет ошибок; скролл демо в iframe работает на
+     1440x900 и 390x844 без горизонтального overflow.
+   - `out/.nojekyll` и `out/404.html` на месте; `.github/workflows/deploy.yml`
+     запускается на `mobile-adaptation`; в Settings → Pages Source =
+     GitHub Actions, ветка разрешена в environment `github-pages`.
 
 ## 8. Журнал уроков (append-only)
 - 2026-11-06: порядок эффектов «дети → родитель» — гейт Lenis в SiteProvider;
@@ -637,3 +650,33 @@
   `scrollHeight > clientHeight` у скролл-контейнера, фактический wheel/touch
   (меняется ли `scrollTop`) и что нижний блок виден
   (`getBoundingClientRect().bottom <= innerHeight`).
+- 2026-12-20: GitHub Pages требует `output: "export"`; клиентская
+  динамическая страница `"use client"` + `useParams` не экспортируется.
+  Маршрут `app/projects/[id]` разделён: серверная `page.tsx` с
+  `generateStaticParams()` по `PROJECTS` и `dynamicParams = false`, UI — в
+  клиентском `ProjectCaseView.tsx` (проект передаётся пропсом). Неизвестный
+  slug → 404, `next start` для export не используется.
+- 2026-12-20: `basePath` из `NEXT_PUBLIC_BASE_PATH` Next сам добавляет к
+  `_next`, шрифтам, `icon.svg`, `router.push` и RSC-запросам, но НЕ к сырым
+  `src` в JSX (iframe, public-картинки). Для них `lib/base-path.ts` →
+  `assetPath()`: применён к `demoUrl`, всем 12 путям миниатюр и `/ava-800.jpg`.
+  Без этого на project site ассеты уходят в корень домена и дают 404.
+- 2026-12-20: GitHub Pages отдаёт `/works/<slug>/` как каталог с
+  `index.html`, а голый `/works/<slug>` редиректит 308 на слэш — строгий 404
+  для bare-пути на Pages недостижим, пока entry называется `index.html`
+  (в `next dev` 404 сохраняется). Если понадобится строгий 404 и на Pages —
+  переименовать entry в `demo.html`, обновить 12 `demoUrl` и правила.
+- 2026-12-20: скролл-тест iframe: в демо `scroll-behavior: smooth`, поэтому
+  `el.scrollTop = 700` с мгновенным чтением даёт 0. Использовать
+  `el.scrollTo({ top, behavior: "instant" })` + паузу (или реальный wheel).
+  Проверено: nova/siberia/fitpulse скроллятся на десктопе и в 390px iframe
+  без горизонтального overflow.
+- 2026-12-20: PowerShell удаляет переменную окружения при `$env:X=""`, и
+  preview падал на дефолтный `/PortFolio`; для корневого предпросмотра
+  использовать `PREVIEW_BASE_PATH=/`. Статический preview —
+  `npm run preview` (`scripts/preview-export.mjs`): эмулирует префикс,
+  редирект на слэш и `404.html`.
+- 2026-12-20: `actions/configure-pages` падает, если Pages ещё не включён;
+  перед первым запуском workflow в Settings → Pages выбрать Source =
+  GitHub Actions. `base_path` из configure-pages сам подставит `/PortFolio`
+  для репозитория `volkkodav905/PortFolio` (ветка `mobile-adaptation`).

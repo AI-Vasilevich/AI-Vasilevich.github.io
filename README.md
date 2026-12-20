@@ -20,9 +20,35 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build    # production-сборка (готово к Vercel)
+npm run dev        # http://localhost:3000
+npm run typecheck  # tsc --noEmit
+
+# Статическая сборка для GitHub Pages (project site) — сайт пишется в out/
+NEXT_PUBLIC_BASE_PATH=/PortFolio npm run build
+npm run preview    # http://localhost:4173/PortFolio/ — эмуляция GitHub Pages
+
+# Корневая сборка (user site или свой домен)
+npm run build
+PREVIEW_BASE_PATH=/ npm run preview  # http://localhost:4173/
 ```
+
+В PowerShell: `$env:NEXT_PUBLIC_BASE_PATH="/PortFolio"; npm run build`.
+`npm run build` — это `next build` с `output: "export"`: сервер не нужен,
+`next start` не используется.
+
+## Деплой на GitHub Pages
+
+- Репозиторий: `https://github.com/volkkodav905/PortFolio`
+- Сайт: `https://volkkodav905.github.io/PortFolio/`
+- Ветка деплоя: `mobile-adaptation` (push + ручной `workflow_dispatch`).
+- Workflow: `.github/workflows/deploy.yml` — `configure-pages` отдаёт
+  `base_path` (`/PortFolio`), сборка идёт с `NEXT_PUBLIC_BASE_PATH`, артефакт
+  `out/` уходит в Pages.
+- Перед первым деплоем включи **Settings → Pages → Source: GitHub Actions**.
+  Без этого шаг `configure-pages` падает с ошибкой «Get Pages site failed».
+- Демо лежат в `public/works/<slug>/index.html` и попадают в `out/works/...`.
+  На Pages голый `/works/<slug>` редиректит на `/works/<slug>/` (directory
+  index) — это ожидаемая особенность хостинга; в `next dev` он по-прежнему 404.
 
 ## Где менять контент (без правки компонентов)
 
