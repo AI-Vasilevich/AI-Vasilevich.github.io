@@ -46,6 +46,9 @@ PREVIEW_BASE_PATH=/ npm run preview  # http://localhost:4173/
   `out/` уходит в Pages.
 - Перед первым деплоем включи **Settings → Pages → Source: GitHub Actions**.
   Без этого шаг `configure-pages` падает с ошибкой «Get Pages site failed».
+- В **Settings → Environments → github-pages → Deployment branches and tags**
+  добавь правило для `mobile-adaptation`: по умолчанию там разрешена только
+  `main`, и `deploy`-job падает без шагов (ветка не допущена к окружению).
 - Демо лежат в `public/works/<slug>/index.html` и попадают в `out/works/...`.
   На Pages голый `/works/<slug>` редиректит на `/works/<slug>/` (directory
   index) — это ожидаемая особенность хостинга; в `next dev` он по-прежнему 404.

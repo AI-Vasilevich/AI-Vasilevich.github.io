@@ -680,3 +680,10 @@
   перед первым запуском workflow в Settings → Pages выбрать Source =
   GitHub Actions. `base_path` из configure-pages сам подставит `/PortFolio`
   для репозитория `volkkodav905/PortFolio` (ветка `mobile-adaptation`).
+- 2026-12-20: успешный build + пустой deploy-job (steps=0, conclusion=failure)
+  = блокировка окружения `github-pages`: `custom_branch_policies`, в списке
+  только `main`. Добавить `mobile-adaptation` в Settings → Environments →
+  github-pages → Deployment branches and tags. Проверять API:
+  `/repos/<owner>/<repo>/environments/github-pages/deployment-branch-policies`.
+  После добавления ветки нужен новый push или Re-run jobs — старый запуск
+  сам не перезапустится.
