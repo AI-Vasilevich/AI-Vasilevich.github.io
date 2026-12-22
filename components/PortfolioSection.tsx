@@ -118,7 +118,7 @@ export default function PortfolioSection() {
             </h2>
           </div>
           <span className="font-mono text-[10px] tracking-[0.25em] text-white/30">
-            {PROJECTS.length} ПРОЕКТА · НАВЕДИ КУРСОР
+            {PROJECTS.length} ПРОЕКТОВ · НАВЕДИ КУРСОР
           </span>
         </div>
 

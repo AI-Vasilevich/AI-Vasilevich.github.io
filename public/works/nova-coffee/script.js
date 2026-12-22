@@ -301,6 +301,10 @@
     const nav = $("#nav");
     const bar = $("#progressBar");
     const pxEls = $$("[data-parallax]"); // translate-свойство, композиция с CSS-анимациями
+    /* В одноколоночной вёрстке (≤1080px) параллакс чашки уводил её вниз
+       поверх следующих секций и обрезал по нижней кромке hero — отключаем
+       и сбрасываем inline-translate. */
+    const parallaxOff = matchMedia("(max-width: 1080px)");
     let ticking = false;
 
     const onScroll = () => {
@@ -310,10 +314,12 @@
       nav.classList.toggle("is-scrolled", y > 28);
       document.body.classList.toggle("is-scrolled-away", y > 160);
 
-      if (!reduced) {
+      if (!reduced && !parallaxOff.matches) {
         for (const el of pxEls) {
           el.style.translate = `0 ${(y * parseFloat(el.dataset.parallax)).toFixed(1)}px`;
         }
+      } else {
+        for (const el of pxEls) el.style.translate = "";
       }
       ticking = false;
     };
@@ -328,6 +334,8 @@
       },
       { passive: true }
     );
+    /* переход через брейкпоинт (поворот/ресайз): сразу снять или вернуть параллакс */
+    parallaxOff.addEventListener("change", onScroll);
     onScroll();
   }
 

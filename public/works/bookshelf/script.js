@@ -262,10 +262,12 @@ function bindScan() {
     error.hidden = true;
   });
 
-  /* кнопка в топбаре переводит фокус в панель скана */
+  /* кнопка в топбаре переводит к панели скана (на мобиле она ниже полок)
+     и ставит фокус в поле ISBN */
   $("#scanFocusBtn").addEventListener("click", () => {
-    input.focus();
     const panel = $("#scanPanel");
+    panel.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+    input.focus({ preventScroll: true });
     panel.style.boxShadow = "0 0 0 3px var(--copper-soft)";
     setTimeout(() => {
       panel.style.boxShadow = "";

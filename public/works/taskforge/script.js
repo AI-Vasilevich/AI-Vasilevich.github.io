@@ -36,6 +36,7 @@ const TEAM = {
 };
 
 const TAG_LABEL = { frontend: "Фронт", backend: "Бэк", design: "Дизайн", research: "Ресёрч" };
+const TAG_KEYS = Object.keys(TAG_LABEL);
 
 const COLS = [
   { key: "backlog", title: "Бэклог" },
@@ -239,18 +240,18 @@ function moveTask(id, toCol, { who = "you" } = {}) {
   }
 }
 
-function addTask(title, colKey) {
+function addTask(title, colKey, { tag, deadline = "" } = {}) {
   const n = nextNum++;
   const t = {
     id: `u${n}`,
-    col: colKey,
+    col: COL_TITLE[colKey] ? colKey : "backlog",
     title,
-    tag: ["frontend", "backend", "design", "research"][n % 4],
+    tag: tag && TAG_LABEL[tag] ? tag : TAG_KEYS[n % TAG_KEYS.length],
     who: "you",
     checks: 0,
     total: 3,
     mine: true,
-    deadline: "",
+    deadline,
   };
   tasks.push(t);
   renderAll();
@@ -293,56 +294,115 @@ function bindDnd() {
   });
 }
 
-/* ─────────────────── Быстрое добавление ─────────────────── */
-function openInlineAdd(btn, colKey) {
-  const foot = btn.parentElement;
-  if (foot.querySelector(".mini-add")) return;
-  btn.hidden = true;
+/* ─────────────────── Модалка новой задачи ─────────────────── */
+/* Раньше форма .mini-add рисовалась прямо в узком футере колонки: кнопка
+   «Создать» наследовала width:100% от .col-add button и схлопывала input
+   до невидимой полоски. Теперь добавление — полноценная модалка. */
+const taskModal = $("#taskModal");
+const taskForm = $("#taskForm");
+const taskTitleInput = $("#taskTitleInput");
+const taskTitleError = $("#taskTitleError");
+const taskColSelect = $("#taskColSelect");
+const taskTagSelect = $("#taskTagSelect");
+const taskDeadlineInput = $("#taskDeadlineInput");
+const taskDeadlineError = $("#taskDeadlineError");
+const DEADLINE_RE = /^\d{2}\.\d{2}$/;
+let lastTaskTrigger = null;
 
-  const form = document.createElement("form");
-  form.className = "mini-add";
-  form.autocomplete = "off";
-  const input = document.createElement("input");
-  input.type = "text";
-  input.placeholder = "Что сделать?";
-  input.setAttribute("aria-label", "Название таска");
-  const submit = document.createElement("button");
-  submit.type = "submit";
-  submit.textContent = "Создать";
-  form.append(input, submit);
-  foot.append(form);
-  input.focus();
+function setTaskError(input, errorEl, on) {
+  input.classList.toggle("is-error", on);
+  input.setAttribute("aria-invalid", String(on));
+  errorEl.hidden = !on;
+}
 
-  let closed = false;
-  const close = () => {
-    if (closed) return;
-    closed = true;
-    form.remove();
-    btn.hidden = false;
-    document.removeEventListener("click", onDoc, true);
-  };
-  const onDoc = (e) => {
-    if (!foot.contains(e.target)) close();
-  };
-  document.addEventListener("click", onDoc, true);
+function openTaskModal(trigger, colKey) {
+  lastTaskTrigger = trigger || null;
+  taskForm.reset();
+  taskColSelect.value = COL_TITLE[colKey] ? colKey : "backlog";
+  taskTagSelect.value = TAG_KEYS[nextNum % TAG_KEYS.length];
+  taskDeadlineInput.value = "";
+  setTaskError(taskTitleInput, taskTitleError, false);
+  setTaskError(taskDeadlineInput, taskDeadlineError, false);
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const title = input.value.trim();
-    close();
-    if (title) addTask(title, colKey);
-  });
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") close();
-  });
+  taskModal.classList.add("is-open");
+  taskModal.setAttribute("aria-hidden", "false");
+  document.documentElement.classList.add("task-modal-open");
+  setTimeout(() => taskTitleInput.focus({ preventScroll: true }), 40);
+}
+
+function closeTaskModal() {
+  if (!taskModal.classList.contains("is-open")) return;
+  taskModal.classList.remove("is-open");
+  taskModal.setAttribute("aria-hidden", "true");
+  document.documentElement.classList.remove("task-modal-open");
+  if (lastTaskTrigger && lastTaskTrigger.isConnected) {
+    lastTaskTrigger.focus({ preventScroll: true });
+  }
+  lastTaskTrigger = null;
 }
 
 function bindAddForms() {
   $$(".col-add button[data-add]").forEach((btn) => {
-    btn.addEventListener("click", () => openInlineAdd(btn, btn.dataset.add));
+    btn.addEventListener("click", () => openTaskModal(btn, btn.dataset.add));
   });
-  $("#newTaskBtn").addEventListener("click", () => {
-    openInlineAdd($('.col-add button[data-add="backlog"]'), "backlog");
+  $("#newTaskBtn").addEventListener("click", (e) => openTaskModal(e.currentTarget, "backlog"));
+  $$("[data-close-task]").forEach((el) => el.addEventListener("click", closeTaskModal));
+
+  taskTitleInput.addEventListener("input", () => {
+    if (taskTitleInput.value.trim()) setTaskError(taskTitleInput, taskTitleError, false);
+  });
+  taskDeadlineInput.addEventListener("input", () => {
+    let d = taskDeadlineInput.value.replace(/\D/g, "").slice(0, 4);
+    if (d.length >= 3) d = `${d.slice(0, 2)}.${d.slice(2)}`;
+    taskDeadlineInput.value = d;
+    setTaskError(taskDeadlineInput, taskDeadlineError, false);
+  });
+
+  taskForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = taskTitleInput.value.trim();
+    const deadline = taskDeadlineInput.value.trim();
+    const badTitle = !title;
+    const badDeadline = Boolean(deadline) && !DEADLINE_RE.test(deadline);
+    setTaskError(taskTitleInput, taskTitleError, badTitle);
+    setTaskError(taskDeadlineInput, taskDeadlineError, badDeadline);
+    if (badTitle) {
+      taskTitleInput.focus();
+      return;
+    }
+    if (badDeadline) {
+      taskDeadlineInput.focus();
+      return;
+    }
+    const colKey = COL_TITLE[taskColSelect.value] ? taskColSelect.value : "backlog";
+    const tag = TAG_LABEL[taskTagSelect.value] ? taskTagSelect.value : undefined;
+    closeTaskModal();
+    addTask(title, colKey, { tag, deadline });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!taskModal.classList.contains("is-open")) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeTaskModal();
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusable = $$(
+        "button, input, select, textarea, a[href]",
+        $(".task-modal-card", taskModal)
+      ).filter((el) => !el.disabled && !el.closest("[hidden]"));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 }
 
@@ -376,6 +436,7 @@ function bindFilters() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "/") return;
+    if (taskModal.classList.contains("is-open")) return;
     const tag = document.activeElement ? document.activeElement.tagName : "";
     if (tag !== "INPUT" && tag !== "TEXTAREA") {
       e.preventDefault();

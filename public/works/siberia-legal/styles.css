@@ -1431,7 +1431,7 @@ html:not(.js) .hero-title .ch {
    ───────────────────────────────────────────────────────────── */
 .team-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 18px;
   align-items: stretch;
 }
@@ -1450,26 +1450,6 @@ html:not(.js) .hero-title .ch {
   border-color: var(--gold-line);
   transform: translateY(-5px);
   box-shadow: 0 36px 80px -44px rgba(0, 0, 0, 0.9);
-}
-
-.t-photo {
-  aspect-ratio: 16 / 9.4;
-  overflow: hidden;
-  position: relative;
-}
-
-.t-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-  filter: saturate(0.82) brightness(0.9) contrast(1.03);
-  transition: transform 0.8s var(--ease-out), filter 0.5s;
-}
-
-.t-card:hover .t-photo img {
-  transform: scale(1.04);
-  filter: saturate(0.95) brightness(0.97);
 }
 
 .t-mono {
@@ -1570,30 +1550,11 @@ html:not(.js) .hero-title .ch {
   .team-grid {
     grid-template-columns: 1fr 1fr;
   }
-
-  .t-card-photo {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: minmax(0, 380px) 1fr;
-  }
-
-  .t-card-photo .t-photo {
-    height: 100%;
-    aspect-ratio: auto;
-  }
 }
 
 @media (max-width: 640px) {
   .team-grid {
     grid-template-columns: 1fr;
-  }
-
-  .t-card-photo {
-    grid-template-columns: 1fr;
-  }
-
-  .t-card-photo .t-photo {
-    aspect-ratio: 16 / 10;
   }
 }
 
@@ -1906,10 +1867,21 @@ html:not(.js) .hero-title .ch {
   transform: none;
 }
 
+/* Шапка модалки: метка и крестик в одном flex-ряду — крестик больше
+   не наезжает на текст ни на 320px, ни на десктопе. */
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin: -6px -6px 0 0;
+}
+
 .modal-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -1927,6 +1899,7 @@ html:not(.js) .hero-title .ch {
 }
 
 .modal-label {
+  min-width: 0;
   color: var(--gold);
 }
 

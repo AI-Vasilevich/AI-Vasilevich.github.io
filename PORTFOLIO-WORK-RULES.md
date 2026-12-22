@@ -713,3 +713,43 @@
   (старый URL репозитория редиректит GitHub). После переименования проверить:
   `/pages` (`html_url` без пути, `build_type: workflow`) и политику веток
   environment `github-pages` (`mobile-adaptation` сохраняется).
+- 2026-12-22: жалобы «на телефоне пропал блок» (GarageFlow «Сводка за вчера»
+  и Telegram-чат, PipeConnect переписка, DataHarvest «Источники», TaskForge
+  проекты/активность, BookShelf цель года и скан ISBN) имеют одну причину:
+  медиа-запрос ≤1060px скрывал боковую колонку `display: none`. Лечение —
+  переливка в поток: `body` делаем flex-column, `.topbar { flex: none }`,
+  `.shell` на мобиле — `display: flex; flex-direction: column; overflow-y: auto;
+  min-height: 0`, боковые панели `flex: none`; контент показываем, а не прячем.
+  Для фиксированных `body { overflow: hidden }` проверять `scrollHeight`
+  внутреннего скролл-контейнера: иначе низ ленты отрезан.
+- 2026-12-22: StockEye на мобиле: `.main-row { flex: 1 }` внутри скроллящегося
+  `.dash` схлопывал строку и обрезал SVG-график. На ≤980px `.main-row`,
+  `.kpis`, `.bottom-grid` — `flex: none`, `.chart-wrap` с явной высотой
+  (`clamp(190px, 40vw, 250px)`), `.feed-panel` («Заказы онлайн») не скрывать,
+  а показывать под графиком.
+- 2026-12-22: BookShelf: `margin-top: -3px` у `.shelf-board` и подписи в 1–2
+  строки наезжали друг на друга — `.book-sub { min-height: 3em }` +
+  положительный отступ; абсолютный `.cover .badge` перекрывал `.cover-title`
+  — бейдж в поток (`order: -1; align-self: flex-end`). На ≤1060px `.rail`
+  больше не `display: none`, `.shell` — вертикальный скролл; `#scanFocusBtn`
+  скроллит к `#scanPanel` и фокусит поле ISBN (`preventScroll: true`).
+- 2026-12-22: Модалки Siberia Legal / FitPulse Gym: абсолютная `.modal-close`
+  наезжала на лейбл/текст. Вынес в общий flex `.modal-head` (`.modal-label`
+  `min-width: 0` + `.modal-close` в потоке, `flex: none`), лейбл остаётся
+  видимым во всех видах (форма/успех); у `.modal-card` — `overflow-y: auto`
+  для длинного контента. В FitPulse `.price-list { margin-bottom: 18px }`
+  отодвигает кнопку тарифа от списка.
+- 2026-12-22: TaskForge: inline-форма `.mini-add` была слишком узкой (текст
+  не читался). Заменил на центрированную `#taskModal` (`role="dialog"`,
+  `aria-modal`, focus trap, Escape/backdrop, автоформат дедлайна `дд.мм`);
+  на ≤1060px `.shell` — единая scroll-лента `board → sidebar → rail`.
+- 2026-12-22: Манифест: при <1280px авторские жёсткие переносы давали строки
+  из одного слова. `FLOW_PARAGRAPHS` + `text-wrap: pretty` для <1280px,
+  строчные маски — только ≥1280px, переключение через `gsap.matchMedia()`
+  и guard на reduced-motion.
+- 2026-12-22: Playwright-аудит демо: проверять слаг в URL (`pipe-connect`,
+  `data-harvest`, а не `pipeconnect`/`dataharvest`) — иначе preview отдаёт
+  404 и селекторы молча `null`. GarageFlow: Telegram-сообщение приходит на
+  шаге 6100 мс, ждать ≥7 с. Для `body { overflow: hidden }` проверять
+  `scrollHeight` внутреннего контейнера и `getBoundingClientRect`, а не
+  только `documentElement.scrollWidth`.

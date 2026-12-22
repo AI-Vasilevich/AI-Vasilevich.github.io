@@ -747,7 +747,7 @@
 
   /* ── пасхалка в консоли ── */
   console.log(
-    "%cFITPULSE GYM ⚡\n%cслабых здесь не держат — их здесь делают",
+    "%cFITPULSE GYM ⚡\n%cсильных здесь не держат — их здесь делают",
     "font:700 22px monospace;color:#ff4d3d",
     "font:12px monospace;color:#9aa1a8"
   );

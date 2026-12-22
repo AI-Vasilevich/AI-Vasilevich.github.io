@@ -3,6 +3,11 @@
 // 01 / МАНИФЕСТ — бумажный мир (#f4f1ea): построчный reveal текста при
 // скролле, реальный портрет (тёмный «остров» внутри светлого мира),
 // счётчики фактов чернилами.
+//
+// Адаптив: при ≥1280px (xl) левая колонка ~808px вмещает все авторские
+// строки — держим построчные маски. На более узких экранах строки
+// ломались бы посреди фразы, поэтому там абзац течёт естественно
+// (text-wrap: pretty), а GSAP анимирует абзацы целиком.
 
 import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
@@ -13,15 +18,49 @@ import PaperSheen from "./PaperSheen";
 import { SECTIONS } from "@/config/site";
 import { assetPath } from "@/lib/base-path";
 
+type FlowSegment = { text: string; highlight: boolean };
+
+// Собираем абзацы для свободного потока: склеиваем авторские строки
+// пробелами и оборачиваем ключевые фразы в <strong> (без ручных переносов).
+const FLOW_PARAGRAPHS: FlowSegment[][] = MANIFEST.paragraphs.map((lines) => {
+  const text = lines.join(" ");
+  const segments: FlowSegment[] = [];
+  let cursor = 0;
+  while (cursor < text.length) {
+    let nextIdx = -1;
+    let nextPhrase = "";
+    for (const phrase of MANIFEST.highlight) {
+      const idx = text.indexOf(phrase, cursor);
+      if (idx !== -1 && (nextIdx === -1 || idx < nextIdx)) {
+        nextIdx = idx;
+        nextPhrase = phrase;
+      }
+    }
+    if (nextIdx === -1) {
+      segments.push({ text: text.slice(cursor), highlight: false });
+      break;
+    }
+    if (nextIdx > cursor) {
+      segments.push({ text: text.slice(cursor, nextIdx), highlight: false });
+    }
+    segments.push({ text: nextPhrase, highlight: true });
+    cursor = nextIdx + nextPhrase.length;
+  }
+  return segments;
+});
+
 export default function ManifestSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const label = SECTIONS.about.label;
 
-  // Построчный reveal: каждая строка выезжает из overflow-контейнера
+  // Reveal: ≥1280px — построчные маски; <1280px — абзацы целиком.
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-    const ctx = gsap.context(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1280px)", () => {
       gsap.fromTo(
         ".manifest-line",
         { yPercent: 110, opacity: 0.2 },
@@ -34,8 +73,22 @@ export default function ManifestSection() {
           scrollTrigger: { trigger: ".manifest-block", start: "top 75%" },
         }
       );
-    }, section);
-    return () => ctx.revert();
+    });
+    mm.add("(max-width: 1279px)", () => {
+      gsap.fromTo(
+        ".manifest-p",
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          stagger: 0.12,
+          scrollTrigger: { trigger: ".manifest-block", start: "top 78%" },
+        }
+      );
+    });
+    return () => mm.revert();
   }, []);
 
   return (
@@ -53,7 +106,23 @@ export default function ManifestSection() {
             01 / {label}
           </p>
 
-          <div className="flex flex-col gap-8 text-lg font-semibold leading-snug text-inkwell/80 sm:gap-10 sm:text-2xl md:text-[1.9rem] md:leading-[1.3]">
+          {/* Поток абзацев: <1280px — свободные переносы без ручных строк */}
+          <div className="manifest-flow">
+            {FLOW_PARAGRAPHS.map((segments, pi) => (
+              <p key={pi} className="manifest-p">
+                {segments.map((seg, si) =>
+                  seg.highlight ? (
+                    <strong key={si}>{seg.text}</strong>
+                  ) : (
+                    <span key={si}>{seg.text}</span>
+                  )
+                )}
+              </p>
+            ))}
+          </div>
+
+          {/* Построчные маски: ≥1280px — колонка вмещает авторские строки */}
+          <div className="manifest-lines">
             {MANIFEST.paragraphs.map((paragraph, gi) => (
               <p key={gi} className="space-y-0">
                 {paragraph.map((line, li) => (

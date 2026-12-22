@@ -2180,6 +2180,12 @@ body.js [data-reveal-words] {
     max-width: 100%;
   }
 
+  /* Компактная чашка на телефоне: не занимает пол-экрана и не спорит с CTA */
+  .hero-scene {
+    width: min(76vw, 290px);
+    margin-top: 2px;
+  }
+
   .hero-tag {
     display: none;
   }

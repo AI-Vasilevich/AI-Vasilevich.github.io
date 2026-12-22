@@ -129,7 +129,7 @@ function NovaScene() {
             +62 °C — та самая температура объятий
           </span>
           <span className="absolute right-0 top-[3%] whitespace-nowrap rounded-full bg-white px-1.5 py-[2px] text-[3.5px] font-semibold text-[#2b1c10]/80 shadow-[0_1px_4px_rgba(43,28,16,0.14)]">
-            обжарка · каждый вторник
+            обжарка по средам
           </span>
 
           {/* Подсказка прокрутки внизу хиро — как в демо */}
@@ -654,7 +654,7 @@ function LegalScene() {
         </figure>
       </div>
 
-      {/* Команда: фото партнёра + монограммы */}
+      {/* Команда: три монограммы */}
       <div className="mx-[4%]">
         <div className="flex items-end justify-between gap-[3%]">
           <div>
@@ -670,21 +670,17 @@ function LegalScene() {
           </span>
         </div>
 
-        <div className="mt-1.5 grid grid-cols-[1.35fr_1fr_1fr] gap-1.5">
-          {/* Партнёр с фото */}
-          <div className="flex overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
-            <img
-              src={assetPath("/works/siberia-legal/img/thumbs/team-1.jpg")}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-[44px] w-[42%] shrink-0 object-cover object-top brightness-[0.88]"
-            />
-            <div className="min-w-0 flex-1 px-1.5 py-1">
+        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
+          {/* Сергей Минаков — монограмма */}
+          <div className="relative flex flex-col overflow-hidden rounded-md border border-[#efe9db]/12 bg-[#15130f]">
+            <div className="grid h-[22px] place-items-center border-b border-[#efe9db]/12 bg-[radial-gradient(60%_80%_at_50%_20%,rgba(201,163,92,0.2),transparent_70%)]">
+              <span className="font-display text-[8px] font-bold italic tracking-[0.04em] text-[#9a7748]">СМ</span>
+            </div>
+            <div className="px-1.5 py-1">
               <p className="font-mono text-[2.5px] uppercase tracking-[0.2em] text-[#c9a35c]">управляющий партнёр</p>
               <p className="mt-[1px] font-display text-[5px] font-bold leading-[1.1] text-white">Сергей Минаков</p>
               <p className="mt-[1px] text-[3.5px] leading-[1.4] text-[#efe9db]/60">Арбитраж и корпоративные споры · к.ю.н.</p>
-              <p className="mt-[3px] font-mono text-[3px] leading-[1.5] text-[#efe9db]/50">
+              <p className="mt-[2px] font-mono text-[3px] leading-[1.5] text-[#efe9db]/50">
                 <b className="text-[#e2c286]">212</b> судебных дел лично
               </p>
               <span className="mt-auto block pt-[3px] font-mono text-[3.5px] font-semibold text-[#efe9db]/70">
@@ -860,7 +856,7 @@ function GymScene() {
             фитнес-клуб · новосибирск
           </p>
           <h2 className="mt-[3px] font-display text-[9.5px] font-bold uppercase leading-[1.06] text-white">
-            Слабых здесь не держат —<br />
+            Сильных здесь не держат —<br />
             <i style={{ color: GYM_RED }}>их здесь делают</i>
           </h2>
           <p className="mt-[3px] max-w-[44ch] text-[4px] leading-[1.6] text-[#f4f5f4]/60">

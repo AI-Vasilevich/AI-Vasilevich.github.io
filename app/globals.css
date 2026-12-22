@@ -84,6 +84,57 @@ body {
   color: rgba(20, 20, 20, 0.55);
 }
 
+/* Манифест: адаптивный поток абзацев.
+   <1280px — свободные переносы (никаких строк из одного слова);
+   ≥1280px — авторские строки в масках (колонка ~808px их вмещает). */
+.manifest-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  font-weight: 600;
+  color: rgb(20 20 20 / 0.8);
+  text-wrap: pretty;
+}
+.manifest-flow p {
+  text-wrap: pretty;
+}
+.manifest-flow strong {
+  font-weight: 900;
+  color: var(--color-inkwell);
+}
+.manifest-lines {
+  display: none;
+  flex-direction: column;
+  gap: 2.5rem;
+  font-size: 1.9rem;
+  line-height: 1.3;
+  font-weight: 600;
+  color: rgb(20 20 20 / 0.8);
+}
+@media (min-width: 640px) {
+  .manifest-flow {
+    gap: 2.25rem;
+    font-size: 1.5rem;
+    line-height: 1.45;
+  }
+}
+@media (min-width: 768px) {
+  .manifest-flow {
+    font-size: 1.9rem;
+    line-height: 1.32;
+  }
+}
+@media (min-width: 1280px) {
+  .manifest-flow {
+    display: none;
+  }
+  .manifest-lines {
+    display: flex;
+  }
+}
+
 /* Серебристый «жидкий металл» — главный градиент заголовков */
 .text-gradient-chrome {
   background: linear-gradient(100deg, #ffffff 0%, #c8ccd4 38%, #80858e 62%, #eef0f3 100%);

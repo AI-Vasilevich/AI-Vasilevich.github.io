@@ -1526,6 +1526,7 @@ html:not(.js) .hero-title .ch {
 .price-list {
   list-style: none;
   margin-top: 16px;
+  margin-bottom: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
   display: flex;
@@ -2141,10 +2142,21 @@ html:not(.js) .hero-title .ch {
   transform: none;
 }
 
+/* Шапка модалки: метка и крестик в одном flex-ряду — крестик не
+   перекрывает текст на узких экранах. */
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin: -6px -6px 0 0;
+}
+
 .modal-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
   border: 1px solid var(--line-strong);
@@ -2163,6 +2175,7 @@ html:not(.js) .hero-title .ch {
 }
 
 .modal-label {
+  min-width: 0;
   color: var(--red);
 }
 

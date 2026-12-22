@@ -380,10 +380,8 @@
 
       <div class="team-grid">
 
-        <article class="t-card t-card-photo reveal-fade" style="--d:0">
-          <figure class="t-photo">
-            <img src="img/team-1.jpg" alt="Управляющий партнёр фирмы у фасада здания" loading="lazy" decoding="async" />
-          </figure>
+        <article class="t-card reveal-fade" style="--d:0">
+          <div class="t-mono" aria-hidden="true"><span>СМ</span></div>
           <div class="t-body">
             <p class="t-role">управляющий партнёр</p>
             <h3 class="t-name">Сергей Минаков</h3>
@@ -491,11 +489,13 @@
     <div class="modal-backdrop" data-close-consult></div>
 
     <div class="modal-card">
-      <button class="modal-close" type="button" data-close-consult aria-label="Закрыть окно">×</button>
+      <div class="modal-head">
+        <p class="section-label modal-label">— бесплатная консультация</p>
+        <button class="modal-close" type="button" data-close-consult aria-label="Закрыть окно">×</button>
+      </div>
 
       <!-- Вид формы -->
       <div id="consultFormView">
-        <p class="section-label modal-label">— бесплатная консультация</p>
         <h3 class="modal-title" id="modalTitle">Опишите ситуацию —&#8202;ответим за рабочий день</h3>
 
         <form id="consultForm" novalidate>

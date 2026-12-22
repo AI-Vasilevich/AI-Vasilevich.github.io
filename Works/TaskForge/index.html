@@ -58,49 +58,7 @@
   <!-- ───────────── Рабочая зона ───────────── -->
   <div class="shell">
 
-    <!-- Сайдбар -->
-    <aside class="sidebar">
-      <p class="side-label">проекты</p>
-      <nav class="side-nav" id="projectNav" aria-label="Проекты">
-        <a href="#" class="side-link is-active" data-project="Редизайн чекаута">
-          <i class="side-dot dot-indigo"></i>
-          <span class="side-name">Редизайн чекаута</span>
-          <span class="side-count">8</span>
-        </a>
-        <a href="#" class="side-link" data-project="Релиз биллинга">
-          <i class="side-dot dot-amber"></i>
-          <span class="side-name">Релиз биллинга</span>
-          <span class="side-count">5</span>
-        </a>
-        <a href="#" class="side-link" data-project="Контент-план">
-          <i class="side-dot dot-green"></i>
-          <span class="side-name">Контент-план</span>
-          <span class="side-count">3</span>
-        </a>
-        <a href="#" class="side-link" data-project="Онбординг клиентов">
-          <i class="side-dot dot-slate"></i>
-          <span class="side-name">Онбординг клиентов</span>
-          <span class="side-count">2</span>
-        </a>
-      </nav>
-
-      <p class="side-label">спринт 14</p>
-      <div class="side-progress">
-        <i id="sprintBar" style="width: 62%"></i>
-      </div>
-      <p class="side-progress-note">13 из 21 пункта · дедлайн 24.11</p>
-
-      <div class="side-foot">
-        <p class="side-foot-title">ритм недели</p>
-        <p class="side-foot-row"><b>21</b> таск закрыт</p>
-        <p class="side-foot-row"><b>4</b> созвона вместо 11</p>
-        <span class="chip-quiet">−50% синхронизаций</span>
-      </div>
-
-      <p class="side-legal">демо-данные · nordsoft team</p>
-    </aside>
-
-    <!-- Доска -->
+    <!-- Доска (в DOM первая: на мобиле порядок «доска → проекты → активность/чат») -->
     <main class="board-zone">
       <header class="board-head">
         <div>
@@ -158,7 +116,49 @@
       </p>
     </main>
 
-    <!-- Правая панель: активность + чат -->
+    <!-- Сайдбар: на десктопе слева, на мобиле — блоком под доской -->
+    <aside class="sidebar">
+      <p class="side-label">проекты</p>
+      <nav class="side-nav" id="projectNav" aria-label="Проекты">
+        <a href="#" class="side-link is-active" data-project="Редизайн чекаута">
+          <i class="side-dot dot-indigo"></i>
+          <span class="side-name">Редизайн чекаута</span>
+          <span class="side-count">8</span>
+        </a>
+        <a href="#" class="side-link" data-project="Релиз биллинга">
+          <i class="side-dot dot-amber"></i>
+          <span class="side-name">Релиз биллинга</span>
+          <span class="side-count">5</span>
+        </a>
+        <a href="#" class="side-link" data-project="Контент-план">
+          <i class="side-dot dot-green"></i>
+          <span class="side-name">Контент-план</span>
+          <span class="side-count">3</span>
+        </a>
+        <a href="#" class="side-link" data-project="Онбординг клиентов">
+          <i class="side-dot dot-slate"></i>
+          <span class="side-name">Онбординг клиентов</span>
+          <span class="side-count">2</span>
+        </a>
+      </nav>
+
+      <p class="side-label">спринт 14</p>
+      <div class="side-progress">
+        <i id="sprintBar" style="width: 62%"></i>
+      </div>
+      <p class="side-progress-note">13 из 21 пункта · дедлайн 24.11</p>
+
+      <div class="side-foot">
+        <p class="side-foot-title">ритм недели</p>
+        <p class="side-foot-row"><b>21</b> таск закрыт</p>
+        <p class="side-foot-row"><b>4</b> созвона вместо 11</p>
+        <span class="chip-quiet">−50% синхронизаций</span>
+      </div>
+
+      <p class="side-legal">демо-данные · nordsoft team</p>
+    </aside>
+
+    <!-- Правая панель: активность + чат (на мобиле — блоком внизу) -->
     <aside class="rail">
       <section class="rail-panel">
         <header class="rail-head">
@@ -212,6 +212,77 @@
         </form>
       </section>
     </aside>
+  </div>
+
+  <!-- ───────────── Модалка новой задачи ───────────── -->
+  <div class="task-modal" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle" aria-hidden="true">
+    <div class="task-modal-backdrop" data-close-task></div>
+
+    <div class="task-modal-card">
+      <header class="task-modal-head">
+        <div class="task-modal-head-copy">
+          <p class="task-modal-label">новая задача</p>
+          <h2 class="task-modal-title" id="taskModalTitle">Добавить таск</h2>
+        </div>
+        <button class="task-modal-close" type="button" data-close-task aria-label="Закрыть окно">×</button>
+      </header>
+
+      <form class="task-form" id="taskForm" novalidate>
+        <div class="task-field">
+          <label for="taskTitleInput">Название задачи</label>
+          <input
+            id="taskTitleInput"
+            name="title"
+            type="text"
+            placeholder="Например: проверить оплату сплита на iOS"
+            autocomplete="off"
+            maxlength="120"
+          />
+          <p class="task-error" id="taskTitleError" hidden>Введите название задачи</p>
+        </div>
+
+        <div class="task-field">
+          <label for="taskColSelect">Колонка</label>
+          <select id="taskColSelect" name="column">
+            <option value="backlog">Бэклог</option>
+            <option value="doing">В работе</option>
+            <option value="review">Ревью</option>
+          </select>
+        </div>
+
+        <div class="task-form-row">
+          <div class="task-field">
+            <label for="taskTagSelect">Тег</label>
+            <select id="taskTagSelect" name="tag">
+              <option value="frontend">Фронт</option>
+              <option value="backend">Бэк</option>
+              <option value="design">Дизайн</option>
+              <option value="research">Ресёрч</option>
+            </select>
+          </div>
+          <div class="task-field">
+            <label for="taskDeadlineInput">Дедлайн</label>
+            <input
+              id="taskDeadlineInput"
+              name="deadline"
+              type="text"
+              placeholder="дд.мм"
+              inputmode="numeric"
+              maxlength="5"
+              autocomplete="off"
+            />
+            <p class="task-error" id="taskDeadlineError" hidden>Формат: дд.мм</p>
+          </div>
+        </div>
+
+        <p class="task-hint">Задача появится на доске сразу и попадёт в ленту активности.</p>
+
+        <div class="task-form-actions">
+          <button class="task-btn-ghost" type="button" data-close-task>Отмена</button>
+          <button class="task-btn-primary" type="submit">Создать задачу</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Тосты -->

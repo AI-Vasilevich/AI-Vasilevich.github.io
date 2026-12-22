@@ -110,6 +110,7 @@ a {
   align-items: center;
   gap: 18px;
   height: 56px;
+  flex: none;
   padding-inline: 18px 20px;
   background: rgba(18, 23, 21, 0.85);
   border-bottom: 1px solid var(--line);
@@ -528,22 +529,41 @@ a {
 }
 
 /* ─────────────────── Адаптив ─────────────────── */
+/* ≤1060px: «Источники» и таблица мониторинга — единой вертикальной лентой.
+   Раньше .radar-side скрывался display:none и на телефоне пропадало окно
+   источников. */
 @media (max-width: 1060px) {
-  .radar-side {
-    display: none;
-  }
-
   .shell {
-    grid-template-columns: 1fr;
-    flex: 1;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
     height: auto;
     min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
   }
 
-  /* Таблица + сводка выше мобильного экрана: скроллим колонку целиком. */
+  .radar-side {
+    flex: none;
+    min-height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 14px 12px;
+  }
+
+  .radar {
+    flex: none;
+    min-height: auto;
+  }
+
+  /* Таблица + сводка выше мобильного экрана: скроллится вся лента .shell. */
   .table-side {
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: none;
+    min-height: auto;
+    overflow: visible;
   }
 }
 
@@ -604,6 +624,10 @@ a {
     justify-content: center;
     padding: 5px 10px;
     font-size: 11px;
+  }
+
+  .radar-side {
+    padding: 12px 12px 10px;
   }
 
   .table-side {
