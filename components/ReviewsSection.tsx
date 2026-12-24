@@ -58,7 +58,7 @@ export default function ReviewsSection() {
             <p className="font-mono text-xs text-chrome/80">ТВОЙ ОТЗЫВ ЗДЕСЬ?</p>
             <div>
               <p className="font-display text-xl font-extrabold uppercase leading-tight text-white md:text-2xl">
-                Стань <span className="text-gradient-chrome">пятым</span> звёздным клиентом
+                Обсудим <span className="text-gradient-chrome">твой</span> проект
               </p>
               <p className="mt-4 font-mono text-[11px] tracking-[0.2em] text-white/70 transition-colors group-hover:text-white">
                 {CONTACTS.telegram.handle} →

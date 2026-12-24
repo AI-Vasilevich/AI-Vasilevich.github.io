@@ -105,7 +105,7 @@ export default function ComparisonSection() {
                   ))}
                 </ul>
                 <p className="mt-10 border-t border-black/10 pt-6 font-mono text-[10px] tracking-[0.25em] text-inkwell/55">
-                  ПИШЕТ РУКАМИ · КОНТРОЛИРУЕТ · ОТВЕЧАЕТ
+                  ПИШЕТ НЕЙРОСЕТЬЮ · ПРОВЕРЯЕТ · ОТВЕЧАЕТ
                 </p>
               </div>
             </motion.div>

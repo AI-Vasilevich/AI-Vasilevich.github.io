@@ -2186,8 +2186,23 @@ body.js [data-reveal-words] {
     margin-top: 2px;
   }
 
+  /* Плашки остаются и на телефоне — компактные, у чашки, чтобы сцена
+     не выглядела пустой. */
   .hero-tag {
-    display: none;
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-tag-1 {
+    left: -4%;
+    bottom: 4%;
+  }
+
+  .hero-tag-2 {
+    right: -2%;
+    top: 2%;
   }
 }
 

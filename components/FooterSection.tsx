@@ -119,7 +119,7 @@ export default function FooterSection() {
 
       {/* Нижняя строка */}
       <div className="relative border-t border-white/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-6 font-mono text-[10px] tracking-[0.2em] text-white/35 sm:flex-row">
+        <div className="container-x flex flex-col items-center justify-between gap-3 pb-24 pt-6 font-mono text-[10px] tracking-[0.2em] text-white/35 sm:flex-row sm:pb-6">
           <span>
             © {year} {SITE.name.toUpperCase()} · ВАЙБКОДИНГ
           </span>
